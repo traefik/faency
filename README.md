@@ -2,7 +2,7 @@
 
 This is the React component library and design system for [Traefik Labs](https://traefik.io).
 
-Built with React, Typescript, [vanilla-extract](https://vanilla-extract.style/), and [Radix UI Primitives](https://radix-ui.com/primitives/docs/overview/introduction).
+Built with React, Typescript, [Stitches](https://github.com/modulz/stitches), [vanilla-extract](https://vanilla-extract.style/) (migration in progress), and [Radix UI Primitives](https://radix-ui.com/primitives/docs/overview/introduction).
 
 ## Demo (Storybook)
 
@@ -20,27 +20,52 @@ npm install @traefik-labs/faency@next
 yarn add @traefik-labs/faency@next
 ```
 
-Import the CSS file in your app's entry point:
+#### Using Stitches Components (Current)
+
+Wire up the FaencyProvider which will hold the context with the Theme configuration:
+
+> The provider accepts one parameter besides the `children`, which is the `primaryColor`, that will be used to build the colors used on the Theme. This color can be one of the colors exported by the `Stitches` config, just by adding `$` as a prefix, or can be any string that represents a CSS color.
 
 ```jsx
-import '@traefik-labs/faency/style.css';
+import { FaencyProvider } from '@traefik-labs/faency';
+
+const App = () => <FaencyProvider primaryColor="$blue8">{/* your app */}</FaencyProvider>;
 ```
 
-Wrap your app with the `FaencyProvider`, which holds the theme configuration. `primaryColor` is one of `neon`, `blue`, `orange`, `red`, `green`, `deepBlue` or `grayBlue`.
+Then you are ready to import components and use them on your project:
 
 ```jsx
-import { Badge, Box, FaencyProvider } from '@traefik-labs/faency';
+import { Flex, styled } from '@traefik-labs/faency';
+
+const Container = styled(Flex, {
+  padding: '$3',
+  bg: '$black', // alias for backgroundColor
+  mx: '$2', // alias for margin left and right
+});
+
+const MyComponent = () => <Container>{children}</Container>;
+```
+
+#### Using Vanilla Extract Components (Migration in Progress)
+
+For better performance with static CSS, you can use the new Vanilla Extract components (many components are available, more being migrated).
+
+Wrap your app with the VanillaExtractThemeProvider:
+
+```jsx
+import { VanillaExtractThemeProvider } from '@traefik-labs/faency';
+import { BoxVanilla, BadgeVanilla } from '@traefik-labs/faency';
 
 const App = () => (
-  <FaencyProvider defaultTheme="light" primaryColor="blue">
-    <Box css={{ p: '$4' }}>
-      <Badge variant="blue">Hello Faency!</Badge>
-    </Box>
-  </FaencyProvider>
+  <VanillaExtractThemeProvider defaultTheme="light" primaryColor="blue">
+    <BoxVanilla css={{ p: '$4' }}>
+      <BadgeVanilla variant="blue">Hello Faency!</BadgeVanilla>
+    </BoxVanilla>
+  </VanillaExtractThemeProvider>
 );
 ```
 
-> **Note**: Faency components use static CSS generated at build time by vanilla-extract. See the [User Guide](./USER_GUIDE.md) for theming and tokens. Upgrading from v13? See [Breaking Changes](./BREAKING_CHANGES.md).
+> **Note**: Vanilla Extract components use static CSS generated at build time, providing better performance than runtime CSS-in-JS. With the ES module build, each component imports its own CSS, so your bundler only includes the styles of the components you use. CommonJS consumers import `@traefik-labs/faency/style.css` instead; see the [User Guide](./USER_GUIDE.md#import-styles). Components with the `Vanilla` suffix (e.g., `BadgeVanilla`, `BoxVanilla`) are available. Not all components have Vanilla Extract versions yet - check the component documentation or use the Stitches version if a Vanilla version is not available.
 
 ## How to contribute
 
@@ -61,6 +86,14 @@ corepack enable
 
 ```sh
 yarn install
+```
+
+- Patch the package
+
+Stitches package needs to be patched after the upgrade to TypeScript version 5. You can run this script after installing the dependencies to apply the patch:
+
+```sh
+yarn patch-package
 ```
 
 - Run the Storybook
