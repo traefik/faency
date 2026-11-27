@@ -4,16 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Faency is a React component library and design system for Traefik Labs, built with React, TypeScript, Stitches CSS-in-JS, and Radix UI Primitives. It provides accessible, themed components with light/dark mode support.
+Faency is a React component library and design system for Traefik Labs, built with React, TypeScript, vanilla-extract, and Radix UI Primitives. It provides accessible, themed components with light/dark mode support.
 
-**Migration Status**: Currently migrating from Stitches to vanilla-extract (Phase 3 in progress). Most components use Stitches (`.tsx`), some have vanilla-extract versions (`.vanilla.tsx`). Prefer editing Stitches versions unless explicitly migrating. See `VANILLA_EXTRACT_MIGRATION.md` for migration status and `VANILLA_EXTRACT_DEVELOPER_GUIDE.md` for comprehensive migration instructions.
+All components are styled with vanilla-extract (Stitches was removed in v14). See `VANILLA_EXTRACT_DEVELOPER_GUIDE.md` for how to write and change components, and `BREAKING_CHANGES.md` for the v13 → v14 upgrade guide.
 
 ## Development Commands
 
 ### Core Development
 
 - `yarn install` - Install dependencies
-- `yarn patch-package` - Apply necessary patches to Stitches after installation
 - `yarn storybook` - Start Storybook development server at http://localhost:6006
 - `yarn build` - Build the library for production
 - `yarn lint` - Lint TypeScript/React files in components and styles directories
@@ -31,29 +30,30 @@ on every push to `master`; there is no local release command.
 
 ### Styling System
 
-- **Stitches CSS-in-JS**: Current primary styling system with design tokens and utilities
-- **vanilla-extract**: New styling system (migration in progress - see `VANILLA_EXTRACT_DEVELOPER_GUIDE.md` for how to migrate components)
+- **vanilla-extract**: Build-time styling with design tokens, recipes and a `css` prop (see `VANILLA_EXTRACT_DEVELOPER_GUIDE.md`)
 - **Build Tool**: Vite with vanilla-extract plugin
-- **Design Tokens**: Defined in `stitches.config.ts` (Stitches) and `styles/tokens.css.ts` (vanilla-extract)
+- **Design Tokens**: Theme contract in `styles/tokens.css.ts`, light/dark implementations in `styles/themes.css.ts`
 - **Theme Support**: Light/dark themes with customizable primary colors
-- **Component Themes**: Stitches components have theme files (e.g., `Button.themes.ts`)
+- **Component Themes**: Components with their own tokens have a `ComponentName.theme.ts` file (e.g., `Button.theme.ts`), merged in `styles/themes.css.ts`
 
 ### Component Structure
 
 Components follow a consistent pattern:
 
 - `ComponentName.tsx` - Main component implementation
+- `ComponentName.css.ts` - Styles and recipes
 - `ComponentName.stories.tsx` - Storybook stories
-- `ComponentName.test.tsx` - Jest tests (where applicable)
-- `ComponentName.themes.ts` - Theme definitions for light/dark modes
+- `ComponentName.test.tsx` - Jest tests
+- `ComponentName.theme.ts` - Component theme tokens for light/dark modes (if needed)
 - `index.ts` - Exports
 
 ### Key Files
 
-- `stitches.config.ts` - Stitches configuration with design tokens, utilities, and theme setup
+- `styles/tokens.css.ts` - Theme contract (design tokens)
+- `styles/themes.css.ts` - Light/dark theme classes per primary color
+- `styles/themeContext.tsx` - `FaencyProvider` root provider and `useFaencyTheme` hook
 - `colors/` - Color palette definitions (light/dark variants)
-- `index.ts` - Main library exports
-- `components/FaencyProvider.tsx` - Root provider component
+- `index.ts` - Main library exports (explicit named exports)
 
 ### Colors and Theming
 
@@ -65,7 +65,7 @@ Components follow a consistent pattern:
 ### Component Dependencies
 
 - Built on Radix UI Primitives for accessibility
-- Uses Stitches for styling with CSS-in-JS
+- Uses vanilla-extract for build-time styling
 - React 18+ and TypeScript 5+ required
 
 ## Development Workflow
@@ -78,16 +78,16 @@ Components follow a consistent pattern:
 ### Adding New Components
 
 1. Create component directory in `/components/`
-2. Implement main component with Stitches styling
-3. Create theme file with `getLight()` and `getDark()` functions
+2. Add `ComponentName.css.ts` and `ComponentName.tsx` (with `css` prop support)
+3. If needed, add `ComponentName.theme.ts` and register its tokens in `styles/tokens.css.ts` and `styles/themes.css.ts`
 4. Add Storybook stories with all variants
-5. Write Jest tests for critical functionality
-6. Export from main `index.ts`
+5. Write Jest tests
+6. Export from the component's `index.ts` and the main `index.ts`
 
 ### Working with Themes
 
-- Theme objects must have `getLight(primaryColor)` and `getDark(primaryColor)` methods
-- Register new themes in `stitches.config.ts` in both light and dark theme functions
+- Component theme files export light and dark token objects (e.g. `buttonLightTheme`, `buttonDarkTheme`)
+- Add new tokens to the `colors` contract in `styles/tokens.css.ts` and spread the objects into the light and dark colors in `styles/themes.css.ts`
 - Use semantic color tokens for consistency
 
 ### Testing Strategy
@@ -105,35 +105,12 @@ Components follow a consistent pattern:
 
 ## Important Notes
 
-- **Patch Required**: Run `yarn patch-package` after installing dependencies to fix Stitches TypeScript 5 compatibility
 - **Node Version**: Use the version in `.nvmrc`, kept up to date by Renovate. `engines.node` in `package.json` is the minimum for apps that install Faency and is raised by hand
 - **Conventional Commits**: Follow conventional commit format for semantic releases
 - **Accessibility**: All components must be accessible and support keyboard navigation
 - **Storybook**: Every component requires comprehensive stories showing all variants
 
-## Vanilla Extract Migration Guidelines
-
-When working with vanilla-extract components during the migration:
-
-### Component Isolation Rule
-
-**CRITICAL:** Never mix Stitches and vanilla-extract components. Always use vanilla-extract versions of components inside vanilla-extract components.
-
-```tsx
-// ❌ Wrong - mixing Stitches and vanilla-extract
-import { Box } from '@/components/Box';
-import { Label } from '@/components/Label';
-<Box css={css}>...</Box>;
-
-// ✅ Correct - use vanilla versions or plain HTML
-import { BoxVanilla } from '@/components/Box';
-import { LabelVanilla } from '@/components/Label';
-<BoxVanilla css={css}>...</BoxVanilla>;
-```
-
-**Why:** Stitches components expect Stitches `CSS` type, but vanilla components use `CSSProps` type. Mixing them causes type errors and architectural inconsistency.
-
-**When vanilla version doesn't exist:** Use plain HTML elements (`<div>`, `<span>`, etc.) with manual style processing.
+## vanilla-extract Guidelines
 
 ### CSSProps Type System
 
@@ -174,14 +151,9 @@ This works because:
 
 **When you see `as any` in tests:** This usually indicates a type mismatch. Check if the prop should be `CSSProps['css']` instead of `CSSProps`.
 
-### Testing Vanilla Extract Components
+### Testing Components
 
-**REQUIRED:** Every vanilla-extract component MUST have a corresponding `.vanilla.test.tsx` file with comprehensive tests.
-
-**Test File Naming:**
-
-- Vanilla-extract components: `ComponentName.vanilla.test.tsx`
-- Stitches components: `ComponentName.test.tsx`
+**REQUIRED:** Every component MUST have a corresponding `ComponentName.test.tsx` file with comprehensive tests.
 
 **Required Test Coverage:**
 
@@ -204,21 +176,21 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
-import { VanillaExtractThemeProvider } from '@/styles/themeContext';
-import { ComponentVanilla } from './Component.vanilla';
+import { FaencyProvider } from '@/styles/themeContext';
+import { Component } from './Component';
 
-describe('ComponentVanilla', () => {
+describe('Component', () => {
   const renderWithTheme = (ui: React.ReactElement) => {
-    return render(<VanillaExtractThemeProvider>{ui}</VanillaExtractThemeProvider>);
+    return render(<FaencyProvider>{ui}</FaencyProvider>);
   };
 
   it('should render correctly', () => {
-    const { container } = renderWithTheme(<ComponentVanilla>Content</ComponentVanilla>);
+    const { container } = renderWithTheme(<Component>Content</Component>);
     expect(container.firstChild).toBeInTheDocument();
   });
 
   it('should have no accessibility violations', async () => {
-    const { container } = renderWithTheme(<ComponentVanilla>Content</ComponentVanilla>);
+    const { container } = renderWithTheme(<Component>Content</Component>);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
@@ -227,9 +199,7 @@ describe('ComponentVanilla', () => {
   it('should apply size variants', () => {
     const sizes = ['small', 'medium', 'large'] as const;
     sizes.forEach((size) => {
-      const { container, unmount } = renderWithTheme(
-        <ComponentVanilla size={size}>Content</ComponentVanilla>,
-      );
+      const { container, unmount } = renderWithTheme(<Component size={size}>Content</Component>);
       expect(container.firstChild).toBeInTheDocument();
       unmount();
     });
@@ -239,7 +209,7 @@ describe('ComponentVanilla', () => {
 
 **Important Notes:**
 
-- Always wrap components in `VanillaExtractThemeProvider` for tests
+- Always wrap components in `FaencyProvider` for tests
 - Use `unmount()` in forEach loops to prevent DOM element accumulation
 - For Radix-based components, use the correct role (e.g., `role="radio"` for ButtonSwitch items, not `role="button"`)
-- Reference the `Input.vanilla.test.tsx` file as the gold standard for test patterns
+- Reference the `Input.test.tsx` file as the gold standard for test patterns

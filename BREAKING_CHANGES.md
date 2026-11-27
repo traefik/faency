@@ -1,16 +1,14 @@
 # Breaking Changes for v14.0.0
 
-This document tracks breaking changes that will be introduced when Vanilla Extract replaces Stitches as the styling system.
+This document lists the breaking changes in v14.0.0, where vanilla-extract replaces Stitches as the styling system, and how to migrate.
 
 ## Overview
 
-These changes will occur in the next major release (**v14.0.0** at the time of writing), when the Vanilla Extract versions take over the plain component names and Stitches is removed. Users will need to update their code when upgrading.
+v13.x exported the Stitches components under their plain names (`Button`) and the vanilla-extract versions with a `Vanilla` suffix (`ButtonVanilla`). v14.0.0 removes Stitches: the vanilla-extract components take over the plain names, and the `Vanilla` names are gone.
 
-**Current Version:** v13.x (Stitches components, with `*Vanilla` versions exported side by side)
-**Next Major Version:** v14.0.0 (Vanilla Extract only)
-**Current Status:** In development - migrating components to Vanilla Extract (see [VANILLA_EXTRACT_MIGRATION.md](./VANILLA_EXTRACT_MIGRATION.md))
+If your app already uses the `*Vanilla` components, most of the upgrade is renaming imports. If it uses the Stitches components, the per-component changes below apply.
 
-Most items below can already be tested today by switching to the `*Vanilla` export of a component.
+See [Upgrading to v14.0.0](#upgrading-to-v1400) for the steps.
 
 ---
 
@@ -20,7 +18,7 @@ Most items below can already be tested today by switching to the `*Vanilla` expo
 
 **Change:** `asChild` prop replaced with polymorphic `as` prop across all applicable components
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 import { Badge } from '@traefik-labs/faency';
@@ -30,7 +28,7 @@ import { Badge } from '@traefik-labs/faency';
 </Badge>;
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 import { Badge } from '@traefik-labs/faency';
@@ -72,22 +70,22 @@ The same applies to the Radix-based parts that render an element. `as` also take
 
 ### Select: Native `<select>` → Radix Select
 
-**Change:** `Select` wraps the native `<select>`. `SelectVanilla` is a custom select built on [Radix Select](https://www.radix-ui.com/primitives/docs/components/select), with its own API.
+**Change:** In v13, `Select` wrapped the native `<select>`. In v14, it is a custom select built on [Radix Select](https://www.radix-ui.com/primitives/docs/components/select), with its own API.
 
-|                | Stitches `Select`                            | Vanilla Extract `SelectVanilla`                                                               |
-| -------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Options        | `<option>` children                          | `SelectItemVanilla` children                                                                  |
-| Option groups  | `<optgroup label="…">`                       | `SelectGroupVanilla` with a `SelectLabelVanilla`, and `SelectSeparatorVanilla` between groups |
-| Change handler | `onChange(event)`, read `event.target.value` | `onValueChange(value)`                                                                        |
-| Placeholder    | an `<option value="">`                       | the `placeholder` prop                                                                        |
-| Ref            | the `<select>` element                       | the trigger `<button>`                                                                        |
-| Several values | `multiple`                                   | not supported                                                                                 |
-| On mobile      | the native picker of the device              | the Faency list                                                                               |
-| `cursor` prop  | accepted, but has no visible effect          | removed                                                                                       |
+|                | v13 `Select`                                 | v14 `Select`                                                             |
+| -------------- | -------------------------------------------- | ------------------------------------------------------------------------ |
+| Options        | `<option>` children                          | `SelectItem` children                                                    |
+| Option groups  | `<optgroup label="…">`                       | `SelectGroup` with a `SelectLabel`, and `SelectSeparator` between groups |
+| Change handler | `onChange(event)`, read `event.target.value` | `onValueChange(value)`                                                   |
+| Placeholder    | an `<option value="">`                       | the `placeholder` prop                                                   |
+| Ref            | the `<select>` element                       | the trigger `<button>`                                                   |
+| Several values | `multiple`                                   | not supported                                                            |
+| On mobile      | the native picker of the device              | the Faency list                                                          |
+| `cursor` prop  | accepted, but has no visible effect          | removed                                                                  |
 
 `name`, `required`, `disabled`, `value` and `defaultValue` work the same, and the select still submits its value with a form.
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <Select value={type} onChange={(event) => setType(event.target.value)}>
@@ -99,7 +97,7 @@ The same applies to the Radix-based parts that render an element. `as` also take
 </Select>
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 <Select value={type} onValueChange={setType} placeholder="Pick a type">
@@ -150,21 +148,21 @@ The same applies to the Radix-based parts that render an element. `as` also take
 
 ### Switch: Spacing and Focus Ring
 
-**Change:** `SwitchVanilla` drops the outer margin of the Stitches `Switch` and fixes two styling inconsistencies.
+**Change:** `Switch` drops the outer margin of the v13 `Switch` and fixes two styling inconsistencies.
 
-|                   | Stitches `Switch`                     | Vanilla Extract `SwitchVanilla` |
-| ----------------- | ------------------------------------- | ------------------------------- |
-| Outer margin      | `8px` (`$2`) at size `1`, none at `2` | none at any size                |
-| Large thumb inset | `2px`                                 | `3px`, scaled like the size     |
-| Focus ring        | on any focus, including mouse clicks  | on keyboard focus only          |
+|                   | v13 `Switch`                          | v14 `Switch`                |
+| ----------------- | ------------------------------------- | --------------------------- |
+| Outer margin      | `8px` (`$2`) at size `1`, none at `2` | none at any size            |
+| Large thumb inset | `2px`                                 | `3px`, scaled like the size |
+| Focus ring        | on any focus, including mouse clicks  | on keyboard focus only      |
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <Switch />
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 <Switch css={{ m: '$2' }} />
@@ -215,7 +213,7 @@ The same applies to the Radix-based parts that render an element. `as` also take
 
 ### Components That Lost the `as` Prop
 
-Stitches `styled` components accepted `as`. These vanilla versions render fixed elements:
+In v13 these components accepted `as`. They now render fixed elements:
 
 - **Ul, Ol, Li** - always `ul`, `ol`, `li`
 - **Table parts** (`Table`, `Thead`, `Tbody`, `Tfoot`, `Tr`, `Th`, `Td`, `Caption`) - always the matching table element
@@ -267,9 +265,9 @@ The same applies to `Li`, which takes the Flex layout props.
 
 ### Checkbox: Indeterminate State, Focus Ring and Disabled Icon
 
-**Change:** `CheckboxVanilla` styles the indeterminate state and changes when its focus ring shows and how a disabled checked box looks.
+**Change:** `Checkbox` styles the indeterminate state and changes when its focus ring shows and how a disabled checked box looks.
 
-|                                 | Stitches `Checkbox`                    | Vanilla Extract `CheckboxVanilla`         |
+|                                 | v13 `Checkbox`                         | v14 `Checkbox`                            |
 | ------------------------------- | -------------------------------------- | ----------------------------------------- |
 | `checked="indeterminate"`       | no box, shows a check mark             | filled like checked, shows a dash         |
 | Focus ring                      | on any focus, including mouse clicks   | on keyboard focus only, also when checked |
@@ -295,19 +293,19 @@ The same applies to `Li`, which takes the Flex layout props.
 
 **Change:** The `css`-style props of both components apply inline styles only, and the input's `inputProps` are typed.
 
-|                                | Stitches                                 | Vanilla Extract                                                    |
-| ------------------------------ | ---------------------------------------- | ------------------------------------------------------------------ |
-| `css`, `inputCSS`, `pickerCSS` | Stitches CSS, including nested selectors | inline styles only, no nested selectors such as `& input`          |
-| `inputProps` type              | not checked                              | `InputVanillaProps`, without `css`, `onChange`, `type` and `value` |
-| HTML attributes on the root    | not passed through                       | passed to the root `div`                                           |
+|                                | v13                                      | v14                                                         |
+| ------------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
+| `css`, `inputCSS`, `pickerCSS` | Stitches CSS, including nested selectors | inline styles only, no nested selectors such as `& input`   |
+| `inputProps` type              | not checked                              | `InputProps`, without `css`, `onChange`, `type` and `value` |
+| HTML attributes on the root    | not passed through                       | passed to the root `div`                                    |
 
-**Before (v12.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <DateTimePickerInput inputCSS={{ '& input': { fontFamily: '$mono' } }} />
 ```
 
-**After (v13.x with Vanilla Extract):**
+**After (v14):**
 
 ```ts
 // DateTimePickerInput.css.ts
@@ -337,9 +335,9 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 
 ### Navigation: Item Backgrounds, `as` and Active State
 
-**Change:** `NavigationItemVanilla` draws its hover, focus and active backgrounds on the item itself instead of on `::before` and `::after`, and takes any element or component in `as`.
+**Change:** `NavigationItem` draws its hover, focus and active backgrounds on the item itself instead of on `::before` and `::after`, and takes any element or component in `as`.
 
-|                                | Stitches `NavigationItem`                                              | Vanilla Extract `NavigationItemVanilla`                  |
+|                                | v13 `NavigationItem`                                                   | v14 `NavigationItem`                                     |
 | ------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------- |
 | Hover, focus and active colors | two layers on `::before` and `::after`, drawn over the label and icons | `background-image` layers on the item, under its content |
 | `as`                           | `'a'` or `'button'`                                                    | any element or component, e.g. a router `Link`           |
@@ -350,7 +348,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 
 `NavigationDrawer` with `fullWidth` still squares the corners of its items, and now keeps their keyboard focus ring.
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <NavigationItem as="a" href="/settings" active>
@@ -367,7 +365,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 }
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 <NavigationItem as={Link} to="/settings" active>
@@ -404,9 +402,9 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 
 ### NavigationTree: Depth, Full Width and Focus
 
-**Change:** `NavigationTreeItemVanilla` is built on `NavigationItemVanilla`, so the [Navigation changes](#navigation-item-backgrounds-as-and-active-state) apply to it too. It also changes how nesting and full width work.
+**Change:** `NavigationTreeItem` is built on `NavigationItem`, so the [Navigation changes](#navigation-item-backgrounds-as-and-active-state) apply to it too. It also changes how nesting and full width work.
 
-|                                    | Stitches `NavigationTree*`                                                                    | Vanilla Extract `NavigationTree*Vanilla`                                                 |
+|                                    | v13 `NavigationTree*`                                                                         | v14 `NavigationTree*`                                                                    |
 | ---------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Depth in full width                | set by hand with `nestedChildrenLevel` on the parent item                                     | computed from the nesting; `nestedChildrenLevel` is removed                              |
 | Full width highlight               | `::before`/`::after` pulled left by `nestedChildrenLevel × 20px`, content indented by padding | the item spans the whole row and indents its own content with `padding-left` by depth    |
@@ -417,7 +415,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 | `as`, `ref`                        | `as` limited to `'a'` or `'button'`, no `ref`                                                 | any element or component in `as`, `ref` forwarded to the item (also on drawer/container) |
 | Label and subtitle wrappers        | `<div>`                                                                                       | `<span>`                                                                                 |
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <NavigationTreeDrawer fullWidth>
@@ -429,7 +427,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 </NavigationTreeDrawer>
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 <NavigationTreeDrawer fullWidth>
@@ -460,7 +458,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 
 **Change:** The NavigationMenu parts that render an element take `as` instead of `asChild`, and the list styles apply to the menu's own list and items only.
 
-|                                          | Stitches `NavigationMenu*`                                     | Vanilla Extract `NavigationMenu*Vanilla`           |
+|                                          | v13 `NavigationMenu*`                                          | v14 `NavigationMenu*`                              |
 | ---------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------- |
 | Trigger, Link                            | `asChild`                                                      | `as`, the Radix behavior lands on the `as` element |
 | List, Item, Viewport, Indicator          | plain Radix parts: `asChild`, no `css`                         | `as` and `css`, no `asChild`                       |
@@ -469,7 +467,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 | Inline, `position: relative` list item   | every `li` inside the menu                                     | `NavigationMenuItem` only                          |
 | `elevation` on `NavigationMenuTrigger`   | accepted, no effect                                            | removed                                            |
 
-**Before (v13.x with Stitches):**
+**Before (v13):**
 
 ```tsx
 <NavigationMenuContent>
@@ -482,7 +480,7 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 </NavigationMenuContent>
 ```
 
-**After (v14.x with Vanilla Extract):**
+**After (v14):**
 
 ```tsx
 <NavigationMenuContent>
@@ -514,16 +512,15 @@ globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
 
 ### Link: Keyboard-Only Focus Ring
 
-**Change:** `LinkVanilla` shows its focus outline on keyboard focus only.
+**Change:** `Link` shows its focus outline on keyboard focus only.
 
-|               | Stitches `Link`                      | Vanilla Extract `LinkVanilla` |
-| ------------- | ------------------------------------ | ----------------------------- |
-| Focus outline | on any focus, including mouse clicks | on keyboard focus only        |
+|               | v13 `Link`                           | v14 `Link`             |
+| ------------- | ------------------------------------ | ---------------------- |
+| Focus outline | on any focus, including mouse clicks | on keyboard focus only |
 
 **Migration Guide:**
 
 1. No code change is needed
-2. Inside `LinkVanilla`, only `TextVanilla` inherits the link color; a Stitches `Text` keeps its own color, so migrate both together
 
 **Rationale:**
 
@@ -657,10 +654,6 @@ These components do not support the `as` prop because the actual form elements m
 - ❌ **Ul, Ol, Li** and **Table parts** - see [Components That Lost the `as` Prop](#components-that-lost-the-as-prop)
 - ❌ **AriaTable parts**, **Avatar**, **CodeBlock**, **Field**, **AccessibleIcon**
 
-### Components Not Yet Migrated
-
-See the "Not migrated yet" list in [VANILLA_EXTRACT_MIGRATION.md](./VANILLA_EXTRACT_MIGRATION.md#phase-3-component-migration-). Entries are added here as they are migrated.
-
 ---
 
 ## Special Implementation Notes
@@ -678,15 +671,15 @@ ButtonSwitch uses a special conditional rendering pattern:
 
 ```tsx
 // ✅ Correct - both use `as` prop
-<ButtonSwitchContainerVanilla as="nav">
-  <ButtonSwitchItemVanilla as="a" value="1" href="/home">Home</ButtonSwitchItemVanilla>
-  <ButtonSwitchItemVanilla as="a" value="2" href="/about">About</ButtonSwitchItemVanilla>
-</ButtonSwitchContainerVanilla>
+<ButtonSwitchContainer as="nav">
+  <ButtonSwitchItem as="a" value="1" href="/home">Home</ButtonSwitchItem>
+  <ButtonSwitchItem as="a" value="2" href="/about">About</ButtonSwitchItem>
+</ButtonSwitchContainer>
 
 // ❌ Wrong - mixing will cause Radix context errors
-<ButtonSwitchContainerVanilla as="nav">
-  <ButtonSwitchItemVanilla value="1">Home</ButtonSwitchItemVanilla> {/* Missing `as` */}
-</ButtonSwitchContainerVanilla>
+<ButtonSwitchContainer as="nav">
+  <ButtonSwitchItem value="1">Home</ButtonSwitchItem> {/* Missing `as` */}
+</ButtonSwitchContainer>
 ```
 
 ### Card Smart Defaults
@@ -699,13 +692,13 @@ Card component has intelligent default element selection:
 
 ```tsx
 // Renders as <button>
-<CardVanilla interactive>Click me</CardVanilla>
+<Card interactive>Click me</Card>
 
 // Renders as <div>
-<CardVanilla>Static content</CardVanilla>
+<Card>Static content</Card>
 
 // Renders as <section> (overrides interactive default)
-<CardVanilla as="section" interactive>Custom element</CardVanilla>
+<Card as="section" interactive>Custom element</Card>
 ```
 
 ---
@@ -714,36 +707,31 @@ Card component has intelligent default element selection:
 
 ### Theme Provider Requirement
 
-**Change:** `VanillaExtractThemeProvider` is required at the app root. Vanilla components throw outside it.
-
-This already applies today to any `*Vanilla` component. It also mounts the Radix Tooltip provider, so vanilla tooltips don't need `FaencyProvider`. `FaencyProvider` is still needed next to it for the color scheme context used by Stitches components:
+**Change:** `FaencyProvider` is now the vanilla-extract theme provider (formerly `VanillaExtractThemeProvider`), and it is required at the app root: components that read the theme throw outside it. It applies the theme class to `document.body` and mounts the Radix Tooltip provider.
 
 ```tsx
-import { FaencyProvider, VanillaExtractThemeProvider } from '@traefik-labs/faency';
+import { FaencyProvider } from '@traefik-labs/faency';
 
-<VanillaExtractThemeProvider defaultTheme="system" primaryColor="blue">
-  <FaencyProvider>
-    <App />
-  </FaencyProvider>
-</VanillaExtractThemeProvider>;
+<FaencyProvider defaultTheme="system" primaryColor="blue">
+  <App />
+</FaencyProvider>;
 ```
 
 **Props:**
 
 - `defaultTheme`: `"light"`, `"dark"` or `"system"` (default `"system"`)
 - `forcedTheme`: `"light"` or `"dark"`, overrides the user preference
-- `primaryColor`: `neon`, `blue`, `orange`, `red`, `green`, `deepBlue` or `grayBlue` (default `blue`)
+- `primaryColor`: `neon`, `blue`, `orange`, `red`, `green`, `deepBlue` or `grayBlue` (default `blue`). The v13 `primaryColor` took a Stitches token such as `$blue8` or any CSS color; it now takes one of these names.
 
-The provider applies the theme class to `document.body`, so the Stitches `darkTheme`/`lightTheme` classes are no longer needed. What happens to `FaencyProvider` in v14.0.0 is still open (see [Questions & Considerations](#questions--considerations)).
+**Migration:**
 
-**Rationale:**
-
-- Vanilla Extract requires theme class application at root
-- More explicit theme control
-- Better integration with system preferences
-- Support for dynamic primary color theming
+- Replace the v13 `FaencyProvider` (and any `VanillaExtractThemeProvider`) with a single `FaencyProvider` at the root.
+- Remove the Stitches `darkTheme`/`lightTheme` classes from your root element: the provider sets the theme class.
+- Replace `useColorScheme()` and `useVanillaExtractTheme()` with `useFaencyTheme()`.
 
 **Impact:** High - Required for all users
+
+---
 
 ---
 
@@ -780,25 +768,25 @@ The provider applies the theme class to `document.body`, so the Stitches `darkTh
 
 ### Stitches Exports Removed
 
-`styled`, `css`, `keyframes`, `createTheme`, `globalCss`, `getCssText`, `darkTheme`, `lightTheme`, `config`, and the `CSS` and `VariantProps` types are removed.
+`styled`, `css`, `keyframes`, `createTheme`, `globalCss`, `getCssText`, `config`, and the `CSS` and `VariantProps` types are removed.
 
-Their replacements are the vanilla-extract functions, used in your app's `.css.ts` files with the values and helpers from `@traefik-labs/faency/vanilla`, available today. Your app needs the vanilla-extract bundler plugin. See [Writing Your Own Styles with Vanilla Extract](./USER_GUIDE.md#writing-your-own-styles-with-vanilla-extract).
+Their replacements are the vanilla-extract functions, used in your app's `.css.ts` files with the values and helpers from `@traefik-labs/faency/vanilla`. Your app needs the vanilla-extract bundler plugin. See [Writing Your Own Styles with Vanilla Extract](./USER_GUIDE.md#writing-your-own-styles-with-vanilla-extract).
 
-| Stitches export                              | Replacement                                                                                                                                                                                                                                       |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `styled(Component, styles)`                  | `style(styleRule(styles))` in a `.css.ts` file, passed as `className`; `variants` become a `recipe()`                                                                                                                                             |
-| `css(styles)`                                | `style(styleRule(styles))`                                                                                                                                                                                                                        |
-| `globalCss(rules)`                           | `globalStyleRules(rules).forEach(([selector, rule]) => globalStyle(selector, rule))`                                                                                                                                                              |
-| `keyframes(frames)`                          | `keyframes(keyframesRule(frames))`                                                                                                                                                                                                                |
-| `createTheme(…)`                             | `globalStyle` with `vars` on the theme class, see [Using and Overriding Vanilla Extract Tokens](./USER_GUIDE.md#using-and-overriding-vanilla-extract-tokens-in-your-app) (vanilla-extract `createTheme(tokens, …)` needs a value for every token) |
-| `lightTheme(primary)` / `darkTheme(primary)` | `VanillaExtractThemeProvider`, or the classes in `themes.light[primary]` / `themes.dark[primary]`                                                                                                                                                 |
-| `getCssText()`                               | Nothing: import `@traefik-labs/faency/style.css` and your own static CSS; no `<style>` tag for SSR                                                                                                                                                |
-| `config.theme.colors.orange11`               | `tokens.colors.orange[11]` (CSS variable) or `lightColors.orange11` / `darkColors.orange11` (raw value)                                                                                                                                           |
-| `config.theme.<scale>`                       | `tokens.<scale>`, such as `tokens.space[2]`                                                                                                                                                                                                       |
-| `config.media`                               | `breakpoints`                                                                                                                                                                                                                                     |
-| `config.utils`                               | Applied by `styleRule()`, `globalStyleRules()` and `keyframesRule()`                                                                                                                                                                              |
-| `CSS` type                                   | `FaencyStyle` for `styleRule()` input; `CSSProps['css']` for the `css` prop                                                                                                                                                                       |
-| `VariantProps<typeof Component>`             | `RecipeVariants<typeof recipe>` from `@vanilla-extract/recipes`, or `ComponentProps<typeof Component>`                                                                                                                                            |
+| Stitches export                              | Replacement                                                                                                                                                                                                       |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styled(Component, styles)`                  | `style(styleRule(styles))` in a `.css.ts` file, passed as `className`; `variants` become a `recipe()`                                                                                                             |
+| `css(styles)`                                | `style(styleRule(styles))`                                                                                                                                                                                        |
+| `globalCss(rules)`                           | `globalStyleRules(rules).forEach(([selector, rule]) => globalStyle(selector, rule))`                                                                                                                              |
+| `keyframes(frames)`                          | `keyframes(keyframesRule(frames))`                                                                                                                                                                                |
+| `createTheme(…)`                             | `globalStyle` with `vars` on the theme class, see [Using and Overriding Tokens](./USER_GUIDE.md#using-and-overriding-tokens-in-your-app) (vanilla-extract `createTheme(tokens, …)` needs a value for every token) |
+| `lightTheme(primary)` / `darkTheme(primary)` | `FaencyProvider`, or the classes in `themes.light[primary]` / `themes.dark[primary]`                                                                                                                              |
+| `getCssText()`                               | Nothing: import `@traefik-labs/faency/style.css` and your own static CSS; no `<style>` tag for SSR                                                                                                                |
+| `config.theme.colors.orange11`               | `tokens.colors.orange[11]` (CSS variable) or `lightColors.orange11` / `darkColors.orange11` (raw value)                                                                                                           |
+| `config.theme.<scale>`                       | `tokens.<scale>`, such as `tokens.space[2]`                                                                                                                                                                       |
+| `config.media`                               | `breakpoints`                                                                                                                                                                                                     |
+| `config.utils`                               | Applied by `styleRule()`, `globalStyleRules()` and `keyframesRule()`                                                                                                                                              |
+| `CSS` type                                   | `FaencyStyle` for `styleRule()` input; `CSSProps['css']` for the `css` prop                                                                                                                                       |
+| `VariantProps<typeof Component>`             | `RecipeVariants<typeof recipe>` from `@vanilla-extract/recipes`, or `ComponentProps<typeof Component>`                                                                                                            |
 
 ```tsx
 // Before
@@ -830,35 +818,31 @@ const Container = (props) => <Flex className={container} {...props} />;
 
 Breakpoints now always override the plain declarations of the same selector, as vanilla-extract writes `@media` rules last. With Stitches, a plain declaration written after a breakpoint won and made the breakpoint dead: `{ '@bp1': { color: 'red' }, color: 'blue' }` was blue everywhere, and is now red at bp1. Remove such dead breakpoints when migrating.
 
+`darkTheme` and `lightTheme` are now the vanilla-extract theme classes (formerly `vanillaDarkTheme`/`vanillaLightTheme`), not Stitches theme functions.
+
+### Renamed Exports
+
+- Every `*Vanilla` component and type loses the suffix: `ButtonVanilla` → `Button`, `ButtonVanillaProps` → `ButtonProps`
+- `VanillaExtractThemeProvider` → `FaencyProvider`, `useVanillaExtractTheme` → `useFaencyTheme`
+- `vanillaTokens` → `tokens`, `vanillaThemes` → `themes`, `vanillaDarkTheme` → `darkTheme`, `vanillaLightTheme` → `lightTheme`
+- `BADGE_COLORS_VANILLA` → `BADGE_COLORS`
+
+### Other Removed Exports
+
+- `RowLink`, `rowLinkRowStyles`, `rowLinkTableStyles`: use the `href` prop on `Tr` / `AriaTr` to link a row
+- `useColorScheme`: use `useFaencyTheme`
+
 ---
 
-## Migration Timeline
+## Upgrading to v14.0.0
 
-### Side-by-Side (Current - v13.x)
-
-- Both Stitches and Vanilla Extract versions exported
-- No breaking changes
-- Users can opt-in to `*Vanilla` components
-- New components are vanilla-only and already use the `Vanilla` suffix
-- Components have `.vanilla.tsx` suffix in source
-- **Currently in this phase** - actively migrating components
-
-### Vanilla Extract Only (v14.0.0 - Future)
-
-- Remove all Stitches code and dependencies
-- Remove `.vanilla` suffix from filenames and `Vanilla` suffix from exports
-- Breaking changes documented above take effect
-- Expected bundle size reduction
-
-**Migration Steps (when upgrading to v14.0.0):**
-
-1. Update imports: `import { Badge } from '@traefik-labs/faency'` (remove `Vanilla` suffix)
-2. Add `VanillaExtractThemeProvider` at the app root
-3. Update `asChild` usage to `as` prop pattern
-4. Rewrite `Select` options and change handlers for the Radix-based `Select`
-5. Move `css` selectors, media queries and compound token values to classes
-6. Apply the component-specific changes listed above
-7. Update TypeScript types if using component type references
+1. Wrap the app in the new `FaencyProvider` (see [Provider Changes](#provider-changes)), replacing the v13 `FaencyProvider` and `VanillaExtractThemeProvider`
+2. Rename `*Vanilla` imports and the other [renamed exports](#renamed-exports)
+3. Replace `styled`, `css` and the other [Stitches exports](#stitches-exports-removed)
+4. Update `asChild` usage to the `as` prop
+5. Rewrite `Select` options and change handlers for the Radix-based `Select`
+6. Move `css` selectors, media queries and compound token values to classes
+7. Apply the component-specific changes listed above
 8. Test all components in your application
 
 ---
@@ -941,7 +925,8 @@ Release notes are generated by semantic-release; use this as the body of the bre
 
 #### Theme Provider
 
-- **Changed:** Requires `VanillaExtractThemeProvider` at the app root
+- **Changed:** `FaencyProvider` is the vanilla-extract theme provider (formerly `VanillaExtractThemeProvider`) and is required at the app root; `primaryColor` takes a color name such as `blue`
+- **Removed:** `useColorScheme`; use `useFaencyTheme`
   - See [Migration Guide](./BREAKING_CHANGES.md#provider-changes)
 
 #### CSS Prop
@@ -954,7 +939,8 @@ Release notes are generated by semantic-release; use this as the body of the bre
 - **Changed:** Removed `Vanilla` suffix from all component exports
   - Before: `import { BadgeVanilla } from '@traefik-labs/faency'`
   - After: `import { Badge } from '@traefik-labs/faency'`
-- **Removed:** Stitches exports (`styled`, `css`, `keyframes`, `globalCss`, …), `panelStyles`, `elevationVariants`, `overlayStyles`
+- **Changed:** `useVanillaExtractTheme` → `useFaencyTheme`, `vanillaTokens` → `tokens`, `vanillaThemes` → `themes`, `vanillaDarkTheme`/`vanillaLightTheme` → `darkTheme`/`lightTheme`
+- **Removed:** Stitches exports (`styled`, `css`, `keyframes`, `globalCss`, …), `panelStyles`, `elevationVariants`, `overlayStyles`, `RowLink`, `rowLinkRowStyles`, `rowLinkTableStyles`
   - Use vanilla-extract with `@traefik-labs/faency/vanilla`, see [Migration Guide](./BREAKING_CHANGES.md#stitches-exports-removed)
 
 #### Component APIs
@@ -963,7 +949,7 @@ Release notes are generated by semantic-release; use this as the body of the bre
 
 ### Removed
 
-- Stitches styling system, `@stitches/react` dependency, `stitches.config.ts` and all `*.themes.ts` files
+- Stitches styling system and the `@stitches/react` dependency
 ```
 
 ---
@@ -1018,12 +1004,6 @@ For changes like `asChild` → `as` and the `Vanilla` suffix, a codemod could au
 
 **Decision:** TBD - To be evaluated based on migration complexity
 
-### What happens to `FaencyProvider`?
-
-It currently provides the Radix Tooltip provider and the color scheme context. `VanillaExtractThemeProvider` now mounts the Tooltip provider too, so only the color scheme context is left. Options: keep it, fold the color scheme context into `VanillaExtractThemeProvider`, or remove it once the Stitches components are gone.
-
-**Decision:** TBD
-
 ### Should we maintain a compatibility layer?
 
 A temporary compatibility shim could ease migration:
@@ -1051,5 +1031,4 @@ This document should be updated as:
 - User feedback is received
 - Edge cases are discovered
 
-**Last Updated:** 2026-11-25
-**Status:** Work in Progress - Component migration ongoing
+**Last Updated:** 2026-11-27
