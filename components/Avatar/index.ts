@@ -1,3 +1,2 @@
-export * from './Avatar';
-export type { AvatarVanillaProps } from './Avatar.vanilla';
-export { AvatarVanilla } from './Avatar.vanilla';
+export type { AvatarProps } from './Avatar';
+export { Avatar } from './Avatar';

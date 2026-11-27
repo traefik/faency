@@ -8,7 +8,7 @@ jest.mock('./tokens.css', () => ({
 const colors = { primary: '#0090ff', blue9: '#0090ff' };
 
 describe('resolveColor', () => {
-  it('prefers the vanilla token, so overrides apply', () => {
+  it('prefers the token, so overrides apply', () => {
     expect(resolveColor('$primary', colors)).toBe('var(--primary)');
   });
 

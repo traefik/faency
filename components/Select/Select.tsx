@@ -1,279 +1,86 @@
-import { CaretSortIcon } from '@radix-ui/react-icons';
+import { CaretSortIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon } from '@radix-ui/react-icons';
+import * as SelectPrimitive from '@radix-ui/react-select';
 import React from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { useColorScheme } from '../colorSchemeContext';
-import { elevationVariants } from '../Elevation';
-import { useFieldControl } from '../Field/FieldContext';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import type { RecipeVariantProps } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-// CONSTANTS
-const FOCUS_SHADOW = elevationVariants[1].boxShadow; // apply elevation $1 when focus
-const CARET_WIDTH = '15px';
+import { useFieldControl } from '@/components/Field/FieldContext';
 
-const StyledCaretSortIcon = styled(CaretSortIcon, {
-  position: 'absolute',
-  pointerEvents: 'none',
-  display: 'inline',
+import {
+  selectContent,
+  selectIcon,
+  selectItemContent,
+  selectItemDescriptionRecipe,
+  selectItemIndicator,
+  selectItemRecipe,
+  selectLabelRecipe,
+  selectScrollButton,
+  selectSeparator,
+  selectTriggerRecipe,
+  selectValue,
+  selectViewport,
+} from './Select.css';
 
-  variants: {
-    // Use margins instead of top/left to avoid setting "position: relative" on parent,
-    // which would make stacking context tricky with Select used in a control group.
-    size: {
-      small: {
-        marginTop: 5,
-        marginLeft: -16,
-      },
-      medium: {
-        marginTop: 9,
-        marginLeft: -16,
-      },
-      large: {
-        marginTop: 13,
-        marginLeft: -16,
-      },
-    },
-    cursor: {
-      default: {
-        cursor: 'default',
-        '&:focus': {
-          cursor: 'text',
-        },
-      },
-      text: {
-        cursor: 'text',
-      },
-    },
-  },
-  defaultVariants: {
-    size: 'medium',
-  },
-});
+type SelectTriggerVariants = RecipeVariantProps<typeof selectTriggerRecipe>;
+type SelectSize = NonNullable<SelectTriggerVariants['size']>;
 
-const StyledSelect = styled('select', {
-  appearance: 'none',
-  backgroundColor: 'transparent',
-  border: 'none',
-  borderRadius: 'inherit',
-  color: 'inherit',
-  font: 'inherit',
-  outline: 'none',
-  width: '100%',
-  height: '100%',
-  pl: '$1',
-  pr: '$3',
-  lineHeight: '25px',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+const SelectSizeContext = React.createContext<SelectSize>('medium');
 
-  '& option': {
-    color: 'black',
-    bc: 'white',
-  },
+type SelectRootProps = Omit<
+  SelectPrimitive.SelectProps,
+  'children' | 'autoComplete' | 'onValueChange'
+>;
 
-  '&:focus-visible': {
-    boxShadow: `inset 0 0 0 2px $colors$selectFocusBorder, ${FOCUS_SHADOW}`,
-  },
+export type SelectProps = Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  keyof SelectRootProps | 'children' | 'type' | 'onChange'
+> &
+  SelectRootProps &
+  CSSProps & {
+    onValueChange?: (value: string) => void;
+    placeholder?: React.ReactNode;
+    autoComplete?: string;
+    size?: SelectTriggerVariants['size'];
+    variant?: SelectTriggerVariants['variant'];
+    state?: SelectTriggerVariants['state'];
+    children?: React.ReactNode;
+  };
 
-  '&:disabled': {
-    pointerEvents: 'none',
-    color: '$selectDisabledText',
-  },
-});
-
-const SelectWrapper = styled('div', {
-  position: 'relative',
-  backgroundColor: '$selectBg',
-  borderRadius: '$2',
-  boxShadow: 'inset 0 0 0 1px $colors$selectBorder',
-  color: '$selectText',
-  fontFamily: '$rubik',
-  fontSize: '$1',
-  fontVariantNumeric: 'tabular-nums',
-  fontWeight: '$regular',
-  height: '$5',
-  flexShrink: 0,
-
-  [`& ${StyledSelect}:-webkit-autofill, & ${StyledSelect}:autofill`]: {
-    boxShadow: 'inset 0 0 0 1px $colors$selectBorder, inset 0 0 0 100px $colors$selectBg',
-    WebkitTextFillColor: '$colors$hiContrast',
-  },
-
-  [`& ${StyledSelect}:-webkit-autofill:has(option[value=""]:checked)`]: {
-    colorScheme: 'light !important',
-    WebkitTextFillColor: 'black',
-  },
-
-  [`& ${StyledSelect}:-webkit-autofill:focus-visible, & ${StyledSelect}:autofill:focus-visible`]: {
-    boxShadow: `inset 0 0 0 2px $colors$selectFocusBorder, inset 0 0 0 100px $colors$selectBg, ${FOCUS_SHADOW}`,
-  },
-
-  '&::before': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    pointerEvents: 'none',
-    borderRadius: 'inherit',
-  },
-  '&::after': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    pointerEvents: 'none',
-    borderRadius: 'inherit',
-  },
-
-  '&:focus-visible': {
-    '&::before': {
-      backgroundColor: '$selectFocusBg',
-    },
-    '&::after': {
-      backgroundColor: '$primary',
-      opacity: 0.15,
-    },
-  },
-
-  '@hover': {
-    '&:hover': {
-      '&::before': {
-        backgroundColor: '$selectHoverBg',
-      },
-      '&::after': {
-        backgroundColor: '$primary',
-        opacity: 0.05,
-      },
-    },
-  },
-
-  variants: {
-    disabled: {
-      true: {
-        opacity: 0.7,
-        color: '$selectDisabledText',
-        '@hover': {
-          '&:hover': {
-            '&::before': {
-              display: 'none',
-            },
-            '&::after': {
-              display: 'none',
-            },
-          },
-        },
-      },
-    },
-    size: {
-      small: {
-        borderRadius: '$2',
-        height: '$5',
-        fontSize: '$1',
-        lineHeight: '$sizes$5',
-        '&:-webkit-autofill::first-line': {
-          fontSize: '$1',
-        },
-        [`& ${StyledSelect}`]: {
-          pl: '$2',
-          pr: `calc($2 + ${CARET_WIDTH})`,
-        },
-        [`& ${StyledCaretSortIcon}`]: {
-          right: 'calc($2 / 2)',
-        },
-      },
-      medium: {
-        borderRadius: '$3',
-        height: '$6',
-        fontSize: '$3',
-        lineHeight: '$sizes$6',
-        '&:-webkit-autofill::first-line': {
-          fontSize: '$3',
-        },
-        [`& ${StyledSelect}`]: {
-          pl: '$3',
-          pr: `calc($3 + ${CARET_WIDTH})`,
-        },
-        [`& ${StyledCaretSortIcon}`]: {
-          right: 'calc($3 / 2)',
-        },
-      },
-      large: {
-        borderRadius: '$3',
-        height: '$7',
-        fontSize: '$3',
-        lineHeight: '$sizes$7',
-        '&:-webkit-autofill::first-line': {
-          fontSize: '$3',
-        },
-        [`& ${StyledSelect}`]: {
-          pl: '$3',
-          pr: `calc($3 + ${CARET_WIDTH})`,
-        },
-        [`& ${StyledCaretSortIcon}`]: {
-          right: 'calc($3 / 2)',
-        },
-      },
-    },
-    variant: {
-      ghost: {
-        boxShadow: 'none',
-        backgroundColor: 'transparent',
-        '@hover': {
-          '&:hover': {
-            boxShadow: 'inset 0 0 0 1px $colors$slateA7',
-            backgroundColor: '$selectHoverBg',
-          },
-        },
-        '&:focus-within': {
-          backgroundColor: '$loContrast',
-          boxShadow:
-            'inset 0px 0px 0px 1px $colors$selectFocusBorder, 0px 0px 0px 1px $colors$selectFocusBorder',
-        },
-      },
-    },
-    state: {
-      invalid: {
-        boxShadow: 'inset 0 0 0 1px $colors$selectInvalidBorder',
-        [`& ${StyledSelect}:-webkit-autofill, & ${StyledSelect}:autofill`]: {
-          boxShadow:
-            'inset 0 0 0 1px $colors$selectInvalidBorder, inset 0 0 0 100px $colors$selectBg',
-        },
-        '&:focus-visible': {
-          boxShadow: `inset 0 0 0 2px $colors$selectInvalidBorder, ${FOCUS_SHADOW}`,
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    size: 'medium',
-  },
-});
-
-export type SelectVariants = VariantProps<typeof StyledSelect> &
-  VariantProps<typeof SelectWrapper> &
-  VariantProps<typeof StyledCaretSortIcon>;
-
-export type SelectProps = Omit<React.ComponentProps<typeof StyledSelect>, 'size'> &
-  SelectVariants & { css?: CSS };
-
-export const Select = React.forwardRef<React.ElementRef<typeof StyledSelect>, SelectProps>(
+export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
   (
     {
-      css,
-      size,
-      state,
-      variant,
-      cursor,
-      id,
+      value,
+      defaultValue,
+      onValueChange,
+      open,
+      defaultOpen,
+      onOpenChange,
+      name,
+      form,
+      required,
+      autoComplete,
       disabled,
+      dir,
+      placeholder,
+      size = 'medium',
+      variant,
+      state,
+      id,
+      css,
+      className,
+      style,
+      children,
+      onBlur,
       'aria-describedby': ariaDescribedBy,
       'aria-invalid': ariaInvalid,
-      style,
       ...props
     },
     forwardedRef,
   ) => {
-    const colorScheme = useColorScheme();
+    const contentRef = React.useRef<HTMLDivElement>(null);
     const control = useFieldControl({
       id,
       disabled,
@@ -281,28 +88,155 @@ export const Select = React.forwardRef<React.ElementRef<typeof StyledSelect>, Se
       'aria-describedby': ariaDescribedBy,
       'aria-invalid': ariaInvalid,
     });
+    const inlineStyle = useInlineStyle(css, style);
 
     return (
-      <SelectWrapper
-        css={css}
-        size={size}
-        state={control.invalid ? 'invalid' : state}
-        variant={variant}
-        disabled={control.disabled}
-      >
-        <StyledSelect
-          ref={forwardedRef}
-          id={control.id}
+      <SelectSizeContext.Provider value={size}>
+        <SelectPrimitive.Root
+          value={value}
+          defaultValue={defaultValue}
+          onValueChange={onValueChange}
+          open={open}
+          defaultOpen={defaultOpen}
+          onOpenChange={onOpenChange}
+          name={name}
+          form={form}
+          required={required}
+          autoComplete={autoComplete}
           disabled={control.disabled}
-          aria-describedby={control['aria-describedby']}
-          aria-invalid={control['aria-invalid']}
-          style={{ colorScheme, ...style }}
-          {...props}
-        />
-        <StyledCaretSortIcon size={size} cursor={cursor} aria-hidden />
-      </SelectWrapper>
+          dir={dir}
+        >
+          <SelectPrimitive.Trigger
+            ref={forwardedRef}
+            id={control.id}
+            aria-describedby={control['aria-describedby']}
+            aria-invalid={control['aria-invalid']}
+            className={cx(
+              selectTriggerRecipe({
+                size,
+                variant,
+                state: control.invalid ? 'invalid' : state,
+              }),
+              className,
+            )}
+            style={inlineStyle}
+            onBlur={(event) => {
+              // Focus moving into the open list is not leaving the field.
+              if (!contentRef.current?.contains(event.relatedTarget)) onBlur?.(event);
+            }}
+            {...props}
+          >
+            {/* Radix drops the className of Value. */}
+            <span className={selectValue}>
+              <SelectPrimitive.Value placeholder={placeholder} />
+            </span>
+            <SelectPrimitive.Icon className={selectIcon}>
+              <CaretSortIcon />
+            </SelectPrimitive.Icon>
+          </SelectPrimitive.Trigger>
+          <SelectPrimitive.Portal>
+            <SelectPrimitive.Content
+              ref={contentRef}
+              className={selectContent}
+              position="popper"
+              sideOffset={4}
+              collisionPadding={8}
+            >
+              <SelectPrimitive.ScrollUpButton className={selectScrollButton}>
+                <ChevronUpIcon />
+              </SelectPrimitive.ScrollUpButton>
+              <SelectPrimitive.Viewport className={selectViewport}>
+                {children}
+              </SelectPrimitive.Viewport>
+              <SelectPrimitive.ScrollDownButton className={selectScrollButton}>
+                <ChevronDownIcon />
+              </SelectPrimitive.ScrollDownButton>
+            </SelectPrimitive.Content>
+          </SelectPrimitive.Portal>
+        </SelectPrimitive.Root>
+      </SelectSizeContext.Provider>
     );
   },
 );
 
-Select.toString = () => `.${SelectWrapper.className}`;
+Select.displayName = 'Select';
+
+export type SelectItemProps = Omit<SelectPrimitive.SelectItemProps, 'asChild'> &
+  CSSProps & {
+    /** A second line under the item, shown in the list only. */
+    description?: React.ReactNode;
+  };
+
+export const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
+  ({ description, children, css, className, style, ...props }, forwardedRef) => {
+    const size = React.useContext(SelectSizeContext);
+    const inlineStyle = useInlineStyle(css, style);
+
+    return (
+      <SelectPrimitive.Item
+        ref={forwardedRef}
+        className={cx(selectItemRecipe({ size }), className)}
+        style={inlineStyle}
+        {...props}
+      >
+        <span className={selectItemContent}>
+          <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+          {description != null && (
+            <span className={selectItemDescriptionRecipe({ size })}>{description}</span>
+          )}
+        </span>
+        <span className={selectItemIndicator}>
+          <SelectPrimitive.ItemIndicator>
+            <CheckIcon />
+          </SelectPrimitive.ItemIndicator>
+        </span>
+      </SelectPrimitive.Item>
+    );
+  },
+);
+
+SelectItem.displayName = 'SelectItem';
+
+export type SelectGroupProps = Omit<SelectPrimitive.SelectGroupProps, 'asChild'> & CSSProps;
+
+export const SelectGroup = React.forwardRef<HTMLDivElement, SelectGroupProps>(
+  ({ css, style, ...props }, forwardedRef) => (
+    <SelectPrimitive.Group ref={forwardedRef} style={useInlineStyle(css, style)} {...props} />
+  ),
+);
+
+SelectGroup.displayName = 'SelectGroup';
+
+export type SelectLabelProps = Omit<SelectPrimitive.SelectLabelProps, 'asChild'> & CSSProps;
+
+export const SelectLabel = React.forwardRef<HTMLDivElement, SelectLabelProps>(
+  ({ css, className, style, ...props }, forwardedRef) => {
+    const size = React.useContext(SelectSizeContext);
+
+    return (
+      <SelectPrimitive.Label
+        ref={forwardedRef}
+        className={cx(selectLabelRecipe({ size }), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
+);
+
+SelectLabel.displayName = 'SelectLabel';
+
+export type SelectSeparatorProps = Omit<SelectPrimitive.SelectSeparatorProps, 'asChild'> & CSSProps;
+
+export const SelectSeparator = React.forwardRef<HTMLDivElement, SelectSeparatorProps>(
+  ({ css, className, style, ...props }, forwardedRef) => (
+    <SelectPrimitive.Separator
+      ref={forwardedRef}
+      className={cx(selectSeparator, className)}
+      style={useInlineStyle(css, style)}
+      {...props}
+    />
+  ),
+);
+
+SelectSeparator.displayName = 'SelectSeparator';

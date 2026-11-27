@@ -1,95 +1,102 @@
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import React from 'react';
+import React, { ElementType, forwardRef } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Box } from '../Box';
-import { Text } from '../Text';
+import { createPolymorphicPart } from '@/styles/createPolymorphicPart';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { PolymorphicComponentProps } from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export type TooltipProps = React.ComponentProps<typeof TooltipPrimitive.Root> &
-  Omit<React.ComponentProps<typeof TooltipPrimitive.Content>, 'content'> & {
-    children: React.ReactElement | React.ReactNode;
-    content: React.ReactElement | React.ReactNode;
-    multiline?: boolean;
-    css?: CSS;
+import { Text } from '@/components/Text/Text';
+
+import { tooltipArrow, tooltipContentRecipe } from './Tooltip.css';
+
+export const TooltipRoot = TooltipPrimitive.Root;
+export const TooltipPortal = TooltipPrimitive.Portal;
+
+export type TooltipTriggerProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  CSSProps
+>;
+
+export const TooltipTrigger = createPolymorphicPart<'button'>(TooltipPrimitive.Trigger, {
+  displayName: 'TooltipTrigger',
+});
+
+export type TooltipContentProps = Omit<
+  TooltipPrimitive.TooltipContentProps,
+  'asChild' | 'content'
+> &
+  CSSProps &
+  RecipeVariantProps<typeof tooltipContentRecipe>;
+
+export const TooltipContent = forwardRef<HTMLDivElement, TooltipContentProps>(
+  ({ className, css, style, children, ...rest }, ref) => {
+    const [variants, props] = splitVariants(tooltipContentRecipe, rest);
+
+    return (
+      <TooltipPrimitive.Content
+        ref={ref}
+        side="top"
+        align="center"
+        sideOffset={5}
+        className={cx(tooltipContentRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      >
+        {typeof children === 'string' ? (
+          <Text
+            size="1"
+            as="p"
+            css={{ color: 'currentColor', lineHeight: variants.multiline ? '20px' : undefined }}
+          >
+            {children}
+          </Text>
+        ) : (
+          children
+        )}
+        <TooltipPrimitive.Arrow className={tooltipArrow} offset={5} width={11} height={5} />
+      </TooltipPrimitive.Content>
+    );
+  },
+);
+
+TooltipContent.displayName = 'TooltipContent';
+
+export type TooltipProps = TooltipContentProps &
+  Pick<
+    TooltipPrimitive.TooltipProps,
+    'open' | 'defaultOpen' | 'onOpenChange' | 'delayDuration' | 'disableHoverableContent'
+  > & {
+    content: React.ReactNode;
+    children: React.ReactNode;
   };
 
-const Content = styled(TooltipPrimitive.Content, {
-  color: '$tooltipText',
-  backgroundColor: '$tooltipContentBg',
-  borderRadius: '$3',
-  padding: '$2',
-
-  variants: {
-    multiline: {
-      true: {
-        maxWidth: 250,
-        pb: 7,
-      },
-    },
-  },
-});
-
-const ArrowBox = styled(Box, {
-  color: '$tooltipContentBg',
-});
-
-export const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof Content>,
-  Partial<TooltipProps>
->(({ css, multiline, children, ...props }, forwardedRef) => {
-  const isContentString = React.useMemo(() => typeof children === 'string', [children]);
-  return (
-    <Content
-      css={css}
-      side="top"
-      align="center"
-      sideOffset={5}
-      {...(props as React.ComponentProps<typeof TooltipPrimitive.Content>)}
-      multiline={multiline}
-      ref={forwardedRef}
-    >
-      {isContentString ? (
-        <Text
-          size="1"
-          as="p"
-          css={{
-            color: 'currentColor',
-            lineHeight: multiline ? '20px' : undefined,
-          }}
-        >
-          {children}
-        </Text>
-      ) : (
-        children
-      )}
-      <ArrowBox>
-        <TooltipPrimitive.Arrow
-          offset={5}
-          width={11}
-          height={5}
-          style={{
-            fill: 'currentColor',
-          }}
-        />
-      </ArrowBox>
-    </Content>
-  );
-});
-
-export const Tooltip = React.forwardRef<React.ElementRef<typeof Content>, TooltipProps>(
+export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
   (
-    { children, content, open, defaultOpen, onOpenChange, multiline, css, ...props },
-    forwardedRef,
+    {
+      children,
+      content,
+      open,
+      defaultOpen,
+      onOpenChange,
+      delayDuration = 400,
+      disableHoverableContent,
+      ...props
+    },
+    ref,
   ) => (
     <TooltipPrimitive.Root
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
-      delayDuration={400}
+      delayDuration={delayDuration}
+      disableHoverableContent={disableHoverableContent}
     >
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipContent css={css} multiline={multiline} ref={forwardedRef} {...props}>
+        <TooltipContent ref={ref} {...props}>
           {content}
         </TooltipContent>
       </TooltipPrimitive.Portal>
@@ -97,8 +104,4 @@ export const Tooltip = React.forwardRef<React.ElementRef<typeof Content>, Toolti
   ),
 );
 
-export const TooltipRoot = TooltipPrimitive.Root;
-export const TooltipTrigger = TooltipPrimitive.Trigger;
-export const TooltipPortal = TooltipPrimitive.Portal;
-
-export type TooltipVariants = VariantProps<typeof Tooltip>;
+Tooltip.displayName = 'Tooltip';

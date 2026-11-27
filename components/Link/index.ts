@@ -1,3 +1,2 @@
-export * from './Link';
-export type { LinkVanillaProps } from './Link.vanilla';
-export { LinkVanilla } from './Link.vanilla';
+export type { LinkProps } from './Link';
+export { Link } from './Link';

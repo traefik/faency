@@ -2,22 +2,21 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { BoxVanilla } from '../Box/Box.vanilla';
-import { CardVanilla } from '../Card/Card.vanilla';
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import { H3Vanilla } from '../Heading';
+import { Box } from '../Box';
+import { Card } from '../Card';
+import { Flex } from '../Flex';
+import { H3 } from '../Heading';
 import { CodeBlock } from './CodeBlock';
-import { CodeBlockVanilla } from './CodeBlock.vanilla';
 
-const Component: Meta<typeof CodeBlockVanilla> = {
+const Component: Meta<typeof CodeBlock> = {
   title: 'Components/CodeBlock',
-  component: CodeBlockVanilla,
+  component: CodeBlock,
   args: {
     lang: 'typescript',
-    code: `import { CodeBlockVanilla } from '@traefik-labs/faency';
+    code: `import { CodeBlock } from '@traefik-labs/faency';
 
 const Example = () => (
-  <CodeBlockVanilla lang="typescript" code={snippet} copyable />
+  <CodeBlock lang="typescript" code={snippet} copyable />
 );`,
     copyable: true,
     copyText: 'Copy',
@@ -25,44 +24,42 @@ const Example = () => (
   },
 };
 
-export const Basic: StoryFn<typeof CodeBlockVanilla> = (args) => <CodeBlockVanilla {...args} />;
+export const Basic: StoryFn<typeof CodeBlock> = (args) => <CodeBlock {...args} />;
 
-export const CopyButtonAlign: StoryFn<typeof CodeBlockVanilla> = (args) => (
-  <FlexVanilla direction="column" gap={6}>
+export const CopyButtonAlign: StoryFn<typeof CodeBlock> = (args) => (
+  <Flex direction="column" gap={6}>
     {(['top right', 'top left', 'bottom right', 'bottom left'] as const).map((align) => (
-      <BoxVanilla key={align}>
-        <H3Vanilla css={{ marginBottom: '16px' }}>{align}</H3Vanilla>
-        <CodeBlockVanilla {...args} copyButtonAlign={align} />
-      </BoxVanilla>
+      <Box key={align}>
+        <H3 css={{ marginBottom: '16px' }}>{align}</H3>
+        <CodeBlock {...args} copyButtonAlign={align} />
+      </Box>
     ))}
-  </FlexVanilla>
+  </Flex>
 );
 
-export const InCard: StoryFn<typeof CodeBlockVanilla> = (args) => (
-  <CardVanilla css={{ padding: 0 }}>
-    <CodeBlockVanilla {...args} copyable noBorder />
-  </CardVanilla>
+export const InCard: StoryFn<typeof CodeBlock> = (args) => (
+  <Card css={{ padding: 0 }}>
+    <CodeBlock {...args} copyable noBorder />
+  </Card>
 );
 
-export const NoBorder: StoryFn<typeof CodeBlockVanilla> = (args) => (
-  <CodeBlockVanilla {...args} noBorder />
-);
+export const NoBorder: StoryFn<typeof CodeBlock> = (args) => <CodeBlock {...args} noBorder />;
 
-export const WrapText: StoryFn<typeof CodeBlockVanilla> = (args) => (
-  <CodeBlockVanilla
+export const WrapText: StoryFn<typeof CodeBlock> = (args) => (
+  <CodeBlock
     {...args}
     wrapText
     lang="bash"
-    code="npm install --save-dev @traefik-labs/faency @stitches/react @radix-ui/react-icons @radix-ui/react-tooltip react react-dom"
+    code="npm install --save-dev @traefik-labs/faency @radix-ui/react-icons @radix-ui/react-tooltip react react-dom"
   />
 );
 
-export const CopyErrorFallback: StoryFn<typeof CodeBlockVanilla> = (args) => {
+export const CopyErrorFallback: StoryFn<typeof CodeBlock> = (args) => {
   const [log, setLog] = React.useState<string[]>([]);
 
   return (
-    <BoxVanilla>
-      <CodeBlockVanilla
+    <Box>
+      <CodeBlock
         {...args}
         onCopyError={async (error, code) => {
           // Simulates a fallback, e.g. asking the parent page to copy when embedded in an iframe.
@@ -74,12 +71,12 @@ export const CopyErrorFallback: StoryFn<typeof CodeBlockVanilla> = (args) => {
         }}
         onCopy={() => setLog((entries) => [...entries, 'onCopy called'])}
       />
-      <BoxVanilla as="ul" css={{ marginTop: '16px', fontSize: '13px' }}>
+      <Box as="ul" css={{ marginTop: '16px', fontSize: '13px' }}>
         {log.map((entry, i) => (
           <li key={i}>{entry}</li>
         ))}
-      </BoxVanilla>
-    </BoxVanilla>
+      </Box>
+    </Box>
   );
 };
 
@@ -505,21 +502,21 @@ spec:
 ];
 
 export const Languages: StoryFn = () => (
-  <FlexVanilla direction="column" gap={6}>
+  <Flex direction="column" gap={6}>
     {LANGUAGE_EXAMPLES.map(({ lang, label, code }) => (
-      <BoxVanilla key={lang ?? 'none'}>
-        <H3Vanilla css={{ marginBottom: '16px' }}>
+      <Box key={lang ?? 'none'}>
+        <H3 css={{ marginBottom: '16px' }}>
           {label}
           {lang && (
             <span style={{ marginLeft: 8, fontSize: 16, fontWeight: 400, opacity: 0.5 }}>
               {lang}
             </span>
           )}
-        </H3Vanilla>
-        <CodeBlockVanilla lang={lang as any} code={code} copyable />
-      </BoxVanilla>
+        </H3>
+        <CodeBlock lang={lang as any} code={code} copyable />
+      </Box>
     ))}
-  </FlexVanilla>
+  </Flex>
 );
 
 const SCROLLABLE_ARGS = {
@@ -625,30 +622,13 @@ curl -X POST "https://api.example.com/v1/users" -H "Authorization: Bearer thisis
 kubectl apply -f https://raw.githubusercontent.com/traefik/traefik/v3.0/docs/content/reference/dynamic-configuration/kubernetes-crd-definition-v1.yml --server-side --force-conflicts`,
 } as const;
 
-export const Scrollable: StoryFn<typeof CodeBlockVanilla> = () => (
-  <FlexVanilla direction="column" gap={6}>
-    <CodeBlockVanilla {...SCROLLABLE_ARGS} />
-    <CodeBlockVanilla {...SCROLLABLE_ARGS} copyButtonAlign="bottom left" />
-    <CodeBlockVanilla {...HORIZONTAL_SCROLL_ARGS} />
-    <CodeBlockVanilla {...HORIZONTAL_SCROLL_ARGS} copyButtonAlign="bottom right" />
-  </FlexVanilla>
-);
-
-const COMPARISON_CODE = `const greet = (name: string) => {
-  console.log(\`Hello, \${name}!\`);
-};`;
-
-export const Comparison: StoryFn = () => (
-  <FlexVanilla direction="column" gap={6}>
-    <BoxVanilla>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Stitches Version</H3Vanilla>
-      <CodeBlock lang="typescript" code={COMPARISON_CODE} copyable />
-    </BoxVanilla>
-    <BoxVanilla>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Vanilla Extract Version</H3Vanilla>
-      <CodeBlockVanilla lang="typescript" code={COMPARISON_CODE} copyable />
-    </BoxVanilla>
-  </FlexVanilla>
+export const Scrollable: StoryFn<typeof CodeBlock> = () => (
+  <Flex direction="column" gap={6}>
+    <CodeBlock {...SCROLLABLE_ARGS} />
+    <CodeBlock {...SCROLLABLE_ARGS} copyButtonAlign="bottom left" />
+    <CodeBlock {...HORIZONTAL_SCROLL_ARGS} />
+    <CodeBlock {...HORIZONTAL_SCROLL_ARGS} copyButtonAlign="bottom right" />
+  </Flex>
 );
 
 export default Component;

@@ -8,18 +8,10 @@ import {
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { Badge, BadgeVanilla } from '../Badge';
-import { BoxVanilla } from '../Box';
-import { FlexVanilla } from '../Flex';
-import { H3Vanilla } from '../Heading';
-import { NavigationDrawer, NavigationItem } from './Navigation';
-import {
-  NavigationDrawerVanilla,
-  NavigationItemVanilla,
-  NavigationLinkVanilla,
-} from './Navigation.vanilla';
+import { Badge } from '../Badge';
+import { NavigationDrawer, NavigationItem, NavigationLink } from './Navigation';
 
-const Component: Meta<typeof NavigationDrawer> = {
+const Component: Meta<typeof NavigationItem> = {
   title: 'Components/NavigationItem',
   component: NavigationItem,
   argTypes: {
@@ -47,25 +39,19 @@ const Component: Meta<typeof NavigationDrawer> = {
   },
 };
 
+const badgeCss = {
+  height: '$3',
+  borderRadius: '$pill',
+  fontSize: '$0',
+  fontWeight: '$medium',
+  color: '$hiContrast',
+};
+
 const Template: StoryFn<typeof NavigationItem> = (args) => (
   <NavigationDrawer css={{ height: '200px' }}>
     <NavigationItem
       {...args}
-      endAdornment={
-        !!args.endAdornment && (
-          <Badge
-            css={{
-              height: '$3',
-              borderRadius: '$pill',
-              fontSize: '$0',
-              fontWeight: '$medium',
-              color: '$hiContrast',
-            }}
-          >
-            {args.endAdornment}
-          </Badge>
-        )
-      }
+      endAdornment={!!args.endAdornment && <Badge css={badgeCss}>{args.endAdornment}</Badge>}
     >
       Navigation Item
     </NavigationItem>
@@ -101,72 +87,23 @@ export const LinkProps: StoryFn<typeof NavigationItem> = () => (
   </NavigationDrawer>
 );
 
-const comparisonBadgeCss = {
-  height: '$3',
-  borderRadius: '$pill',
-  fontSize: '$0',
-  fontWeight: '$medium',
-  color: '$hiContrast',
-};
-
-export const Comparison: StoryFn = () => (
-  <FlexVanilla gap={6}>
-    <BoxVanilla css={{ width: 260 }}>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Stitches Version</H3Vanilla>
-      <NavigationDrawer>
-        <NavigationItem>No adornment</NavigationItem>
-        <NavigationItem startAdornment={<DashboardIcon />}>Start adornment</NavigationItem>
-        <NavigationItem
-          startAdornment={<GearIcon />}
-          endAdornment={<Badge css={comparisonBadgeCss}>12</Badge>}
-        >
-          Both adornments
-        </NavigationItem>
-        <NavigationItem startAdornment={<PersonIcon />} active>
-          Active
-        </NavigationItem>
-        <NavigationItem as="a" href="#link" startAdornment={<QuestionMarkCircledIcon />}>
-          Link
-        </NavigationItem>
-        <NavigationItem
-          as="a"
-          href="#active-link"
-          startAdornment={<QuestionMarkCircledIcon />}
-          active
-        >
-          Active link
-        </NavigationItem>
-      </NavigationDrawer>
-    </BoxVanilla>
-    <BoxVanilla css={{ width: 260 }}>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Vanilla Extract Version</H3Vanilla>
-      <NavigationDrawerVanilla>
-        <NavigationItemVanilla>No adornment</NavigationItemVanilla>
-        <NavigationItemVanilla startAdornment={<DashboardIcon />}>
-          Start adornment
-        </NavigationItemVanilla>
-        <NavigationItemVanilla
-          startAdornment={<GearIcon />}
-          endAdornment={<BadgeVanilla css={comparisonBadgeCss}>12</BadgeVanilla>}
-        >
-          Both adornments
-        </NavigationItemVanilla>
-        <NavigationItemVanilla startAdornment={<PersonIcon />} active>
-          Active
-        </NavigationItemVanilla>
-        <NavigationLinkVanilla href="#link" startAdornment={<QuestionMarkCircledIcon />}>
-          Link
-        </NavigationLinkVanilla>
-        <NavigationLinkVanilla
-          href="#active-link"
-          startAdornment={<QuestionMarkCircledIcon />}
-          active
-        >
-          Active link
-        </NavigationLinkVanilla>
-      </NavigationDrawerVanilla>
-    </BoxVanilla>
-  </FlexVanilla>
+export const States: StoryFn = () => (
+  <NavigationDrawer css={{ width: 260 }}>
+    <NavigationItem>No adornment</NavigationItem>
+    <NavigationItem startAdornment={<DashboardIcon />}>Start adornment</NavigationItem>
+    <NavigationItem startAdornment={<GearIcon />} endAdornment={<Badge css={badgeCss}>12</Badge>}>
+      Both adornments
+    </NavigationItem>
+    <NavigationItem startAdornment={<PersonIcon />} active>
+      Active
+    </NavigationItem>
+    <NavigationLink href="#link" startAdornment={<QuestionMarkCircledIcon />}>
+      Link
+    </NavigationLink>
+    <NavigationLink href="#active-link" startAdornment={<QuestionMarkCircledIcon />} active>
+      Active link
+    </NavigationLink>
+  </NavigationDrawer>
 );
 
 export default Component;

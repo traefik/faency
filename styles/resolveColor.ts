@@ -1,7 +1,7 @@
 import { tokens } from './tokens.css';
 
 /**
- * Resolves `$name` to the vanilla token (a CSS variable, so overrides apply), then to the theme color.
+ * Resolves `$name` to the token (a CSS variable, so overrides apply), then to the theme color.
  * Anything else, or an unknown name, is returned as is.
  */
 export const resolveColor = (value: string, colors?: Record<string, unknown>): string => {

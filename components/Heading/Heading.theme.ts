@@ -1,4 +1,3 @@
-// Plain TypeScript color tokens (no vanilla-extract)
 export const headingLightTheme = {
   headingDefault: 'hsla(0, 0%, 0%, 0.74)',
 };

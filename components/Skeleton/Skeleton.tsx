@@ -1,75 +1,45 @@
-import { keyframes, styled, VariantProps } from '../../stitches.config';
+import { ElementType, forwardRef } from 'react';
 
-const pulse = keyframes({
-  '0%': { opacity: 0 },
-  '100%': { opacity: '100%' },
-});
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { type RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const Skeleton = styled('div', {
-  backgroundColor: '$skeletonBackground',
-  position: 'relative',
-  overflow: 'hidden',
-  borderRadius: '3px',
-  height: 'auto',
-  width: 'auto',
-  '&:not(:empty)': {
-    '& > *': {
-      visibility: 'hidden',
-      display: 'block',
-    },
-    maxWidth: 'fit-content',
+import { skeletonRecipe } from './Skeleton.css';
+
+type SkeletonRecipeVariants = RecipeVariantProps<typeof skeletonRecipe>;
+
+interface SkeletonOwnProps extends SkeletonRecipeVariants, CSSProps {}
+
+export type SkeletonProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  SkeletonOwnProps
+>;
+
+type SkeletonComponent = PolymorphicComponent<'div', SkeletonOwnProps>;
+
+const SkeletonImpl = forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, ...rest }: SkeletonProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'div';
+    const [variants, props] = splitVariants(skeletonRecipe, rest);
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = skeletonRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
   },
+);
 
-  '&::after': {
-    animationName: `${pulse}`,
-    animationDuration: '500ms',
-    animationDirection: 'alternate',
-    animationIterationCount: 'infinite',
-    animationTimingFunction: 'ease-in-out',
-    backgroundColor: '$skeletonAnimation',
-    borderRadius: 'inherit',
-    bottom: 0,
-    content: '""',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-  },
+SkeletonImpl.displayName = 'Skeleton';
 
-  '@motion': {
-    '&::after': {
-      animation: 'none',
-      opacity: 0,
-    },
-  },
-
-  variants: {
-    variant: {
-      square: {
-        borderRadius: '$2',
-      },
-      circle: {
-        borderRadius: '$round',
-      },
-      badge: {
-        borderRadius: '$pill',
-        display: 'inline-flex',
-      },
-      button: {
-        borderRadius: '$3',
-        display: 'inline-flex',
-      },
-      text: {
-        '&:empty:before': {
-          content: '"\\00a0"', // adds a space character before element
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    variant: 'text',
-  },
-});
-
-export type SkeletonVariants = VariantProps<typeof Skeleton>;
-export type SkeletonProps = SkeletonVariants & NonNullable<unknown>;
+export const Skeleton = SkeletonImpl as SkeletonComponent;

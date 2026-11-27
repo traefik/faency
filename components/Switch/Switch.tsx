@@ -1,138 +1,124 @@
 import * as SwitchPrimitive from '@radix-ui/react-switch';
-import React from 'react';
+import { ElementType, forwardRef } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { elevationVariants } from '../Elevation';
-import { useFieldControl } from '../Field/FieldContext';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-// CONSTANTS
-const THUMB_DIAMETER = 14; // @FIXME: shouldn't this size be part of theme ?
-const LARGE_RATIO = 1.5;
-const THUMB_GAP = 2; // Gap between thumb and background
-const ROOT_WIDTH = 32;
-const ROOT_HEIGHT = 18;
+import { useFieldControl } from '@/components/Field/FieldContext';
 
-// COMPONENTS
-const StyledThumb = styled(SwitchPrimitive.Thumb, {
-  position: 'absolute',
-  left: 0,
-  width: THUMB_DIAMETER,
-  height: THUMB_DIAMETER,
-  backgroundColor: '$switchThumb',
-  borderRadius: '$round',
-  boxShadow: 'rgba(0, 0, 0, 0.3) 0px 0px 1px, rgba(0, 0, 0, 0.2) 0px 1px 2px;',
-  transition: 'transform 100ms cubic-bezier(0.22, 1, 0.36, 1)',
-  transform: `translateX(${THUMB_GAP}px)`,
-  willChange: 'transform',
+import { switchRecipe, switchThumb } from './Switch.css';
 
-  '&[data-state="checked"]': {
-    transform: `translateX(${ROOT_WIDTH - THUMB_GAP - THUMB_DIAMETER}px)`,
-  },
-});
+type SwitchRecipeVariants = RecipeVariantProps<typeof switchRecipe>;
 
-const StyledSwitch = styled(SwitchPrimitive.Root, {
-  all: 'unset',
-  boxSizing: 'border-box',
-  userSelect: 'none',
-  '&::before': {
-    boxSizing: 'border-box',
-  },
-  '&::after': {
-    boxSizing: 'border-box',
-  },
+interface SwitchOwnProps extends SwitchRecipeVariants, CSSProps {
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+  value?: string;
+}
 
-  // Reset
-  alignItems: 'center',
-  display: 'inline-flex',
-  justifyContent: 'center',
-  lineHeight: '1',
-  margin: '0',
-  outline: 'none',
-  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
+export type SwitchProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  SwitchOwnProps
+>;
 
-  backgroundColor: '$switchBackground',
-  borderRadius: '$pill',
-  position: 'relative',
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-      [`& ${StyledThumb}`]: {
-        ...elevationVariants[1],
-      },
-    },
-  },
-  '&:focus': {
-    outline: '2px solid $switchFocusBorder',
-    [`& ${StyledThumb}`]: {
-      ...elevationVariants[2],
-    },
-  },
-  '&:disabled': {
-    pointerEvents: 'none',
-    opacity: 0.38,
-  },
-  '&[data-state="checked"]': {
-    backgroundColor: '$switchActiveBackground',
-  },
+type SwitchComponent = PolymorphicComponent<'button', SwitchOwnProps>;
 
-  '&[aria-invalid="true"]:not(:focus)': {
-    boxShadow: 'inset 0 0 0 1px $colors$switchInvalidBorder',
-  },
-
-  variants: {
-    size: {
-      '1': {
-        width: ROOT_WIDTH,
-        height: ROOT_HEIGHT,
-        m: '$2',
-      },
-      '2': {
-        width: ROOT_WIDTH * LARGE_RATIO,
-        height: ROOT_HEIGHT * LARGE_RATIO,
-        [`& ${StyledThumb}`]: {
-          width: THUMB_DIAMETER * LARGE_RATIO,
-          height: THUMB_DIAMETER * LARGE_RATIO,
-          transform: `translateX(${LARGE_RATIO * THUMB_GAP})`,
-
-          '&[data-state="checked"]': {
-            transform: `translateX(${LARGE_RATIO * (ROOT_WIDTH - THUMB_GAP - THUMB_DIAMETER)}px)`,
-          },
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    size: '1',
-  },
-});
-
-export type SwitchVariants = VariantProps<typeof StyledSwitch>;
-type SwitchPrimitiveProps = Omit<React.ComponentProps<typeof SwitchPrimitive.Root>, 'as'>;
-export type SwitchProps = SwitchPrimitiveProps & SwitchVariants & { css?: CSS };
-
-export const Switch = React.forwardRef<React.ElementRef<typeof StyledSwitch>, SwitchProps>(
-  (
-    { id, disabled, 'aria-describedby': ariaDescribedBy, 'aria-invalid': ariaInvalid, ...props },
-    forwardedRef,
+const SwitchComponentImpl = forwardRef(
+  <C extends ElementType = 'button'>(
+    {
+      as,
+      className,
+      css,
+      style,
+      id,
+      checked,
+      defaultChecked,
+      onCheckedChange,
+      disabled,
+      required,
+      name,
+      value,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      'aria-labelledby': ariaLabelledBy,
+      ...rest
+    }: SwitchProps<C>,
+    ref?: PolymorphicRef<C>,
   ) => {
+    const [variants, props] = splitVariants(switchRecipe, rest);
+    const mergedStyles = useInlineStyle(css, style);
+    const recipeClass = switchRecipe(variants);
+
     const control = useFieldControl({
       id,
       disabled,
       'aria-describedby': ariaDescribedBy,
       'aria-invalid': ariaInvalid,
+      labelable: !as,
     });
 
+    // With `as`, the switch is a read-only indicator of `checked`, not a control.
+    if (as) {
+      const Component = as as ElementType;
+      const state = (checked ?? defaultChecked) ? 'checked' : 'unchecked';
+
+      return (
+        <Component
+          {...props}
+          ref={ref}
+          id={control.id}
+          role="switch"
+          aria-checked={state === 'checked'}
+          aria-readonly
+          aria-disabled={control.disabled}
+          aria-labelledby={ariaLabelledBy ?? control.labelId}
+          aria-describedby={control['aria-describedby']}
+          aria-invalid={control['aria-invalid']}
+          data-state={state}
+          data-disabled={control.disabled ? '' : undefined}
+          className={cx(recipeClass, className)}
+          style={mergedStyles}
+        >
+          <span data-state={state} className={switchThumb} />
+        </Component>
+      );
+    }
+
     return (
-      <StyledSwitch
+      <SwitchPrimitive.Root
         {...props}
+        ref={ref}
         id={control.id}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        onCheckedChange={onCheckedChange}
         disabled={control.disabled}
+        required={required}
+        name={name}
+        value={value}
+        aria-labelledby={ariaLabelledBy}
         aria-describedby={control['aria-describedby']}
         aria-invalid={control['aria-invalid']}
-        ref={forwardedRef}
+        className={cx(recipeClass, className)}
+        style={mergedStyles}
       >
-        <StyledThumb />
-      </StyledSwitch>
+        <SwitchPrimitive.Thumb className={switchThumb} />
+      </SwitchPrimitive.Root>
     );
   },
 );
+
+SwitchComponentImpl.displayName = 'Switch';
+
+export const Switch = SwitchComponentImpl as SwitchComponent;

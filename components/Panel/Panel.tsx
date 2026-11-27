@@ -1,9 +1,34 @@
-import { CSS, styled } from '../../stitches.config';
+import { ElementType, forwardRef } from 'react';
 
-export const panelStyles: CSS = {
-  backgroundColor: '$deepBlue3',
-  borderRadius: '$3',
-  boxShadow: '$colors$shadowLight 0px 10px 38px -10px, $colors$deepBlue3 0px 10px 20px -15px',
-};
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const Panel = styled('div', panelStyles);
+import { panelStyle } from './Panel.css';
+
+export type PanelProps<C extends ElementType = 'div'> = PolymorphicComponentProps<C, CSSProps>;
+
+type PanelComponent = PolymorphicComponent<'div', CSSProps>;
+
+const PanelComponentImpl = forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, ...props }: PanelProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'div';
+    const mergedStyles = useInlineStyle(css, style);
+
+    return (
+      <Component ref={ref} className={cx(panelStyle, className)} style={mergedStyles} {...props} />
+    );
+  },
+);
+
+PanelComponentImpl.displayName = 'Panel';
+
+export const Panel = PanelComponentImpl as PanelComponent;

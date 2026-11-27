@@ -1,104 +1,123 @@
 import * as NavigationMenuPrimitive from '@radix-ui/react-navigation-menu';
-import React from 'react';
+import React, { ElementType, forwardRef } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { elevationVariants } from '../Elevation';
-import { panelStyles } from '../Panel';
+import { createPolymorphicPart } from '@/styles/createPolymorphicPart';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { PolymorphicComponentProps } from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-// #region Root
+import {
+  navigationMenuContentRecipe,
+  navigationMenuItem,
+  navigationMenuList,
+  navigationMenuTrigger,
+} from './NavigationMenu.css';
 
-const StyledRoot = styled(NavigationMenuPrimitive.Root, {
-  ul: {
-    m: 0,
-    p: 0,
-    listStyleType: 'none',
-    li: {
-      position: 'relative',
-      display: 'inline',
-    },
-  },
-});
+export type NavigationMenuProps = Omit<NavigationMenuPrimitive.NavigationMenuProps, 'asChild'> &
+  CSSProps;
 
-export type NavigationMenuProps = React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
-  children: React.ReactNode;
-  css?: CSS;
-};
-
-export type NavigationMenuVariants = VariantProps<typeof NavigationMenu>;
-
-export const NavigationMenu = React.forwardRef<
-  React.ElementRef<typeof StyledRoot>,
-  NavigationMenuProps
->(({ children, ...props }, fowardedRef) => (
-  <StyledRoot {...props} ref={fowardedRef}>
-    {children}
-  </StyledRoot>
-));
-
-// #endregion Root
-
-// #region Content
-
-const StyledContent = styled(NavigationMenuPrimitive.Content, panelStyles, {
-  position: 'absolute',
-  left: 0,
-  zIndex: 1,
-  p: '$2',
-  color: '$hiContrast',
-  '&:focus': {
-    outline: 'none',
-  },
-  variants: {
-    elevation: elevationVariants,
-  },
-  defaultVariants: {
-    elevation: 2,
-  },
-});
-
-type NavigationMenuPrimitiveContentProps = Omit<
-  React.ComponentProps<typeof NavigationMenuPrimitive.Content>,
-  'as'
->;
-
-export type NavigationMenuContentProps = NavigationMenuPrimitiveContentProps &
-  VariantProps<typeof StyledContent> & {
-    css?: CSS;
-  };
-
-export const NavigationMenuContent = React.forwardRef<
-  React.ElementRef<typeof StyledContent>,
-  NavigationMenuContentProps
->(({ children, elevation, ...props }, fowardedRef) => (
-  <StyledContent elevation={elevation} {...props} ref={fowardedRef}>
-    {children}
-  </StyledContent>
-));
-
-// #endregion Content
-
-// #region Trigger
-
-const StyledTrigger = styled(NavigationMenuPrimitive.Trigger, {
-  backgroundColor: 'transparent',
-  border: 'none',
-});
-
-export type NavigationMenuTriggerProps = React.ComponentProps<
-  typeof NavigationMenuPrimitive.Trigger
-> &
-  VariantProps<typeof StyledContent> & {
-    css?: CSS;
-  };
-
-export const NavigationMenuTrigger = ({ children, ...props }: NavigationMenuTriggerProps) => (
-  <StyledTrigger {...props}>{children}</StyledTrigger>
+export const NavigationMenu = forwardRef<HTMLElement, NavigationMenuProps>(
+  ({ css, style, ...props }, ref) => (
+    <NavigationMenuPrimitive.Root ref={ref} style={useInlineStyle(css, style)} {...props} />
+  ),
 );
 
-// #endregion Trigger
+NavigationMenu.displayName = 'NavigationMenu';
 
-export const NavigationMenuIndicator = NavigationMenuPrimitive.Indicator;
-export const NavigationMenuItem = NavigationMenuPrimitive.Item;
-export const NavigationMenuLink = NavigationMenuPrimitive.Link;
-export const NavigationMenuList = NavigationMenuPrimitive.List;
-export const NavigationMenuViewport = NavigationMenuPrimitive.Viewport;
+export type NavigationMenuListProps<C extends ElementType = 'ul'> = PolymorphicComponentProps<
+  C,
+  CSSProps
+>;
+
+export const NavigationMenuList = createPolymorphicPart<'ul'>(NavigationMenuPrimitive.List, {
+  displayName: 'NavigationMenuList',
+  className: navigationMenuList,
+});
+
+type NavigationMenuItemOwnProps = Pick<NavigationMenuPrimitive.NavigationMenuItemProps, 'value'>;
+
+export type NavigationMenuItemProps<C extends ElementType = 'li'> = PolymorphicComponentProps<
+  C,
+  NavigationMenuItemOwnProps & CSSProps
+>;
+
+export const NavigationMenuItem = createPolymorphicPart<'li', NavigationMenuItemOwnProps>(
+  NavigationMenuPrimitive.Item,
+  { displayName: 'NavigationMenuItem', className: navigationMenuItem },
+);
+
+export type NavigationMenuTriggerProps<C extends ElementType = 'button'> =
+  PolymorphicComponentProps<C, CSSProps>;
+
+export const NavigationMenuTrigger = createPolymorphicPart<'button'>(
+  NavigationMenuPrimitive.Trigger,
+  { displayName: 'NavigationMenuTrigger', className: navigationMenuTrigger },
+);
+
+type NavigationMenuLinkOwnProps = Pick<
+  NavigationMenuPrimitive.NavigationMenuLinkProps,
+  'active' | 'onSelect'
+>;
+
+export type NavigationMenuLinkProps<C extends ElementType = 'a'> = PolymorphicComponentProps<
+  C,
+  NavigationMenuLinkOwnProps & CSSProps
+>;
+
+export const NavigationMenuLink = createPolymorphicPart<'a', NavigationMenuLinkOwnProps>(
+  NavigationMenuPrimitive.Link,
+  { displayName: 'NavigationMenuLink' },
+);
+
+type NavigationMenuContentVariants = RecipeVariantProps<typeof navigationMenuContentRecipe>;
+
+export type NavigationMenuContentProps = Omit<
+  NavigationMenuPrimitive.NavigationMenuContentProps,
+  'asChild'
+> &
+  CSSProps &
+  NavigationMenuContentVariants;
+
+export const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuContentProps>(
+  ({ className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(navigationMenuContentRecipe, rest);
+
+    return (
+      <NavigationMenuPrimitive.Content
+        ref={ref}
+        className={cx(navigationMenuContentRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
+);
+
+NavigationMenuContent.displayName = 'NavigationMenuContent';
+
+type NavigationMenuForceMountProps = Pick<
+  NavigationMenuPrimitive.NavigationMenuViewportProps,
+  'forceMount'
+>;
+
+export type NavigationMenuViewportProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  NavigationMenuForceMountProps & CSSProps
+>;
+
+export const NavigationMenuViewport = createPolymorphicPart<'div', NavigationMenuForceMountProps>(
+  NavigationMenuPrimitive.Viewport,
+  { displayName: 'NavigationMenuViewport' },
+);
+
+export type NavigationMenuIndicatorProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  NavigationMenuForceMountProps & CSSProps
+>;
+
+export const NavigationMenuIndicator = createPolymorphicPart<'div', NavigationMenuForceMountProps>(
+  NavigationMenuPrimitive.Indicator,
+  { displayName: 'NavigationMenuIndicator' },
+);

@@ -1,3 +1,2 @@
-export * from './TextField';
-export type { TextFieldVanillaProps } from './TextField.vanilla';
-export { TextFieldVanilla } from './TextField.vanilla';
+export type { TextFieldProps } from './TextField';
+export { TextField } from './TextField';

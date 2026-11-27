@@ -1,2 +1,2 @@
-export type { ComboboxVanillaProps } from './Combobox.vanilla';
-export { ComboboxVanilla } from './Combobox.vanilla';
+export type { ComboboxProps } from './Combobox';
+export { Combobox } from './Combobox';

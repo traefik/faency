@@ -1,8 +1,3 @@
-/**
- * Breakpoint definitions matching stitches.config.ts media queries
- * Used for responsive styling in vanilla-extract components
- */
-
 export const breakpoints = {
   bp1: '(min-width: 520px) and (max-width: 899px)',
   bp2: '(min-width: 900px) and (max-width: 1199px)',

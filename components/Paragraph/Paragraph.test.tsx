@@ -2,73 +2,150 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { FaencyProvider } from '@/styles/themeContext';
+
 import { Paragraph } from './Paragraph';
 
 describe('Paragraph', () => {
-  it('should render as a p element', () => {
-    const { container } = render(<Paragraph>Paragraph text</Paragraph>);
-    const el = container.querySelector('p');
-    expect(el).toBeInTheDocument();
-    expect(el).toHaveTextContent('Paragraph text');
+  const renderWithTheme = (ui: React.ReactElement) => {
+    return render(<FaencyProvider>{ui}</FaencyProvider>);
+  };
+
+  it('should render as p element by default', () => {
+    const { container } = renderWithTheme(<Paragraph>Paragraph text</Paragraph>);
+    const paragraph = container.querySelector('p');
+
+    expect(paragraph).toBeInTheDocument();
+    expect(paragraph).toHaveTextContent('Paragraph text');
   });
 
-  it('should render size 1 variant', () => {
-    const { container } = render(<Paragraph size="1">Size 1</Paragraph>);
-    expect(container.querySelector('p')).toBeInTheDocument();
-  });
-
-  it('should render size 2 variant', () => {
-    const { container } = render(<Paragraph size="2">Size 2</Paragraph>);
-    expect(container.querySelector('p')).toBeInTheDocument();
-  });
-
-  it('should merge flat css prop with default size 1 styles without crashing', () => {
-    // Exercises merge(textCss['1'], props.css) where props.css is flat
-    const { container } = render(<Paragraph css={{ color: 'red' }}>Custom CSS</Paragraph>);
-    expect(container.querySelector('p')).toBeInTheDocument();
-  });
-
-  it('should merge nested responsive css prop with default size 1 styles without crashing', () => {
-    // Exercises merge(textCss['1'], props.css) where both sides have nested @bp2 objects.
-    // With a shallow spread, the user's @bp2 would overwrite the default @bp2 lineHeight.
-    // Deep merge must preserve both.
-    const { container } = render(
-      <Paragraph css={{ '@bp2': { color: 'blue' } }}>Responsive CSS</Paragraph>,
+  it('should render with custom className', () => {
+    const { container } = renderWithTheme(
+      <Paragraph className="custom-paragraph">Paragraph</Paragraph>,
     );
-    expect(container.querySelector('p')).toBeInTheDocument();
+    const paragraph = container.querySelector('p');
+
+    expect(paragraph?.className).toContain('custom-paragraph');
   });
 
-  it('should merge nested responsive css prop with size 2 styles without crashing', () => {
-    // size 2 default has: { color: '$slate11', lineHeight: '27px', '@bp2': { lineHeight: '30px' } }
-    const { container } = render(
-      <Paragraph size="2" css={{ '@bp2': { fontSize: '18px' } }}>
-        Size 2 Responsive CSS
+  it('should apply size prop', () => {
+    const sizes = ['1', '2'] as const;
+
+    sizes.forEach((size) => {
+      const { container, unmount } = renderWithTheme(<Paragraph size={size}>Paragraph</Paragraph>);
+      expect(container.querySelector('p')).toBeInTheDocument();
+      unmount();
+    });
+  });
+
+  it('should apply custom styles via style prop', () => {
+    const { container } = renderWithTheme(
+      <Paragraph style={{ color: 'red', padding: '10px' }}>Paragraph</Paragraph>,
+    );
+    const paragraph = container.querySelector('p') as HTMLElement;
+
+    expect(paragraph.style.color).toBe('red');
+    expect(paragraph.style.padding).toBe('10px');
+  });
+
+  it('should apply CSS prop styles', () => {
+    const { container } = renderWithTheme(
+      <Paragraph css={{ padding: '$4', margin: '$2' }}>Paragraph</Paragraph>,
+    );
+    const paragraph = container.querySelector('p') as HTMLElement;
+
+    expect(paragraph.style.padding).toBe('20px');
+    expect(paragraph.style.margin).toBe('8px');
+  });
+
+  it('should merge style and css props correctly', () => {
+    const { container } = renderWithTheme(
+      <Paragraph css={{ padding: '$4', margin: '$2' }} style={{ color: 'blue', padding: '30px' }}>
+        Paragraph
       </Paragraph>,
     );
-    expect(container.querySelector('p')).toBeInTheDocument();
+    const paragraph = container.querySelector('p') as HTMLElement;
+
+    expect(paragraph.style.color).toBe('blue');
+    expect(paragraph.style.padding).toBe('30px');
+    expect(paragraph.style.margin).toBe('8px');
   });
 
-  it('should forward ref', () => {
+  it('should render polymorphically as different element', () => {
+    const { container } = renderWithTheme(<Paragraph as="div">Paragraph</Paragraph>);
+    const div = container.querySelector('div');
+
+    expect(div).toBeInTheDocument();
+    expect(div).toHaveTextContent('Paragraph');
+  });
+
+  it('should forward ref correctly', () => {
     const ref = React.createRef<HTMLParagraphElement>();
-    render(<Paragraph ref={ref}>Paragraph</Paragraph>);
+    renderWithTheme(<Paragraph ref={ref}>Paragraph</Paragraph>);
+
     expect(ref.current).not.toBeNull();
     expect(ref.current?.nodeName).toBe('P');
   });
 
   it('should pass through HTML attributes', () => {
-    const { container } = render(
-      <Paragraph data-testid="test-para" aria-label="Test paragraph">
+    const { container } = renderWithTheme(
+      <Paragraph data-testid="test-paragraph" aria-label="Test Paragraph">
         Paragraph
       </Paragraph>,
     );
-    const el = container.querySelector('p') as HTMLElement;
-    expect(el.getAttribute('data-testid')).toBe('test-para');
-    expect(el.getAttribute('aria-label')).toBe('Test paragraph');
+    const paragraph = container.querySelector('p') as HTMLElement;
+
+    expect(paragraph.getAttribute('data-testid')).toBe('test-paragraph');
+    expect(paragraph.getAttribute('aria-label')).toBe('Test Paragraph');
   });
 
   it('should have no accessibility violations', async () => {
-    const { container } = render(<Paragraph>Accessible paragraph</Paragraph>);
+    const { container } = renderWithTheme(<Paragraph>Accessible Paragraph</Paragraph>);
     const results = await axe(container);
+
     expect(results).toHaveNoViolations();
+  });
+
+  it('should work with light theme', () => {
+    const { container } = render(
+      <FaencyProvider defaultTheme="light">
+        <Paragraph>Light Paragraph</Paragraph>
+      </FaencyProvider>,
+    );
+
+    expect(container.querySelector('p')).toBeInTheDocument();
+  });
+
+  it('should work with dark theme', () => {
+    const { container } = render(
+      <FaencyProvider defaultTheme="dark">
+        <Paragraph>Dark Paragraph</Paragraph>
+      </FaencyProvider>,
+    );
+
+    expect(container.querySelector('p')).toBeInTheDocument();
+  });
+
+  it('should work with different primary colors', () => {
+    const colors = ['neon', 'blue', 'orange', 'red', 'green'] as const;
+
+    colors.forEach((color) => {
+      const { container, unmount } = render(
+        <FaencyProvider primaryColor={color}>
+          <Paragraph>Paragraph</Paragraph>
+        </FaencyProvider>,
+      );
+
+      expect(container.querySelector('p')).toBeInTheDocument();
+      unmount();
+    });
+  });
+
+  it('should treat a numeric size like its string key', () => {
+    const { container: numeric } = renderWithTheme(<Paragraph size={2}>Text</Paragraph>);
+    const { container: string } = renderWithTheme(<Paragraph size="2">Text</Paragraph>);
+
+    expect(numeric.innerHTML).toContain('size-string-2');
+    expect(numeric.innerHTML).toBe(string.innerHTML);
   });
 });

@@ -2,17 +2,13 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { BadgeVanilla } from '../Badge/Badge.vanilla';
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import {
-  SegmentedControlItemVanilla,
-  SegmentedControlVanilla,
-  SegmentedControlVanillaProps,
-} from './SegmentedControl.vanilla';
+import { Badge } from '../Badge/Badge';
+import { Flex } from '../Flex/Flex';
+import { SegmentedControl, SegmentedControlItem, SegmentedControlProps } from './SegmentedControl';
 
-const Component: Meta<typeof SegmentedControlVanilla> = {
+const Component: Meta<typeof SegmentedControl> = {
   title: 'Components/SegmentedControl',
-  component: SegmentedControlVanilla,
+  component: SegmentedControl,
   parameters: {
     docs: {
       description: {
@@ -33,63 +29,58 @@ const Component: Meta<typeof SegmentedControlVanilla> = {
   },
 };
 
-export const Basic: StoryFn<SegmentedControlVanillaProps> = (args) => {
+export const Basic: StoryFn<SegmentedControlProps> = (args) => {
   const [value, setValue] = React.useState('7d');
 
   return (
-    <SegmentedControlVanilla
-      {...args}
-      aria-label="Time range"
-      value={value}
-      onValueChange={setValue}
-    >
-      <SegmentedControlItemVanilla value="24h">Last 24h</SegmentedControlItemVanilla>
-      <SegmentedControlItemVanilla value="7d">Last 7 days</SegmentedControlItemVanilla>
-      <SegmentedControlItemVanilla value="30d">Last 30 days</SegmentedControlItemVanilla>
-    </SegmentedControlVanilla>
+    <SegmentedControl {...args} aria-label="Time range" value={value} onValueChange={setValue}>
+      <SegmentedControlItem value="24h">Last 24h</SegmentedControlItem>
+      <SegmentedControlItem value="7d">Last 7 days</SegmentedControlItem>
+      <SegmentedControlItem value="30d">Last 30 days</SegmentedControlItem>
+    </SegmentedControl>
   );
 };
 
-export const Sizes: StoryFn<SegmentedControlVanillaProps> = (args) => (
-  <FlexVanilla direction="column" gap={3} align="start">
+export const Sizes: StoryFn<SegmentedControlProps> = (args) => (
+  <Flex direction="column" gap={3} align="start">
     {(['small', 'medium', 'large'] as const).map((size) => (
-      <SegmentedControlVanilla
+      <SegmentedControl
         key={size}
         {...args}
         size={size}
         aria-label={`Sort, ${size}`}
         defaultValue="requests"
       >
-        <SegmentedControlItemVanilla value="requests">Requests</SegmentedControlItemVanilla>
-        <SegmentedControlItemVanilla value="errors">Errors</SegmentedControlItemVanilla>
-        <SegmentedControlItemVanilla value="latency">Latency</SegmentedControlItemVanilla>
-      </SegmentedControlVanilla>
+        <SegmentedControlItem value="requests">Requests</SegmentedControlItem>
+        <SegmentedControlItem value="errors">Errors</SegmentedControlItem>
+        <SegmentedControlItem value="latency">Latency</SegmentedControlItem>
+      </SegmentedControl>
     ))}
-  </FlexVanilla>
+  </Flex>
 );
 
-export const WithCount: StoryFn<SegmentedControlVanillaProps> = (args) => (
-  <SegmentedControlVanilla {...args} aria-label="Filter" defaultValue="all">
-    <SegmentedControlItemVanilla value="all">
-      All <BadgeVanilla>24</BadgeVanilla>
-    </SegmentedControlItemVanilla>
-    <SegmentedControlItemVanilla value="errors">
-      Errors <BadgeVanilla variant="red">3</BadgeVanilla>
-    </SegmentedControlItemVanilla>
-    <SegmentedControlItemVanilla value="warnings">
-      Warnings <BadgeVanilla variant="orange">5</BadgeVanilla>
-    </SegmentedControlItemVanilla>
-  </SegmentedControlVanilla>
+export const WithCount: StoryFn<SegmentedControlProps> = (args) => (
+  <SegmentedControl {...args} aria-label="Filter" defaultValue="all">
+    <SegmentedControlItem value="all">
+      All <Badge>24</Badge>
+    </SegmentedControlItem>
+    <SegmentedControlItem value="errors">
+      Errors <Badge variant="red">3</Badge>
+    </SegmentedControlItem>
+    <SegmentedControlItem value="warnings">
+      Warnings <Badge variant="orange">5</Badge>
+    </SegmentedControlItem>
+  </SegmentedControl>
 );
 
-export const DisabledItem: StoryFn<SegmentedControlVanillaProps> = (args) => (
-  <SegmentedControlVanilla {...args} aria-label="Environment" defaultValue="staging">
-    <SegmentedControlItemVanilla value="dev">Dev</SegmentedControlItemVanilla>
-    <SegmentedControlItemVanilla value="staging">Staging</SegmentedControlItemVanilla>
-    <SegmentedControlItemVanilla value="production" disabled>
+export const DisabledItem: StoryFn<SegmentedControlProps> = (args) => (
+  <SegmentedControl {...args} aria-label="Environment" defaultValue="staging">
+    <SegmentedControlItem value="dev">Dev</SegmentedControlItem>
+    <SegmentedControlItem value="staging">Staging</SegmentedControlItem>
+    <SegmentedControlItem value="production" disabled>
       Production
-    </SegmentedControlItemVanilla>
-  </SegmentedControlVanilla>
+    </SegmentedControlItem>
+  </SegmentedControl>
 );
 
 export default Component;

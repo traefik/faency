@@ -1,112 +1,46 @@
-import { styled, VariantProps } from '../../stitches.config';
-import { BUTTON_BASE_STYLES } from '../Button';
+import { ElementType, forwardRef } from 'react';
 
-export const IconButton = styled('button', {
-  ...BUTTON_BASE_STYLES,
-  // Reset
-  alignItems: 'center',
-  display: 'inline-flex',
-  flexShrink: 0,
-  fontFamily: 'inherit',
-  fontSize: '14px',
-  justifyContent: 'center',
-  lineHeight: '1',
-  // Custom
-  position: 'relative',
-  padding: '0',
-  textDecoration: 'none',
-  backgroundColor: 'transparent',
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-  '&::before': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    borderRadius: 'inherit',
-  },
-  '&::after': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    borderRadius: 'inherit',
-  },
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-      '&::before': {
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-      },
-      '&::after': {
-        opacity: 0.05,
-      },
-    },
-  },
+import { iconButtonRecipe } from './IconButton.css';
 
-  '&:focus-visible': {
-    outline: '2px solid currentColor',
-    '&::before': {
-      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    },
-    '&::after': {
-      opacity: 0.15,
-    },
-  },
+type IconButtonRecipeVariants = RecipeVariantProps<typeof iconButtonRecipe>;
 
-  '&:active': {
-    '&::before': {
-      backgroundColor: 'rgba(0, 0, 0, 0.15)',
-    },
-  },
+interface IconButtonOwnProps extends IconButtonRecipeVariants, CSSProps {}
 
-  variants: {
-    size: {
-      '1': {
-        borderRadius: '$1',
-        height: '$5',
-        width: '$5',
-      },
-      '2': {
-        borderRadius: '$2',
-        height: '$6',
-        width: '$6',
-      },
-      '3': {
-        borderRadius: '$2',
-        height: '$7',
-        width: '$7',
-      },
-      '4': {
-        borderRadius: '$3',
-        height: '$8',
-        width: '$8',
-      },
-    },
-    variant: {
-      default: {
-        color: '$slate10',
-      },
-      contrast: {
-        color: '$hiContrast',
-      },
-      primary: {
-        color: '$primary',
-      },
-      red: {
-        color: '$red9',
-      },
-      green: {
-        color: '$green9',
-      },
-      orange: {
-        color: '$orange9',
-      },
-    },
-  },
-  defaultVariants: {
-    variant: 'default',
-    size: '2',
-  },
-});
+export type IconButtonProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  IconButtonOwnProps
+>;
 
-export type IconButtonVariants = VariantProps<typeof IconButton>;
+type IconButtonComponent = PolymorphicComponent<'button', IconButtonOwnProps>;
+
+const IconButtonComponentImpl = forwardRef(
+  <C extends ElementType = 'button'>(
+    { as, className, css, style, ...rest }: IconButtonProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'button';
+    const [variants, props] = splitVariants(iconButtonRecipe, rest);
+
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = iconButtonRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
+  },
+);
+
+IconButtonComponentImpl.displayName = 'IconButton';
+
+export const IconButton = IconButtonComponentImpl as IconButtonComponent;

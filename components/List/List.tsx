@@ -1,237 +1,178 @@
-import React, { ComponentProps, createContext, ReactNode, useContext, useMemo } from 'react';
+import React, {
+  Children,
+  createContext,
+  forwardRef,
+  Fragment,
+  isValidElement,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
-import { styled, VariantProps } from '../../stitches.config';
-import { BUTTON_BASE_STYLES } from '../Button';
-import { elevationVariants } from '../Elevation';
-import { Flex } from '../Flex';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import type {
+  FlexAlignSimplified,
+  FlexDirection,
+  FlexJustifySimplified,
+  Gap,
+} from '@/styles/types';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+import { warnOnce } from '@/utils/warnOnce';
 
-const LIST_ITEM_CONTENT_STYLES = {
-  bc: 'transparent',
-  c: 'inherit',
-  borderRadius: 'inherit',
-  fontFamily: '$rubik',
-  fontSize: '$3',
-  fontVariantNumeric: 'tabular-nums',
+import { flexRecipe } from '@/components/Flex/Flex.css';
+
+import { controlsWrapper, itemButton, itemText, liRecipe, ol, ul } from './List.css';
+
+const ListContext = createContext({ interactive: false });
+
+const useListContextValue = (interactive?: boolean) => {
+  const parent = useContext(ListContext);
+  return useMemo(
+    () => ({ interactive: interactive ?? parent.interactive }),
+    [interactive, parent.interactive],
+  );
 };
 
-const StyledSpan = styled('span', Flex, {
-  // APPLY BUTTON STYLES
-  ...LIST_ITEM_CONTENT_STYLES,
-  // CUSTOM
-  p: '$1',
-  gap: '$1',
-});
-
-const StyledListItemButton = styled('button', Flex, {
-  ...BUTTON_BASE_STYLES,
-  ...LIST_ITEM_CONTENT_STYLES,
-  outline: 'none',
-
-  // CUSTOM
-  flexGrow: 1,
-  width: '100%',
-  p: '$2',
-  position: 'relative',
-  '&::before': {
-    borderRadius: 'inherit',
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-  },
-  '&::after': {
-    borderRadius: 'inherit',
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-  },
-  '&:focus, &:focus-visible': {
-    boxShadow: 'inset 0 0 0 2px $colors$listItemFocusBorder',
-  },
-
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-      '&::before': {
-        backgroundColor: '$listItemHoverBg',
-      },
-      '&::after': {
-        backgroundColor: '$primary',
-        opacity: 0.05,
-      },
-    },
-  },
-  '&:active': {
-    '&::before': {
-      backgroundColor: '$listItemActiveBg',
-    },
-    '&::after': {
-      backgroundColor: '$primary',
-      opacity: 0.05,
-    },
-  },
-});
-
-const StyledLi = styled('li', {
-  m: '$2',
-  outline: 'none',
-  position: 'relative',
-  '&:focus-within': {
-    boxShadow: 'none',
-  },
-  variants: {
-    elevation: elevationVariants,
-  },
-  defaultVariants: {
-    elevation: '0',
-  },
-});
-
-const StyledUl = styled('ul', {
-  m: '0 0 0 8px',
-  p: 0,
-  color: '$textDefault',
-
-  '&:has(> li > span > input[type="checkbox"])': {
-    m: 0,
-    listStyle: 'none',
-    '> li': {
-      marginLeft: 0,
-      '> span': {
-        input: {
-          margin: '0 3px 0 0',
-        },
-      },
-    },
-  },
-  // Restore left-margin indentation when a nested checkbox list is inside a li
-  'li > &:has(> li > span > input[type="checkbox"])': {
-    marginLeft: '$2',
-    '> li': {
-      marginLeft: '$2',
-    },
-  },
-});
-
-const StyledOl = styled('ol', {
-  m: '0 0 0 8px',
-  p: 0,
-  color: '$textDefault',
-
-  '> li::marker': {
-    fontSize: '$3',
-    fontFamily: '$rubik',
-  },
-});
-
-const ListContext = createContext({
-  interactive: false,
-});
-
-export interface ListProps extends ComponentProps<typeof StyledUl>, VariantProps<typeof StyledUl> {
+type ListOwnProps = CSSProps & {
+  /** Renders the items as buttons. Nested lists inherit it. */
   interactive?: boolean;
-}
-export const Ul = React.forwardRef<React.ElementRef<typeof StyledUl>, ListProps>(
-  ({ interactive, ...props }, forwardedRef) => {
-    const parentContext = useContext(ListContext);
-    const contextValue = useMemo(
-      () => ({
-        interactive: interactive !== undefined ? !!interactive : parentContext.interactive,
-      }),
-      [interactive, parentContext.interactive],
-    );
+};
+
+export type UlProps = React.HTMLAttributes<HTMLUListElement> & ListOwnProps;
+
+export const Ul = forwardRef<HTMLUListElement, UlProps>(
+  ({ interactive, className, css, style, ...props }, ref) => {
+    const contextValue = useListContextValue(interactive);
+    const inlineStyle = useInlineStyle(css, style);
 
     return (
       <ListContext.Provider value={contextValue}>
-        <StyledUl role="list" ref={forwardedRef} {...props} />
+        <ul ref={ref} role="list" className={cx(ul, className)} style={inlineStyle} {...props} />
       </ListContext.Provider>
     );
   },
 );
 
-export interface OrderedListProps
-  extends ComponentProps<typeof StyledOl>, VariantProps<typeof StyledOl> {
-  interactive?: boolean;
-}
+Ul.displayName = 'Ul';
 
-export const Ol = React.forwardRef<React.ElementRef<typeof StyledOl>, OrderedListProps>(
-  ({ interactive, ...props }, forwardedRef) => {
-    const parentContext = useContext(ListContext);
-    const contextValue = useMemo(
-      () => ({
-        interactive: interactive !== undefined ? !!interactive : parentContext.interactive,
-      }),
-      [interactive, parentContext.interactive],
-    );
+export type OlProps = React.OlHTMLAttributes<HTMLOListElement> & ListOwnProps;
+
+export const Ol = forwardRef<HTMLOListElement, OlProps>(
+  ({ interactive, className, css, style, ...props }, ref) => {
+    const contextValue = useListContextValue(interactive);
+    const inlineStyle = useInlineStyle(css, style);
 
     return (
       <ListContext.Provider value={contextValue}>
-        <StyledOl role="list" ref={forwardedRef} {...props} />
+        <ol ref={ref} role="list" className={cx(ol, className)} style={inlineStyle} {...props} />
       </ListContext.Provider>
     );
   },
 );
 
-const ControlsWrapper = styled('div', {
-  position: 'absolute',
-  top: 0,
-  right: '$2',
-  zIndex: 1,
-  height: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  overflow: 'visible',
-});
+Ol.displayName = 'Ol';
 
-export interface ListItemProps
-  extends
-    ComponentProps<typeof StyledLi>,
-    VariantProps<typeof StyledLi>,
-    VariantProps<typeof Flex> {
-  controls?: ReactNode;
-}
-export const Li = React.forwardRef<React.ElementRef<typeof StyledLi>, ListItemProps>(
-  ({ children, controls, align, justify, direction, gap, wrap, ...props }, forwardedRef) => {
+type LiRecipeVariants = RecipeVariantProps<typeof liRecipe>;
+
+export type LiProps = React.LiHTMLAttributes<HTMLLIElement> &
+  CSSProps &
+  LiRecipeVariants & {
+    /** Shown on the right of the item, outside its button. */
+    controls?: ReactNode;
+    /** Disables the item's button. Only applies in an interactive list. */
+    disabled?: boolean;
+    align?: FlexAlignSimplified;
+    justify?: FlexJustifySimplified;
+    direction?: FlexDirection;
+    gap?: Gap;
+    wrap?: 'wrap' | 'noWrap' | 'wrapReverse';
+  };
+
+const NESTED_LIST_WARNING =
+  'Li: a nested list is rendered inside the item content, so it ends up in its button or span. ' +
+  'Make Ul or Ol a direct child of Li, and wrap only its items in your component.';
+
+// Looks into fragments, but not into components: what they render is unknown at this point.
+const splitNestedLists = (children: ReactNode) => {
+  const content: ReactNode[] = [];
+  const nestedLists: ReactNode[] = [];
+
+  // eslint-disable-next-line @eslint-react/no-children-to-array
+  Children.toArray(children).forEach((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) {
+      content.push(child);
+    } else if (child.type === Ul || child.type === Ol) {
+      nestedLists.push(child);
+    } else if (child.type === Fragment) {
+      const inner = splitNestedLists(child.props.children);
+      content.push(<Fragment key={child.key}>{inner.content}</Fragment>);
+      if (inner.nestedLists.length) {
+        nestedLists.push(<Fragment key={child.key}>{inner.nestedLists}</Fragment>);
+      }
+    } else {
+      content.push(child);
+    }
+  });
+
+  return { content, nestedLists };
+};
+
+export const Li = forwardRef<HTMLLIElement, LiProps>(
+  ({ controls, disabled, className, css, style, children, ...rest }, ref) => {
+    const [liVariants, liProps] = splitVariants(liRecipe, rest);
+    const [flexVariants, props] = splitVariants(flexRecipe, liProps);
     const { interactive } = useContext(ListContext);
+    const inlineStyle = useInlineStyle(css, style);
+    const { content, nestedLists } = splitNestedLists(children);
 
-    // eslint-disable-next-line @eslint-react/no-children-to-array
-    const childArray = React.Children.toArray(children);
-    const nestedLists = childArray.filter(
-      (child) => React.isValidElement(child) && (child.type === Ul || child.type === Ol),
-    );
-    const inlineChildren = childArray.filter(
-      (child) => !(React.isValidElement(child) && (child.type === Ul || child.type === Ol)),
-    );
+    const contentRef = useRef<HTMLElement | null>(null);
+    const setContentRef = useCallback((node: HTMLElement | null) => {
+      contentRef.current = node;
+    }, []);
+
+    // A list rendered by a wrapper component can't be detected before render.
+    useEffect(() => {
+      if (contentRef.current?.querySelector('ul, ol')) {
+        warnOnce(NESTED_LIST_WARNING);
+      }
+    });
 
     return (
-      <StyledLi {...props} ref={forwardedRef}>
+      <li ref={ref} className={cx(liRecipe(liVariants), className)} style={inlineStyle} {...props}>
         {interactive ? (
-          <StyledListItemButton
-            align={align}
-            justify={justify}
-            direction={direction}
-            gap={gap}
-            wrap={wrap}
+          <button
+            ref={setContentRef}
+            type="button"
+            disabled={disabled}
+            className={cx(flexRecipe(flexVariants), itemButton)}
           >
-            {inlineChildren}
-          </StyledListItemButton>
+            {content}
+          </button>
         ) : (
-          <StyledSpan
-            align={align || 'center'}
-            justify={justify}
-            direction={direction}
-            gap={gap}
-            wrap={wrap}
-            css={{ flexGrow: 1 }}
+          <span
+            ref={setContentRef}
+            className={cx(
+              flexRecipe({
+                ...flexVariants,
+                align: flexVariants.align ?? 'center',
+                gap: flexVariants.gap ?? 1,
+              }),
+              itemText,
+            )}
           >
-            {inlineChildren}
-          </StyledSpan>
+            {content}
+          </span>
         )}
         {nestedLists}
-        {!!controls && <ControlsWrapper>{controls}</ControlsWrapper>}
-      </StyledLi>
+        {!!controls && <div className={controlsWrapper}>{controls}</div>}
+      </li>
     );
   },
 );
+
+Li.displayName = 'Li';

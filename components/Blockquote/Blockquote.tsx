@@ -1,10 +1,45 @@
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Text } from '../Text';
+import { ElementType, forwardRef } from 'react';
 
-export const Blockquote = styled(Text, {
-  borderLeft: '2px solid $textDefault',
-  p: '$2 $3',
-});
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export type BlockquoteVariants = VariantProps<typeof Blockquote>;
-export type BlockquoteProps = BlockquoteVariants & { css?: CSS };
+import { blockquoteRecipe } from './Blockquote.css';
+
+type BlockquoteRecipeVariants = RecipeVariantProps<typeof blockquoteRecipe>;
+
+interface BlockquoteOwnProps extends BlockquoteRecipeVariants, CSSProps {}
+
+export type BlockquoteProps<C extends ElementType = 'blockquote'> = PolymorphicComponentProps<
+  C,
+  BlockquoteOwnProps
+>;
+
+type BlockquoteComponent = PolymorphicComponent<'blockquote', BlockquoteOwnProps>;
+
+const BlockquoteComponentImpl = forwardRef(
+  <C extends ElementType = 'blockquote'>(
+    { as, className, css, style, ...rest }: BlockquoteProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = (as || 'blockquote') as ElementType;
+    const [variants, props] = splitVariants(blockquoteRecipe, rest);
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = blockquoteRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
+  },
+);
+
+BlockquoteComponentImpl.displayName = 'Blockquote';
+
+export const Blockquote = BlockquoteComponentImpl as BlockquoteComponent;

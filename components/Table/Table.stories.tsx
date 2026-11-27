@@ -2,53 +2,48 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React, { useCallback, useMemo, useState } from 'react';
 
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
 import { VerticalAlignment as AriaTableStory } from '../AriaTable/AriaTable.stories';
-import { Badge, BadgeVanilla } from '../Badge';
-import { BoxVanilla } from '../Box';
+import { Badge } from '../Badge';
 import { Button } from '../Button';
-import { Flex, FlexVanilla } from '../Flex';
-import { H1, H3Vanilla } from '../Heading';
+import { Flex } from '../Flex';
+import { H1 } from '../Heading';
 import { Link } from '../Link';
-import { RowLink } from '../RowLink';
 import { Text } from '../Text';
-import { TextVanilla } from '../Text/Text.vanilla';
 import { Tooltip } from '../Tooltip';
 import { VisuallyHidden } from '../VisuallyHidden';
 import {
   Caption,
   Table,
   TableProps,
-  TableVariants,
   Tbody,
   Td,
+  TdProps,
   Tfoot,
   Th,
   Thead,
+  ThProps,
   Tr,
 } from './Table';
-import {
-  CaptionVanilla,
-  TableVanilla,
-  TbodyVanilla,
-  TdVanilla,
-  TfootVanilla,
-  TheadVanilla,
-  ThVanilla,
-  TrVanilla,
-} from './Table.vanilla';
 import { sortRows, useTableSort } from './useTableSort';
 
-const BaseTable = (props: TableProps): JSX.Element => <Table {...props} />;
-const TableForStory = modifyVariantsForStory<TableVariants, TableProps>(BaseTable);
-
-const Component: Meta<typeof TableForStory> = {
-  title: 'Components/Table',
-  component: TableForStory,
+type TableStoryArgs = TableProps & {
+  transform?: ThProps['transform'];
+  interactive?: boolean;
 };
 
-export const Basic: StoryFn<any> = ({ transform, ...args }) => (
-  <TableForStory {...args}>
+const Component: Meta<typeof Table> = {
+  title: 'Components/Table',
+  component: Table,
+  argTypes: {
+    elevation: {
+      control: 'inline-radio',
+      options: ['0', '1', '2', '3', '4', '5'],
+    },
+  },
+};
+
+export const Basic: StoryFn<TableStoryArgs> = ({ transform, ...args }) => (
+  <Table {...args}>
     <Thead>
       <Tr>
         <Th transform={transform}>first name</Th>
@@ -91,7 +86,7 @@ export const Basic: StoryFn<any> = ({ transform, ...args }) => (
         <Td>Star wars</Td>
       </Tr>
     </Tbody>
-  </TableForStory>
+  </Table>
 );
 
 Basic.args = {
@@ -110,8 +105,8 @@ Basic.argTypes = {
   },
 };
 
-export const Alignment: StoryFn<any> = (args) => (
-  <TableForStory>
+export const Alignment: StoryFn<{ align?: TdProps['align'] }> = (args) => (
+  <Table>
     <Thead>
       <Tr>
         <Th {...args}>First name</Th>
@@ -154,7 +149,7 @@ export const Alignment: StoryFn<any> = (args) => (
         <Td {...args}>Star wars</Td>
       </Tr>
     </Tbody>
-  </TableForStory>
+  </Table>
 );
 
 Alignment.argTypes = {
@@ -168,7 +163,7 @@ Alignment.args = {
   align: 'start',
 };
 
-export const Interactive: StoryFn<any> = ({ interactive, ...args }) => {
+export const Interactive: StoryFn<TableStoryArgs> = ({ interactive, ...args }) => {
   const [selectedRow, setSelectedRow] = useState(3);
   const makeSelectableRowProps = useCallback(
     (rowNum: number) => ({
@@ -179,8 +174,8 @@ export const Interactive: StoryFn<any> = ({ interactive, ...args }) => {
   );
 
   return (
-    <Flex direction="column" gap="4">
-      <TableForStory {...args}>
+    <Flex direction="column" gap={4}>
+      <Table {...args}>
         <Thead>
           <Tr>
             <Th>First name</Th>
@@ -236,8 +231,8 @@ export const Interactive: StoryFn<any> = ({ interactive, ...args }) => {
             </Td>
           </Tr>
         </Tfoot>
-      </TableForStory>
-      <TableForStory {...args}>
+      </Table>
+      <Table {...args}>
         <Thead>
           <Tr>
             <Th>First name</Th>
@@ -280,7 +275,7 @@ export const Interactive: StoryFn<any> = ({ interactive, ...args }) => {
             <Td subtle>Star Wars</Td>
           </Tr>
         </Tbody>
-      </TableForStory>
+      </Table>
     </Flex>
   );
 };
@@ -290,14 +285,8 @@ Interactive.args = {
   elevation: '1',
 };
 
-Interactive.argTypes = {
-  elevation: {
-    control: 'inline-radio',
-    options: ['1', '2', '3', '4', '5'],
-  },
-};
-export const Links: StoryFn<any> = (args) => (
-  <TableForStory aria-label="Subscriptions" {...args}>
+export const Links: StoryFn<TableStoryArgs> = (args) => (
+  <Table aria-label="Subscriptions" {...args}>
     <Thead>
       <Tr emptyFirstColumn tableHead>
         <Th>Application</Th>
@@ -322,27 +311,11 @@ export const Links: StoryFn<any> = (args) => (
         </Td>
         <Td />
       </Tr>
-      <Tr emptyFirstColumn interactive>
+      <Tr emptyFirstColumn href="#sub-42" linkCell={1}>
         <Td>
           <Link href="#app-2">app-2</Link>
         </Td>
-        <Td>
-          <RowLink href="#sub-42">sub-42</RowLink>
-        </Td>
-        <Td>
-          <Badge variant="green">Active</Badge>
-        </Td>
-        <Td />
-      </Tr>
-      <Tr emptyFirstColumn interactive>
-        <Td>
-          <Link href="#app-3">app-3</Link>
-        </Td>
-        <Td>
-          <RowLink href="#sub-43">
-            <VisuallyHidden>Open subscription sub-43</VisuallyHidden>
-          </RowLink>
-        </Td>
+        <Td>sub-42</Td>
         <Td>
           <Badge variant="orange">Pending</Badge>
         </Td>
@@ -352,11 +325,11 @@ export const Links: StoryFn<any> = (args) => (
           </Button>
         </Td>
       </Tr>
-      <Tr emptyFirstColumn href="#sub-44" linkCell={1} linkOverlay={false}>
+      <Tr emptyFirstColumn href="#sub-43" linkCell={1} linkOverlay={false}>
         <Td>
-          <Link href="#app-4">app-4</Link>
+          <Link href="#app-3">app-3</Link>
         </Td>
-        <Td>sub-44</Td>
+        <Td>sub-43</Td>
         <Td>
           <Tooltip content="Renewed on 2026-11-01">
             <Text>Renewed</Text>
@@ -365,19 +338,19 @@ export const Links: StoryFn<any> = (args) => (
         <Td />
       </Tr>
     </Tbody>
-  </TableForStory>
+  </Table>
 );
 Links.parameters = {
   docs: {
     description: {
       story:
-        'A click anywhere on a row opens its link, and links, buttons and inputs in the row keep their own click and tab stop. Use `href` on `Tr` to put the content of the first cell, or of the cell at `linkCell`, in the row link (first row). That cell must be a `Td`, or a `styled(Td)`. Use `linkAs` to render a router link, for example `linkAs={NextLink}`, and `linkProps` for its other props. The `linkAs` component must pass its props and ref to its `a`, and must be defined outside render. To choose the cell yourself, put a `RowLink` in it (second row), and use `asChild` on it for a router link. When no cell has a good name for the link, put a `VisuallyHidden` label in the `RowLink` (third row). Do not use `<Tr asChild><a>`: the `a` gets `role="row"`, so screen readers do not read it as a link. To use `RowLink` in your own row and table, spread `rowLinkRowStyles` in the row styles and `rowLinkTableStyles` in the table styles. Without Stitches, give the row `position: relative`, the links, buttons, form fields and elements with `tabindex` in it `position: relative` and `z-index: 2`, and the table `isolation: isolate`. A sticky header in a table with row links needs a `z-index` of 3 or more to stay above them. When the text of a row has a hover of its own, for example a tooltip, use `linkOverlay={false}` on `Tr`, or `overlay={false}` on `RowLink` (fourth row): the link stays in its cell, and a click anywhere else on the row opens it. A middle click, or a click with Cmd, Ctrl or Shift, opens it in a new tab. Clicks on the controls of the row, and from a portal such as a row menu, do not open it.',
+        'A click anywhere on a row opens its link, and links, buttons and inputs in the row keep their own click and tab stop (second row). Use `href` on `Tr` to put the content of the first cell, or of the cell at `linkCell`, in the row link. That cell must be a `Td`. Use `linkAs` to render a router link, for example `linkAs={NextLink}`, and `linkProps` for its other props. The `linkAs` component must pass its props and ref to its `a`, and must be defined outside render. A sticky header in a table with row links needs a `z-index` of 3 or more to stay above them. When the text of a row has a hover of its own, for example a tooltip, use `linkOverlay={false}` on `Tr` (third row): the link stays in its cell, and a click anywhere else on the row opens it. A middle click, or a click with Cmd, Ctrl or Shift, opens it in a new tab. Clicks on the controls of the row, and from a portal such as a row menu, do not open it.',
     },
   },
 };
 
-export const WithFooter: StoryFn<any> = (args) => (
-  <TableForStory {...args}>
+export const WithFooter: StoryFn<TableStoryArgs> = (args) => (
+  <Table {...args}>
     <Thead>
       <Tr>
         <Th>Firstname</Th>
@@ -426,15 +399,15 @@ export const WithFooter: StoryFn<any> = (args) => (
         <Td colSpan={2}>Footer information</Td>
       </Tr>
     </Tfoot>
-  </TableForStory>
+  </Table>
 );
 
-export const WithCaption: StoryFn<any> = (args) => {
+export const WithCaption: StoryFn<TableStoryArgs> = (args) => {
   const id = 'described-heading';
   const title = 'Title not child of table';
   return (
-    <Flex direction="column" gap="4">
-      <TableForStory {...args}>
+    <Flex direction="column" gap={4}>
+      <Table {...args}>
         <Caption size="10">Caption child of table</Caption>
         <Thead>
           <Tr>
@@ -478,13 +451,11 @@ export const WithCaption: StoryFn<any> = (args) => {
             <Td>Star wars</Td>
           </Tr>
         </Tbody>
-      </TableForStory>
+      </Table>
       <div>
         <H1>{title}</H1>
-        <TableForStory {...args}>
-          <VisuallyHidden asChild>
-            <Caption>{title}</Caption>
-          </VisuallyHidden>
+        <Table {...args}>
+          <VisuallyHidden as={Caption}>{title}</VisuallyHidden>
           <Thead>
             <Tr>
               <Th>Firstname</Th>
@@ -527,11 +498,11 @@ export const WithCaption: StoryFn<any> = (args) => {
               <Td>Star wars</Td>
             </Tr>
           </Tbody>
-        </TableForStory>
+        </Table>
       </div>
       <div>
         <H1 id={id}>{title}</H1>
-        <TableForStory aria-describedby={id} {...args}>
+        <Table aria-describedby={id} {...args}>
           <Thead>
             <Tr>
               <Th>Firstname</Th>
@@ -574,15 +545,15 @@ export const WithCaption: StoryFn<any> = (args) => {
               <Td>Star wars</Td>
             </Tr>
           </Tbody>
-        </TableForStory>
+        </Table>
       </div>
     </Flex>
   );
 };
 
-export const Empty: StoryFn<any> = (args) => (
-  <Flex direction="column" gap="4">
-    <TableForStory {...args}>
+export const Empty: StoryFn<TableStoryArgs> = (args) => (
+  <Flex direction="column" gap={4}>
+    <Table {...args}>
       <Thead />
       <Tbody />
       <Tfoot>
@@ -590,31 +561,31 @@ export const Empty: StoryFn<any> = (args) => (
           <Td colSpan={4}>Empty head and body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Tfoot>
         <Tr>
           <Td colSpan={4}>No head, no body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Tbody />
       <Tfoot>
         <Tr>
           <Td colSpan={4}>No head and empty body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Thead />
       <Tfoot>
         <Tr>
           <Td colSpan={4}>Empty head and no body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Tbody>
         <Tr>
           <Td>John</Td>
@@ -654,8 +625,8 @@ export const Empty: StoryFn<any> = (args) => (
           <Td colSpan={4}>No head and filled body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Thead />
       <Tbody>
         <Tr>
@@ -696,8 +667,8 @@ export const Empty: StoryFn<any> = (args) => (
           <Td colSpan={4}>Empty head and filled body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Thead>
         <Tr>
           <Th>Firstname</Th>
@@ -711,8 +682,8 @@ export const Empty: StoryFn<any> = (args) => (
           <Td colSpan={4}>Filled head and no body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
-    <TableForStory {...args}>
+    </Table>
+    <Table {...args}>
       <Thead>
         <Tr>
           <Th>Firstname</Th>
@@ -727,11 +698,11 @@ export const Empty: StoryFn<any> = (args) => (
           <Td colSpan={4}>Filled head and empty body</Td>
         </Tr>
       </Tfoot>
-    </TableForStory>
+    </Table>
   </Flex>
 );
 
-export const CollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => {
+export const CollapsibleRow: StoryFn<TableStoryArgs> = ({ interactive, ...args }) => {
   const [selectedRow, setSelectedRow] = useState(1);
   const makeSelectableRowProps = useCallback(
     (rowNum: number) => ({
@@ -742,8 +713,8 @@ export const CollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => {
   );
 
   return (
-    <Flex direction="column" gap="4">
-      <TableForStory {...args}>
+    <Flex direction="column" gap={4}>
+      <Table {...args}>
         <Thead>
           <Tr emptyFirstColumn tableHead>
             <Th>First name</Th>
@@ -792,7 +763,7 @@ export const CollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => {
             <Td subtle>Actor</Td>
           </Tr>
         </Tbody>
-      </TableForStory>
+      </Table>
     </Flex>
   );
 };
@@ -802,7 +773,7 @@ CollapsibleRow.args = {
   elevation: '1',
 };
 
-export const NestedCollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => {
+export const NestedCollapsibleRow: StoryFn<TableStoryArgs> = ({ interactive, ...args }) => {
   const [selectedRow, setSelectedRow] = useState(1);
   const makeSelectableRowProps = useCallback(
     (rowNum: number) => ({
@@ -813,8 +784,8 @@ export const NestedCollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => 
   );
 
   return (
-    <Flex direction="column" gap="4">
-      <TableForStory {...args}>
+    <Flex direction="column" gap={4}>
+      <Table {...args}>
         <Thead>
           <Tr emptyFirstColumn tableHead>
             <Th>First name</Th>
@@ -855,7 +826,7 @@ export const NestedCollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => 
             <Td subtle>Actor</Td>
           </Tr>
         </Tbody>
-      </TableForStory>
+      </Table>
     </Flex>
   );
 };
@@ -863,123 +834,6 @@ export const NestedCollapsibleRow: StoryFn<any> = ({ interactive, ...args }) => 
 NestedCollapsibleRow.args = {
   interactive: true,
   elevation: '1',
-};
-
-const comparisonRows = [
-  { first: 'John', last: 'Doe', status: 'green', label: 'Connected', role: 'Developer' },
-  { first: 'Johnny', last: 'Depp', status: 'orange', label: 'AFK', role: 'Actor' },
-  { first: 'Luke', last: 'Skywalker', status: 'red', label: 'Disconnected', role: 'Star wars' },
-] as const;
-
-export const Comparison: StoryFn<any> = ({ elevation }) => {
-  const [selectedRow, setSelectedRow] = useState(1);
-  const vanillaElevation = Number(elevation) as 0 | 1 | 2 | 3 | 4 | 5;
-
-  return (
-    <FlexVanilla direction="column" gap={6}>
-      <BoxVanilla>
-        <H3Vanilla css={{ marginBottom: '16px' }}>Stitches Version</H3Vanilla>
-        <Table elevation={elevation}>
-          <Caption>Team</Caption>
-          <Thead>
-            <Tr emptyFirstColumn tableHead>
-              <Th>first name</Th>
-              <Th>last name</Th>
-              <Th>Status</Th>
-              <Th align="end">Role</Th>
-            </Tr>
-          </Thead>
-          <Tbody>
-            {comparisonRows.map((row, i) => (
-              <Tr
-                key={row.first}
-                interactive
-                active={selectedRow === i}
-                onClick={() => setSelectedRow(i)}
-                href={i === 2 ? '#luke-skywalker' : undefined}
-                emptyFirstColumn={i !== 1}
-                collapsedContent={
-                  i === 1 ? <Text>Additional details about this row.</Text> : undefined
-                }
-                collapsedContentColSpan={5}
-              >
-                <Td>{row.first}</Td>
-                <Td>{row.last}</Td>
-                <Td>
-                  <Badge variant={row.status}>{row.label}</Badge>
-                </Td>
-                <Td subtle align="end">
-                  {row.role}
-                </Td>
-              </Tr>
-            ))}
-          </Tbody>
-          <Tfoot>
-            <Tr>
-              <Td colSpan={5}>3 members</Td>
-            </Tr>
-          </Tfoot>
-        </Table>
-      </BoxVanilla>
-      <BoxVanilla>
-        <H3Vanilla css={{ marginBottom: '16px' }}>Vanilla Extract Version</H3Vanilla>
-        <TableVanilla elevation={vanillaElevation}>
-          <CaptionVanilla>Team</CaptionVanilla>
-          <TheadVanilla>
-            <TrVanilla emptyFirstColumn tableHead>
-              <ThVanilla>first name</ThVanilla>
-              <ThVanilla>last name</ThVanilla>
-              <ThVanilla>Status</ThVanilla>
-              <ThVanilla align="end">Role</ThVanilla>
-            </TrVanilla>
-          </TheadVanilla>
-          <TbodyVanilla>
-            {comparisonRows.map((row, i) => (
-              <TrVanilla
-                key={row.first}
-                interactive
-                active={selectedRow === i}
-                onClick={() => setSelectedRow(i)}
-                href={i === 2 ? '#luke-skywalker' : undefined}
-                emptyFirstColumn={i !== 1}
-                collapsedContent={
-                  i === 1 ? (
-                    <TextVanilla>Additional details about this row.</TextVanilla>
-                  ) : undefined
-                }
-                collapsedContentColSpan={5}
-              >
-                <TdVanilla>{row.first}</TdVanilla>
-                <TdVanilla>{row.last}</TdVanilla>
-                <TdVanilla>
-                  <BadgeVanilla variant={row.status}>{row.label}</BadgeVanilla>
-                </TdVanilla>
-                <TdVanilla subtle align="end">
-                  {row.role}
-                </TdVanilla>
-              </TrVanilla>
-            ))}
-          </TbodyVanilla>
-          <TfootVanilla>
-            <TrVanilla>
-              <TdVanilla colSpan={5}>3 members</TdVanilla>
-            </TrVanilla>
-          </TfootVanilla>
-        </TableVanilla>
-      </BoxVanilla>
-    </FlexVanilla>
-  );
-};
-
-Comparison.args = {
-  elevation: '1',
-};
-
-Comparison.argTypes = {
-  elevation: {
-    control: 'inline-radio',
-    options: ['0', '1', '2', '3', '4', '5'],
-  },
 };
 
 const sortableRows = [
@@ -991,7 +845,7 @@ const sortableRows = [
 type SortableColumn = keyof (typeof sortableRows)[number];
 const getSortableValue = (row: (typeof sortableRows)[number], key: SortableColumn) => row[key];
 
-export const Sortable: StoryFn<any> = () => {
+export const Sortable: StoryFn<typeof Table> = () => {
   const { key, direction, sortProps } = useTableSort<SortableColumn>({
     initialKey: 'requests',
     initialDirection: 'desc',
@@ -1002,27 +856,27 @@ export const Sortable: StoryFn<any> = () => {
   );
 
   return (
-    <TableVanilla>
-      <CaptionVanilla>Requests by model</CaptionVanilla>
-      <TheadVanilla>
-        <TrVanilla>
-          <ThVanilla {...sortProps('name')}>Model</ThVanilla>
-          <ThVanilla>Provider</ThVanilla>
-          <ThVanilla {...sortProps('requests')} align="end">
+    <Table>
+      <Caption>Requests by model</Caption>
+      <Thead>
+        <Tr>
+          <Th {...sortProps('name')}>Model</Th>
+          <Th>Provider</Th>
+          <Th {...sortProps('requests')} align="end">
             Requests
-          </ThVanilla>
-        </TrVanilla>
-      </TheadVanilla>
-      <TbodyVanilla>
+          </Th>
+        </Tr>
+      </Thead>
+      <Tbody>
         {sorted.map((row) => (
-          <TrVanilla key={row.name}>
-            <TdVanilla>{row.name}</TdVanilla>
-            <TdVanilla subtle>{row.provider}</TdVanilla>
-            <TdVanilla align="end">{row.requests}</TdVanilla>
-          </TrVanilla>
+          <Tr key={row.name}>
+            <Td>{row.name}</Td>
+            <Td subtle>{row.provider}</Td>
+            <Td align="end">{row.requests}</Td>
+          </Tr>
         ))}
-      </TbodyVanilla>
-    </TableVanilla>
+      </Tbody>
+    </Table>
   );
 };
 
@@ -1031,15 +885,6 @@ Sortable.parameters = {
     description: {
       story:
         'A header with `onSort` puts its content in a sort button, and `sort` shows the direction and sets `aria-sort`. `useTableSort` keeps the sorted column and direction and gives each header its `sort` and `onSort`: clicking the sorted column flips the direction, and clicking another column sorts it in `newColumnDirection` (`asc` by default). `initialKey` and `initialDirection` are only read on the first render: to reset the sort from outside, for example from URL params that load later, give the component that calls `useTableSort` a new React `key`. It does not sort the rows: here `sortRows` sorts them in the browser, with numbers in strings compared by value ("item2" before "item10") and case ignored. For data sorted by the API, send `key` and `direction` in the request and render the rows as they come.',
-    },
-  },
-};
-
-Comparison.parameters = {
-  docs: {
-    description: {
-      story:
-        'The same table built with the Stitches parts and with the vanilla-extract parts (`TableVanilla`, `TrVanilla`, …). The last row links to `#luke-skywalker` with `href`. They should look identical, except for the badges: `BadgeVanilla` uses the semantic tone tokens, while the Stitches `Badge` uses the raw color scales.',
     },
   },
 };

@@ -1,13 +1,2 @@
-export * from './Tooltip';
-export type {
-  TooltipContentVanillaProps,
-  TooltipTriggerVanillaProps,
-  TooltipVanillaProps,
-} from './Tooltip.vanilla';
-export {
-  TooltipContentVanilla,
-  TooltipPortalVanilla,
-  TooltipRootVanilla,
-  TooltipTriggerVanilla,
-  TooltipVanilla,
-} from './Tooltip.vanilla';
+export type { TooltipContentProps, TooltipProps, TooltipTriggerProps } from './Tooltip';
+export { Tooltip, TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger } from './Tooltip';

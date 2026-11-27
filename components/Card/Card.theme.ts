@@ -1,5 +1,3 @@
-// Plain TypeScript color tokens (no vanilla-extract)
-// Can be safely imported by colors/index.ts for Stitches
 export const cardLightTheme = {
   cardBackground: 'white',
   cardHoverBackground: 'rgba(0,0,0,.05)',

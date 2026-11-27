@@ -1,11 +1,7 @@
 export type {
-  SplitLayoutAsideVanillaProps,
-  SplitLayoutMainVanillaProps,
-  SplitLayoutVanillaProps,
+  SplitLayoutAsideProps,
+  SplitLayoutMainProps,
+  SplitLayoutProps,
   SplitLayoutWidth,
-} from './SplitLayout.vanilla';
-export {
-  SplitLayoutAsideVanilla,
-  SplitLayoutMainVanilla,
-  SplitLayoutVanilla,
-} from './SplitLayout.vanilla';
+} from './SplitLayout';
+export { SplitLayout, SplitLayoutAside, SplitLayoutMain } from './SplitLayout';

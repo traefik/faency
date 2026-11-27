@@ -1,6 +1,6 @@
 export type {
-  SegmentedControlItemVanillaProps,
+  SegmentedControlItemProps,
+  SegmentedControlProps,
   SegmentedControlSize,
-  SegmentedControlVanillaProps,
-} from './SegmentedControl.vanilla';
-export { SegmentedControlItemVanilla, SegmentedControlVanilla } from './SegmentedControl.vanilla';
+} from './SegmentedControl';
+export { SegmentedControl, SegmentedControlItem } from './SegmentedControl';

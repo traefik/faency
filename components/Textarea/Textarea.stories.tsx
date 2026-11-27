@@ -3,25 +3,19 @@ import { CheckCircledIcon, CopyIcon, InfoCircledIcon } from '@radix-ui/react-ico
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React, { useCallback, useState } from 'react';
 
-import { styled } from '../../stitches.config';
 import ignoreArgType from '../../utils/ignoreArgType';
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
 import { Box } from '../Box';
 import { Flex } from '../Flex';
-import { Text } from '../Text';
-import { Textarea, TextareaProps, TextareaVariants } from './Textarea';
-import { TextareaVanilla } from './Textarea.vanilla';
+import { Textarea } from './Textarea';
 
-const BaseTextarea = (props: TextareaProps): JSX.Element => <Textarea {...props} />;
-
-const TextareaForStory = modifyVariantsForStory<TextareaVariants, TextareaProps>(BaseTextarea);
-
-const Component: Meta<typeof TextareaForStory> = {
+const Component: Meta<typeof Textarea> = {
   title: 'Components/Textarea',
-  component: TextareaForStory,
+  component: Textarea,
   argTypes: {
     description: { control: 'text' },
     error: { control: 'text' },
+    variant: { options: ['ghost', undefined], control: 'inline-radio' },
+    state: { options: ['invalid', undefined], control: 'inline-radio' },
   },
   parameters: {
     docs: {
@@ -33,20 +27,20 @@ const Component: Meta<typeof TextareaForStory> = {
   },
 };
 
-const Template: StoryFn<typeof TextareaForStory> = (args) => (
+const Template: StoryFn<typeof Textarea> = (args) => (
   <Box>
-    <TextareaForStory {...args} />
+    <Textarea {...args} />
   </Box>
 );
 
-export const Basic: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const Basic: StoryFn<typeof Textarea> = Template.bind({});
 Basic.args = {
   id: 'basic-textarea',
   placeholder: 'Basic',
 };
 ignoreArgType('id', Basic);
 
-export const RowsCols: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const RowsCols: StoryFn<typeof Textarea> = Template.bind({});
 RowsCols.args = {
   id: 'rowscols-textarea',
   label: 'RowCols',
@@ -55,7 +49,7 @@ RowsCols.args = {
 };
 ignoreArgType('id', RowsCols);
 
-export const Resize: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const Resize: StoryFn<typeof Textarea> = Template.bind({});
 Resize.args = {
   id: 'resize-textarea',
   label: 'Resize',
@@ -69,14 +63,14 @@ Resize.argTypes = {
   },
 };
 
-export const Labelled: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const Labelled: StoryFn<typeof Textarea> = Template.bind({});
 Labelled.args = {
   id: 'labelled-textarea',
   label: 'Labelled',
 };
 ignoreArgType('id', Labelled);
 
-export const Invalid: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const Invalid: StoryFn<typeof Textarea> = Template.bind({});
 Invalid.args = {
   id: 'invalid-textarea',
   label: 'Invalid',
@@ -84,14 +78,14 @@ Invalid.args = {
 };
 ignoreArgType('id', Invalid);
 
-export const WithDescriptionAndError: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const WithDescriptionAndError: StoryFn<typeof Textarea> = Template.bind({});
 WithDescriptionAndError.args = {
   label: 'Notes',
   description: 'Markdown is supported.',
   error: 'The notes are required.',
 };
 
-export const Disabled: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const Disabled: StoryFn<typeof Textarea> = Template.bind({});
 Disabled.args = {
   id: 'disabled-textarea',
   label: 'disabled',
@@ -100,49 +94,31 @@ Disabled.args = {
 };
 ignoreArgType('id', Disabled);
 
-export const ReadOnly: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const ReadOnly: StoryFn<typeof Textarea> = Template.bind({});
 ReadOnly.args = { id: 'readonly-textarea', readOnly: true, defaultValue: 'default value' };
 ignoreArgType('id', ReadOnly);
 
-export const Ghost: StoryFn<typeof TextareaForStory> = (args) => (
+export const Ghost: StoryFn<typeof Textarea> = (args) => (
   <Flex direction="column" gap={2}>
-    <TextareaForStory id="ghost-textarea" label="Ghost textarea" {...args} />
-    <TextareaForStory
+    <Textarea id="ghost-textarea" label="Ghost textarea" {...args} />
+    <Textarea
       id="ghost-invalid-textarea"
       label="Ghost invalid textarea"
       state="invalid"
       {...args}
     />
-    <TextareaForStory
-      id="ghost-disabled-textarea"
-      label="Ghost disabled textarea"
-      disabled
-      {...args}
-    />
-    <TextareaForStory
-      id="ghost-readonly-textarea"
-      label="Ghost readonly textarea"
-      readOnly
-      {...args}
-    />
+    <Textarea id="ghost-disabled-textarea" label="Ghost disabled textarea" disabled {...args} />
+    <Textarea id="ghost-readonly-textarea" label="Ghost readonly textarea" readOnly {...args} />
   </Flex>
 );
 Ghost.args = { defaultValue: 'default value', variant: 'ghost', rows: 2 };
 
-const StyledCopyIcon = styled(CopyIcon, {
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-    },
-  },
-});
-
-export const EndAdornment: StoryFn<typeof TextareaForStory> = Template.bind({});
+export const EndAdornment: StoryFn<typeof Textarea> = Template.bind({});
 EndAdornment.args = {
   endAdornment: <InfoCircledIcon />,
 };
 
-export const ReadOnlyCopy: StoryFn<typeof TextareaForStory> = (args) => {
+export const ReadOnlyCopy: StoryFn<typeof Textarea> = (args) => {
   const toCopy = `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
   labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
   laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
@@ -160,7 +136,7 @@ export const ReadOnlyCopy: StoryFn<typeof TextareaForStory> = (args) => {
 
   return (
     <Flex direction="column" gap={2}>
-      <TextareaForStory
+      <Textarea
         id={`readOnly-copy`}
         label="readOnly Copy"
         rows={10}
@@ -171,101 +147,11 @@ export const ReadOnlyCopy: StoryFn<typeof TextareaForStory> = (args) => {
           copied ? (
             <CheckCircledIcon aria-label="Copied" />
           ) : (
-            <StyledCopyIcon aria-label="Copy" onClick={onCopy} />
+            <CopyIcon aria-label="Copy" onClick={onCopy} style={{ cursor: 'pointer' }} />
           )
         }
         {...args}
       />
-    </Flex>
-  );
-};
-
-export const Comparison: StoryFn = () => {
-  return (
-    <Flex css={{ gap: '$3' }}>
-      {/* Stitches Column */}
-      <Flex css={{ flex: 1, flexDirection: 'column', gap: '$3' }}>
-        <Text weight="medium">Stitches</Text>
-
-        <Textarea id="stitches-basic" label="Basic" placeholder="Basic textarea" rows={4} />
-        <Textarea
-          id="stitches-invalid"
-          state="invalid"
-          label="Invalid"
-          placeholder="Invalid textarea"
-          rows={4}
-        />
-        <Textarea
-          id="stitches-disabled"
-          disabled
-          label="Disabled"
-          defaultValue="Disabled textarea"
-          rows={4}
-        />
-        <Textarea
-          id="stitches-ghost"
-          variant="ghost"
-          label="Ghost"
-          placeholder="Ghost variant"
-          rows={4}
-        />
-        <Textarea
-          id="stitches-resize-none"
-          resize="none"
-          label="No Resize"
-          placeholder="Cannot resize"
-          rows={4}
-        />
-        <Textarea
-          id="stitches-resize-vertical"
-          resize="vertical"
-          label="Vertical Resize"
-          placeholder="Vertical resize only"
-          rows={4}
-        />
-      </Flex>
-
-      {/* Vanilla Extract Column */}
-      <Flex css={{ flex: 1, flexDirection: 'column', gap: '$3' }}>
-        <Text weight="medium">Vanilla Extract</Text>
-
-        <TextareaVanilla id="vanilla-basic" label="Basic" placeholder="Basic textarea" rows={4} />
-        <TextareaVanilla
-          id="vanilla-invalid"
-          state="invalid"
-          label="Invalid"
-          placeholder="Invalid textarea"
-          rows={4}
-        />
-        <TextareaVanilla
-          id="vanilla-disabled"
-          disabled
-          label="Disabled"
-          defaultValue="Disabled textarea"
-          rows={4}
-        />
-        <TextareaVanilla
-          id="vanilla-ghost"
-          variant="ghost"
-          label="Ghost"
-          placeholder="Ghost variant"
-          rows={4}
-        />
-        <TextareaVanilla
-          id="vanilla-resize-none"
-          resize="none"
-          label="No Resize"
-          placeholder="Cannot resize"
-          rows={4}
-        />
-        <TextareaVanilla
-          id="vanilla-resize-vertical"
-          resize="vertical"
-          label="Vertical Resize"
-          placeholder="Vertical resize only"
-          rows={4}
-        />
-      </Flex>
     </Flex>
   );
 };

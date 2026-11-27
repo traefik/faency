@@ -2,17 +2,13 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import { TextVanilla } from '../Text/Text.vanilla';
-import {
-  SplitLayoutAsideVanilla,
-  SplitLayoutMainVanilla,
-  SplitLayoutVanilla,
-} from './SplitLayout.vanilla';
+import { Flex } from '../Flex/Flex';
+import { Text } from '../Text/Text';
+import { SplitLayout, SplitLayoutAside, SplitLayoutMain } from './SplitLayout';
 
-const Component: Meta<typeof SplitLayoutVanilla> = {
+const Component: Meta<typeof SplitLayout> = {
   title: 'Components/SplitLayout',
-  component: SplitLayoutVanilla,
+  component: SplitLayout,
   parameters: {
     docs: {
       description: {
@@ -29,7 +25,7 @@ const Component: Meta<typeof SplitLayoutVanilla> = {
 export default Component;
 
 const Card = ({ title, lines = 3 }: { title: string; lines?: number }) => (
-  <FlexVanilla
+  <Flex
     direction="column"
     gap={2}
     css={{
@@ -40,43 +36,43 @@ const Card = ({ title, lines = 3 }: { title: string; lines?: number }) => (
       borderRadius: '$3',
     }}
   >
-    <TextVanilla as="h3" size={3} weight="medium" css={{ m: 0 }}>
+    <Text as="h3" size={3} weight="medium" css={{ m: 0 }}>
       {title}
-    </TextVanilla>
+    </Text>
     {Array.from({ length: lines }, (_, i) => (
-      <TextVanilla as="p" key={i} variant="subtle" css={{ m: 0, lineHeight: 1.5 }}>
+      <Text as="p" key={i} variant="subtle" css={{ m: 0, lineHeight: 1.5 }}>
         Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
         labore et dolore magna aliqua.
-      </TextVanilla>
+      </Text>
     ))}
-  </FlexVanilla>
+  </Flex>
 );
 
-export const Basic: StoryFn<typeof SplitLayoutVanilla> = (args) => (
-  <SplitLayoutVanilla {...args}>
-    <SplitLayoutMainVanilla gap={4}>
+export const Basic: StoryFn<typeof SplitLayout> = (args) => (
+  <SplitLayout {...args}>
+    <SplitLayoutMain gap={4}>
       <Card title="Details" />
       <Card title="Configuration" />
-    </SplitLayoutMainVanilla>
-    <SplitLayoutAsideVanilla gap={4}>
+    </SplitLayoutMain>
+    <SplitLayoutAside gap={4}>
       <Card title="Preview" />
-    </SplitLayoutAsideVanilla>
-  </SplitLayoutVanilla>
+    </SplitLayoutAside>
+  </SplitLayout>
 );
 
 Basic.args = {
   breakpoint: 1024,
 };
 
-export const MinWidths: StoryFn<typeof SplitLayoutVanilla> = () => (
-  <SplitLayoutVanilla breakpoint={720}>
-    <SplitLayoutMainVanilla gap={4} minWidth="50%">
+export const MinWidths: StoryFn<typeof SplitLayout> = () => (
+  <SplitLayout breakpoint={720}>
+    <SplitLayoutMain gap={4} minWidth="50%">
       <Card title="Form" lines={4} />
-    </SplitLayoutMainVanilla>
-    <SplitLayoutAsideVanilla gap={4} minWidth={280} defaultFraction={0.3}>
+    </SplitLayoutMain>
+    <SplitLayoutAside gap={4} minWidth={280} defaultFraction={0.3}>
       <Card title="Changes" lines={4} />
-    </SplitLayoutAsideVanilla>
-  </SplitLayoutVanilla>
+    </SplitLayoutAside>
+  </SplitLayout>
 );
 
 MinWidths.parameters = {
@@ -88,17 +84,17 @@ MinWidths.parameters = {
   },
 };
 
-export const Sticky: StoryFn<typeof SplitLayoutVanilla> = () => (
-  <SplitLayoutVanilla>
-    <SplitLayoutMainVanilla gap={4}>
+export const Sticky: StoryFn<typeof SplitLayout> = () => (
+  <SplitLayout>
+    <SplitLayoutMain gap={4}>
       {Array.from({ length: 6 }, (_, i) => (
         <Card key={i} title={`Section ${i + 1}`} lines={4} />
       ))}
-    </SplitLayoutMainVanilla>
-    <SplitLayoutAsideVanilla gap={4} stickyTop="$4" storageKey="storybook-sticky">
+    </SplitLayoutMain>
+    <SplitLayoutAside gap={4} stickyTop="$4" storageKey="storybook-sticky">
       <Card title="Summary" />
-    </SplitLayoutAsideVanilla>
-  </SplitLayoutVanilla>
+    </SplitLayoutAside>
+  </SplitLayout>
 );
 
 Sticky.parameters = {
@@ -110,17 +106,17 @@ Sticky.parameters = {
   },
 };
 
-export const StickyMain: StoryFn<typeof SplitLayoutVanilla> = () => (
-  <SplitLayoutVanilla>
-    <SplitLayoutMainVanilla gap={4} stickyTop="$4">
+export const StickyMain: StoryFn<typeof SplitLayout> = () => (
+  <SplitLayout>
+    <SplitLayoutMain gap={4} stickyTop="$4">
       <Card title="Filters" />
-    </SplitLayoutMainVanilla>
-    <SplitLayoutAsideVanilla gap={4} defaultFraction={0.6}>
+    </SplitLayoutMain>
+    <SplitLayoutAside gap={4} defaultFraction={0.6}>
       {Array.from({ length: 6 }, (_, i) => (
         <Card key={i} title={`Result ${i + 1}`} lines={4} />
       ))}
-    </SplitLayoutAsideVanilla>
-  </SplitLayoutVanilla>
+    </SplitLayoutAside>
+  </SplitLayout>
 );
 
 StickyMain.parameters = {

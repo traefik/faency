@@ -1,19 +1,10 @@
 export type {
-  ToastActionVanillaProps,
-  ToastDescriptionVanillaProps,
-  ToastTitleVanillaProps,
-  ToastVanillaProps,
+  ToastActionProps,
+  ToastDescriptionProps,
+  ToastProps,
+  ToastTitleProps,
   ToastVariant,
-} from './Toast.vanilla';
-export {
-  ToastActionVanilla,
-  ToastDescriptionVanilla,
-  ToastTitleVanilla,
-  ToastVanilla,
-} from './Toast.vanilla';
-export type {
-  ToastOptions,
-  ToastPosition,
-  ToastProviderVanillaProps,
-} from './ToastProvider.vanilla';
-export { ToastProviderVanilla, useToast } from './ToastProvider.vanilla';
+} from './Toast';
+export { Toast, ToastAction, ToastDescription, ToastTitle } from './Toast';
+export type { ToastOptions, ToastPosition, ToastProviderProps } from './ToastProvider';
+export { ToastProvider, useToast } from './ToastProvider';

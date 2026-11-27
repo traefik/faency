@@ -3,16 +3,15 @@ import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
 import { Checkbox } from '../Checkbox';
-import { Flex, FlexVanilla } from '../Flex';
-import { Input, InputVanilla } from '../Input';
+import { Flex } from '../Flex';
+import { Input } from '../Input';
 import { Label } from '../Label';
 import { Radio, RadioGroup } from '../Radio';
-import { Select } from '../Select';
+import { Select, SelectItem } from '../Select';
 import { Switch } from '../Switch';
 import { Text } from '../Text';
-import { Textarea, TextareaVanilla } from '../Textarea';
+import { Textarea } from '../Textarea';
 import { Field } from './Field';
-import { FieldVanilla } from './Field.vanilla';
 import { useFieldControl } from './FieldContext';
 
 const Component: Meta<typeof Field> = {
@@ -62,10 +61,9 @@ const AllControls = (args: React.ComponentProps<typeof Field>) => {
         <Textarea />
       </Field>
       <Field {...args} label="Entry point">
-        <Select>
-          <option value="">Select</option>
-          <option value="web">web</option>
-          <option value="websecure">websecure</option>
+        <Select placeholder="Select">
+          <SelectItem value="web">web</SelectItem>
+          <SelectItem value="websecure">websecure</SelectItem>
         </Select>
       </Field>
       <Field {...args} label="Accept the terms" labelPosition="end">
@@ -128,9 +126,9 @@ export const LabelStart: StoryFn<typeof Field> = (args) => (
       description="The entry point needs TLS."
       error={args.error}
     >
-      <Select>
-        <option>web</option>
-        <option>websecure</option>
+      <Select defaultValue="web">
+        <SelectItem value="web">web</SelectItem>
+        <SelectItem value="websecure">websecure</SelectItem>
       </Select>
     </Field>
   </Flex>
@@ -239,21 +237,5 @@ export const CustomControlWithHook: StoryFn<typeof Field> = () => (
     <CustomControl />
   </Field>
 );
-
-export const Vanilla: StoryFn<typeof FieldVanilla> = (args) => (
-  <FlexVanilla direction="column" gap={4}>
-    <FieldVanilla {...args} label="Name">
-      <InputVanilla placeholder="my-gateway" />
-    </FieldVanilla>
-    <FieldVanilla {...args} label="Notes">
-      <TextareaVanilla />
-    </FieldVanilla>
-  </FlexVanilla>
-);
-Vanilla.args = {
-  description: 'A short help text for the control.',
-  error: 'This field is required.',
-};
-Vanilla.argTypes = STATE_ARG_TYPES;
 
 export default Component;

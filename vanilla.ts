@@ -1,4 +1,4 @@
-// Entry point for consumers' vanilla-extract `.css.ts` files: no React, no Stitches.
+// Entry point for consumers' vanilla-extract `.css.ts` files: no React.
 export type { ColorMap } from './colors';
 export { darkColors, lightColors } from './colors';
 export { breakpoints } from './styles/breakpoints.css';

@@ -1,3 +1,2 @@
-export * from './Alert';
-export type { AlertVanillaProps } from './Alert.vanilla';
-export { AlertVanilla } from './Alert.vanilla';
+export type { AlertProps } from './Alert';
+export { Alert } from './Alert';

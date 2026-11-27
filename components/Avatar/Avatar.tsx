@@ -1,171 +1,47 @@
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
-import React from 'react';
+import React, { forwardRef } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Box } from '../Box';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-const StyledAvatar = styled(AvatarPrimitive.Root, {
-  alignItems: 'center',
-  justifyContent: 'center',
-  verticalAlign: 'middle',
-  overflow: 'hidden',
-  userSelect: 'none',
-  boxSizing: 'border-box',
-  display: 'flex',
-  flexShrink: 0,
-  position: 'relative',
-  border: 'none',
-  fontFamily: 'inherit',
-  lineHeight: '1',
-  margin: '0',
-  outline: 'none',
-  padding: '0',
-  fontWeight: '$medium',
-  color: '$hiContrast',
+import { avatarFallbackRecipe, avatarImage, avatarRecipe } from './Avatar.css';
 
-  '&::before': {
-    content: '""',
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: 'inherit',
-    boxShadow: 'inset 0px 0px 1px rgba(0, 0, 0, 0.12)',
-  },
+type AvatarRecipeVariants = RecipeVariantProps<typeof avatarRecipe>;
 
-  variants: {
-    size: {
-      '1': {
-        width: '$3',
-        height: '$3',
-      },
-      '2': {
-        width: '$5',
-        height: '$5',
-      },
-      '3': {
-        width: '$6',
-        height: '$6',
-      },
-      '4': {
-        width: '$7',
-        height: '$7',
-      },
-      '5': {
-        width: '$8',
-        height: '$8',
-      },
-      '6': {
-        width: '$9',
-        height: '$9',
-      },
-    },
-    variant: {
-      gray: {
-        backgroundColor: '$slate5',
-      },
-      red: {
-        backgroundColor: '$red5',
-      },
-      purple: {
-        backgroundColor: '$purple5',
-      },
-      blue: {
-        backgroundColor: '$blue5',
-      },
-      green: {
-        backgroundColor: '$green5',
-      },
-      orange: {
-        backgroundColor: '$orange5',
-      },
-    },
-    shape: {
-      square: {
-        borderRadius: '$2',
-      },
-      circle: {
-        borderRadius: '50%',
-      },
-    },
-  },
-  defaultVariants: {
-    size: '2',
-    variant: 'gray',
-    shape: 'circle',
-  },
-});
+interface AvatarOwnProps extends AvatarRecipeVariants, CSSProps {
+  alt?: string;
+  src?: string;
+  fallback?: React.ReactNode;
+}
 
-const StyledAvatarImage = styled(AvatarPrimitive.Image, {
-  display: 'flex',
-  objectFit: 'cover',
-  boxSizing: 'border-box',
-  height: '100%',
-  verticalAlign: 'middle',
-  width: '100%',
-});
+export type AvatarProps = Omit<
+  React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root>,
+  keyof AvatarOwnProps
+> &
+  AvatarOwnProps;
 
-const StyledAvatarFallback = styled(AvatarPrimitive.Fallback, {
-  textTransform: 'uppercase',
-  fontFamily: '$rubik',
-  color: '$deepBlue10',
+const AvatarComponent = forwardRef<React.ElementRef<typeof AvatarPrimitive.Root>, AvatarProps>(
+  ({ alt, src, fallback, css, style, className, ...rest }, ref) => {
+    const [variants, props] = splitVariants(avatarRecipe, rest);
 
-  variants: {
-    size: {
-      '1': {
-        fontSize: '10px',
-        lineHeight: '15px',
-      },
-      '2': {
-        fontSize: '$3',
-      },
-      '3': {
-        fontSize: '$6',
-      },
-      '4': {
-        fontSize: '$7',
-      },
-      '5': {
-        fontSize: '$8',
-      },
-      '6': {
-        fontSize: '$9',
-      },
-    },
-  },
-  defaultVariants: {
-    size: '2',
-  },
-});
-
-type AvatarVariants = VariantProps<typeof StyledAvatar>;
-type AvatarPrimitiveProps = Omit<React.ComponentProps<typeof AvatarPrimitive.Root>, 'as'>;
-type AvatarOwnProps = AvatarPrimitiveProps &
-  AvatarVariants & {
-    css?: CSS;
-    alt?: string;
-    src?: string;
-    fallback?: React.ReactNode;
-    // status?: StatusColors['variant'];
-  };
-
-export const Avatar = React.forwardRef<React.ElementRef<typeof StyledAvatar>, AvatarOwnProps>(
-  ({ alt, src, fallback, size, variant, shape, css, ...props }, forwardedRef) => {
     return (
-      <Box
-        css={{
-          ...css,
-          position: 'relative',
-          height: 'fit-content',
-          width: 'fit-content',
-        }}
+      <AvatarPrimitive.Root
+        ref={ref}
+        className={cx(avatarRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
       >
-        <StyledAvatar {...props} ref={forwardedRef} size={size} variant={variant} shape={shape}>
-          <StyledAvatarImage alt={alt} src={src} />
-          <StyledAvatarFallback size={size}>{fallback}</StyledAvatarFallback>
-        </StyledAvatar>
-      </Box>
+        <AvatarPrimitive.Image className={avatarImage} alt={alt} src={src} />
+        <AvatarPrimitive.Fallback className={avatarFallbackRecipe({ size: variants.size })}>
+          {fallback}
+        </AvatarPrimitive.Fallback>
+      </AvatarPrimitive.Root>
     );
   },
 );
+
+AvatarComponent.displayName = 'Avatar';
+
+export const Avatar = AvatarComponent;

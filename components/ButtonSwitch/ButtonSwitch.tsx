@@ -1,66 +1,124 @@
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
+import { ElementType, forwardRef } from 'react';
 
-import { styled } from '../../stitches.config';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const ButtonSwitchContainer = styled(ToggleGroupPrimitive.Root, {
-  display: 'inline-flex',
-  bc: '$buttonSwitchContainerBg',
-  borderRadius: '$3',
-  p: '3px',
-  gap: '$1',
-});
+import { buttonSwitchContainer, buttonSwitchItem } from './ButtonSwitch.css';
 
-export const ButtonSwitchItem = styled(ToggleGroupPrimitive.Item, {
-  display: 'inline-flex',
-  bc: '$buttonSwitchOffBg',
-  c: '$buttonSwitchOffColor',
-  p: '$1',
-  width: '$10',
-  justifyContent: 'center',
-  fontWeight: 600,
-  border: 'none',
-  position: 'relative',
+// Container Component
+interface ButtonSwitchContainerOwnProps extends CSSProps {
+  type?: 'single' | 'multiple';
+  value?: string | string[];
+  defaultValue?: string | string[];
+  onValueChange?: (value: any) => void;
+  disabled?: boolean;
+  rovingFocus?: boolean;
+  loop?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  dir?: 'ltr' | 'rtl';
+}
 
-  '&::before': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    borderRadius: '$3',
+export type ButtonSwitchContainerProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  ButtonSwitchContainerOwnProps
+>;
+
+type ButtonSwitchContainerComponent = PolymorphicComponent<'div', ButtonSwitchContainerOwnProps>;
+
+const ButtonSwitchContainerImpl = forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, children, ...props }: ButtonSwitchContainerProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = (as || 'div') as any;
+    const mergedStyles = useInlineStyle(css, style);
+
+    if (as) {
+      return (
+        <Component
+          ref={ref}
+          className={cx(buttonSwitchContainer, className)}
+          style={mergedStyles}
+          role="group"
+          {...props}
+        >
+          {children}
+        </Component>
+      );
+    }
+
+    return (
+      <ToggleGroupPrimitive.Root
+        ref={ref as any}
+        className={cx(buttonSwitchContainer, className)}
+        style={mergedStyles}
+        {...(props as any)}
+      >
+        {children}
+      </ToggleGroupPrimitive.Root>
+    );
   },
-  '&::after': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    borderRadius: '$3',
-  },
+);
 
-  '&:focus-visible': {
-    borderRadius: '$3',
-    '&::before': {
-      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    },
-    '&::after': {
-      opacity: 0.15,
-    },
-  },
+ButtonSwitchContainerImpl.displayName = 'ButtonSwitchContainer';
 
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-      '&::before': {
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-      },
-      '&::after': {
-        opacity: 0.05,
-      },
-    },
-  },
+export const ButtonSwitchContainer = ButtonSwitchContainerImpl as ButtonSwitchContainerComponent;
 
-  '&[data-state=on]': {
-    bc: '$buttonSwitchActiveBg',
-    c: '$buttonSwitchActiveColor',
-    borderRadius: '$3',
+// Item Component
+interface ButtonSwitchItemOwnProps extends CSSProps {
+  value: string;
+  disabled?: boolean;
+}
+
+export type ButtonSwitchItemProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  ButtonSwitchItemOwnProps
+>;
+
+type ButtonSwitchItemComponent = PolymorphicComponent<'button', ButtonSwitchItemOwnProps>;
+
+const ButtonSwitchItemImpl = forwardRef(
+  <C extends ElementType = 'button'>(
+    { as, className, css, style, children, ...props }: ButtonSwitchItemProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = (as || 'button') as any;
+    const mergedStyles = useInlineStyle(css, style);
+
+    if (as) {
+      return (
+        <Component
+          ref={ref}
+          className={cx(buttonSwitchItem, className)}
+          style={mergedStyles}
+          role="radio"
+          {...props}
+        >
+          {children}
+        </Component>
+      );
+    }
+
+    return (
+      <ToggleGroupPrimitive.Item
+        ref={ref as any}
+        className={cx(buttonSwitchItem, className)}
+        style={mergedStyles}
+        {...(props as any)}
+      >
+        {children}
+      </ToggleGroupPrimitive.Item>
+    );
   },
-});
+);
+
+ButtonSwitchItemImpl.displayName = 'ButtonSwitchItem';
+
+export const ButtonSwitchItem = ButtonSwitchItemImpl as ButtonSwitchItemComponent;

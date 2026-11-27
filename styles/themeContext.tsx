@@ -20,19 +20,19 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-interface VanillaExtractThemeProviderProps {
+interface FaencyProviderProps {
   children: React.ReactNode;
   defaultTheme?: ThemeMode;
   primaryColor?: PrimaryColor;
   forcedTheme?: 'light' | 'dark';
 }
 
-export function VanillaExtractThemeProvider({
+export function FaencyProvider({
   children,
   defaultTheme = 'system',
   primaryColor = 'blue',
   forcedTheme,
-}: VanillaExtractThemeProviderProps) {
+}: FaencyProviderProps) {
   const [mode, setMode] = useState<ThemeMode>(defaultTheme);
   const [appliedPrimaryColor, setPrimaryColor] = useState<PrimaryColor>(primaryColor);
   const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>(() => {
@@ -154,10 +154,10 @@ export function VanillaExtractThemeProvider({
   );
 }
 
-export function useVanillaExtractTheme() {
+export function useFaencyTheme() {
   const context = useContext(ThemeContext);
   if (context === undefined) {
-    throw new Error('useVanillaExtractTheme must be used within a VanillaExtractThemeProvider');
+    throw new Error('useFaencyTheme must be used within a FaencyProvider');
   }
   return context;
 }

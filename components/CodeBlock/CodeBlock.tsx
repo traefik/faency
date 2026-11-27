@@ -1,13 +1,27 @@
 import { CheckIcon, CopyIcon } from '@radix-ui/react-icons';
 import { Highlight, Language, themes } from 'prism-react-renderer';
-import React, { ComponentProps, forwardRef, useCallback, useRef, useState } from 'react';
+import React, { forwardRef, HTMLAttributes, useCallback, useRef, useState } from 'react';
 
-import { CSS, styled } from '../../stitches.config';
-import { useIsomorphicLayoutEffect } from '../../utils/useIsomorphicLayoutEffect';
-import { AccessibleIcon } from '../AccessibleIcon';
-import { Box } from '../Box';
-import { Button } from '../Button';
-import { useColorScheme } from '../colorSchemeContext';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { useFaencyTheme } from '@/styles/themeContext';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+import { useIsomorphicLayoutEffect } from '@/utils/useIsomorphicLayoutEffect';
+
+import { AccessibleIcon } from '@/components/AccessibleIcon';
+import { Button } from '@/components/Button';
+
+import {
+  codeContent,
+  codeContentBottomPadding,
+  codeContentTopPadding,
+  copyButtonWrapperBottomLeft,
+  copyButtonWrapperBottomRight,
+  copyButtonWrapperTop,
+  copyButtonWrapperTopLeft,
+  pre,
+  preNoBorder,
+} from './CodeBlock.css';
 import type {
   CodeBlockCopyButtonAlign,
   CodeBlockCopyErrorHandler,
@@ -15,39 +29,7 @@ import type {
 } from './index';
 import { Prism } from './prism-extend';
 
-const Pre = styled('pre', {
-  m: 0,
-  borderRadius: '$2',
-  overflow: 'auto',
-  border: '1px solid $colors$deepBlue3',
-  fontSize: '$2',
-  lineHeight: 1.6,
-
-  variants: {
-    noBorder: {
-      true: { border: 'none' },
-    },
-  },
-});
-
-const CopyButtonWrapper = styled('div', {
-  position: 'absolute',
-  zIndex: 1,
-  variants: {
-    position: {
-      top: { top: '$2', right: '$3' },
-      topLeft: { top: '$2', left: '$3' },
-      bottomRight: { bottom: '$2', right: '$3' },
-      bottomLeft: { bottom: '$2', left: '$3' },
-    },
-  },
-
-  defaultVariants: {
-    position: 'top',
-  },
-});
-
-export type CodeBlockProps = {
+export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLPreElement>, 'css'>, CSSProps {
   lang?: CodeBlockLanguage;
   code: string;
   copyable?: boolean;
@@ -60,8 +42,7 @@ export type CodeBlockProps = {
   wrapText?: boolean;
   colorScheme?: 'light' | 'dark';
   maxHeight?: number | string;
-  css?: CSS;
-} & Omit<ComponentProps<typeof Pre>, 'css'>;
+}
 
 export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
   (
@@ -85,19 +66,15 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
     },
     ref,
   ) => {
-    const systemScheme = useColorScheme();
-    const resolvedScheme = colorScheme ?? systemScheme;
-    const prismTheme = resolvedScheme === 'dark' ? themes.nightOwl : themes.nightOwlLight;
+    const { resolvedTheme } = useFaencyTheme();
+    const effectiveScheme = colorScheme ?? resolvedTheme;
+    const prismTheme = effectiveScheme === 'dark' ? themes.nightOwl : themes.nightOwlLight;
 
     const isBottom = copyButtonAlign.includes('bottom');
     const isLeft = copyButtonAlign.includes('left');
-    const buttonPosition = isBottom
-      ? isLeft
-        ? 'bottomLeft'
-        : 'bottomRight'
-      : isLeft
-        ? 'topLeft'
-        : 'top';
+
+    const inlineStyle = useInlineStyle(css);
+    const containerStyles = { position: 'relative' as const, ...inlineStyle };
 
     const [copied, setCopied] = useState(false);
 
@@ -121,7 +98,6 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
       const wrapper = buttonWrapperRef.current;
       if (!pre || !wrapper) return;
 
-      const isBottomAlign = isBottom;
       const borderH = noBorder ? 0 : 2;
 
       const update = () => {
@@ -129,7 +105,7 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
           const vScrollbar = Math.max(0, pre.offsetWidth - pre.clientWidth - borderH);
           wrapper.style.right = `${16 + vScrollbar}px`;
         }
-        if (isBottomAlign) {
+        if (isBottom) {
           const hScrollbar = Math.max(0, pre.offsetHeight - pre.clientHeight - borderH);
           wrapper.style.bottom = `${8 + hScrollbar}px`;
         }
@@ -156,6 +132,14 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
         // onCopyError or onCopy threw — leave UI unchanged
       }
     };
+
+    const buttonPositionClass = isBottom
+      ? isLeft
+        ? copyButtonWrapperBottomLeft
+        : copyButtonWrapperBottomRight
+      : isLeft
+        ? copyButtonWrapperTopLeft
+        : copyButtonWrapperTop;
 
     const copyButton = copyable ? (
       <Button
@@ -191,20 +175,24 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
           getLineProps,
           getTokenProps,
         }) => (
-          <Box css={{ position: 'relative', ...css }}>
-            <Pre
+          <div style={containerStyles}>
+            <pre
               ref={setPreRef}
-              className={[highlightClass, className].filter(Boolean).join(' ')}
-              style={{ maxHeight, ...highlightStyle, backgroundColor: 'inherit', ...style }}
-              noBorder={noBorder}
+              className={cx(pre, noBorder && preNoBorder, highlightClass, className)}
+              style={{
+                maxHeight,
+                ...highlightStyle,
+                backgroundColor: 'inherit',
+                ...style,
+              }}
               {...props}
             >
-              <Box
-                css={{
-                  p: '$4',
-                  ...(copyable && isLeft && isBottom ? { pb: '$7' } : {}),
-                  ...(copyable && isLeft && !isBottom ? { pt: '$7' } : {}),
-                }}
+              <div
+                className={cx(
+                  codeContent,
+                  copyable && isLeft && isBottom && codeContentBottomPadding,
+                  copyable && isLeft && !isBottom && codeContentTopPadding,
+                )}
               >
                 {tokens.map((line, i) => (
                   <div
@@ -219,14 +207,14 @@ export const CodeBlock = forwardRef<HTMLPreElement, CodeBlockProps>(
                     ))}
                   </div>
                 ))}
-              </Box>
-            </Pre>
+              </div>
+            </pre>
             {copyButton && (
-              <CopyButtonWrapper ref={buttonWrapperRef} position={buttonPosition}>
+              <div ref={buttonWrapperRef} className={buttonPositionClass}>
                 {copyButton}
-              </CopyButtonWrapper>
+              </div>
             )}
-          </Box>
+          </div>
         )}
       </Highlight>
     );

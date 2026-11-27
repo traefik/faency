@@ -3,63 +3,55 @@ import { Cross1Icon } from '@radix-ui/react-icons';
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
 import { Avatar } from '../Avatar';
 import { Badge as FaencyBadge } from '../Badge';
 import { Box } from '../Box';
-import { BoxVanilla } from '../Box/Box.vanilla';
 import { Bubble } from '../Bubble';
 import { Button as FaencyButton } from '../Button';
 import { Flex } from '../Flex';
-import { FlexVanilla } from '../Flex/Flex.vanilla';
 import { H1, H2, H3, H4, H5, H6 } from '../Heading';
-import { H3Vanilla } from '../Heading/Heading.vanilla';
 import { Text as FaencyText } from '../Text';
-import { Skeleton, SkeletonProps, SkeletonVariants } from './Skeleton';
-import { SkeletonVanilla } from './Skeleton.vanilla';
+import { Skeleton } from './Skeleton';
 
-const BaseSkeleton = (props: SkeletonProps): JSX.Element => <Skeleton {...props} />;
-const SkeletonForStory = modifyVariantsForStory<SkeletonVariants, SkeletonProps>(BaseSkeleton);
-
-const Component: Meta<typeof SkeletonForStory> = {
+const Component: Meta<typeof Skeleton> = {
   title: 'Components/Skeleton',
-  component: SkeletonForStory,
+  component: Skeleton,
 };
 
-export const Square: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex align="center" direction="row" gap="3">
+export const Square: StoryFn<typeof Skeleton> = () => (
+  <Flex align="center" direction="row" gap={3}>
     <Skeleton variant="square" css={{ size: '$3' }} />
     <Skeleton variant="square" css={{ size: '$6' }} />
     <Skeleton variant="square" css={{ size: '$9' }} />
   </Flex>
 );
 
-export const Circle: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex align="center" direction="row" gap="3">
+export const Circle: StoryFn<typeof Skeleton> = () => (
+  <Flex align="center" direction="row" gap={3}>
     <Skeleton variant="circle" css={{ size: '$3' }} />
     <Skeleton variant="circle" css={{ size: '$6' }} />
     <Skeleton variant="circle" css={{ size: '$9' }} />
   </Flex>
 );
 
-export const Badge: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex align="center" direction="row" gap="3">
+export const Badge: StoryFn<typeof Skeleton> = () => (
+  <Flex align="center" direction="row" gap={3}>
     <Skeleton variant="badge" css={{ height: '$5', width: '$6' }} />
     <Skeleton variant="badge" css={{ height: '$5', width: '$8' }} />
     <Skeleton variant="badge" css={{ height: '$5', width: '$10' }} />
   </Flex>
 );
 
-export const Button: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex align="center" direction="row" gap="3">
+export const Button: StoryFn<typeof Skeleton> = () => (
+  <Flex align="center" direction="row" gap={3}>
     <Skeleton variant="button" css={{ height: '$5', width: '$6' }} />
     <Skeleton variant="button" css={{ height: '$5', width: '$8' }} />
     <Skeleton variant="button" css={{ height: '$5', width: '$10' }} />
   </Flex>
 );
 
-export const Text: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex align="center" direction="row" gap="3">
+export const Text: StoryFn<typeof Skeleton> = () => (
+  <Flex align="center" direction="row" gap={3}>
     <Skeleton variant="text" css={{ height: '$5', width: '$6' }} />
     <Skeleton variant="text" css={{ height: '$5', width: '$8' }} />
     <Skeleton variant="text" css={{ height: '$5', width: '$10' }} />
@@ -68,8 +60,8 @@ export const Text: StoryFn<typeof SkeletonForStory> = () => (
 
 const TEXT_SIZES = ['3', '6', '9', '12'] as const;
 
-export const Typographies: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex gap="3" direction="column">
+export const Typographies: StoryFn<typeof Skeleton> = () => (
+  <Flex gap={3} direction="column">
     <H1>
       <Skeleton variant="text" />
     </H1>
@@ -99,10 +91,10 @@ export const Typographies: StoryFn<typeof SkeletonForStory> = () => (
 
 const AVATAR_SIZES = ['1', '2', '3', '4', '5', '6'] as const;
 
-export const Avatars: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex gap="3" align="center">
+export const Avatars: StoryFn<typeof Skeleton> = () => (
+  <Flex gap={3} align="center">
     {AVATAR_SIZES.map((size) => (
-      <Flex key={size} gap="3" align="center" direction="column">
+      <Flex key={size} gap={3} align="center" direction="column">
         <Skeleton variant="circle">
           <Avatar size={size} />
         </Skeleton>
@@ -114,8 +106,8 @@ export const Avatars: StoryFn<typeof SkeletonForStory> = () => (
   </Flex>
 );
 
-export const ButtonInferred: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex gap="3" direction="column">
+export const ButtonInferred: StoryFn<typeof Skeleton> = () => (
+  <Flex gap={3} direction="column">
     <Skeleton variant="button">
       <FaencyButton css={{ width: 60 }} size="small" />
     </Skeleton>
@@ -128,8 +120,8 @@ export const ButtonInferred: StoryFn<typeof SkeletonForStory> = () => (
   </Flex>
 );
 
-export const BadgeInferred: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex gap="3" direction="column">
+export const BadgeInferred: StoryFn<typeof Skeleton> = () => (
+  <Flex gap={3} direction="column">
     <Skeleton variant="badge">
       <FaencyBadge css={{ width: 60 }} size="small" />
     </Skeleton>
@@ -139,8 +131,8 @@ export const BadgeInferred: StoryFn<typeof SkeletonForStory> = () => (
   </Flex>
 );
 
-export const BubbleInferred: StoryFn<typeof SkeletonForStory> = () => (
-  <Flex gap="3" direction="column">
+export const BubbleInferred: StoryFn<typeof Skeleton> = () => (
+  <Flex gap={3} direction="column">
     <Skeleton variant="circle">
       <Bubble noAnimation size="x-small" />
     </Skeleton>
@@ -159,8 +151,8 @@ export const BubbleInferred: StoryFn<typeof SkeletonForStory> = () => (
   </Flex>
 );
 
-export const CustomInferred: StoryFn<typeof SkeletonForStory> = (args) => (
-  <Flex gap="3" direction="column">
+export const CustomInferred: StoryFn<typeof Skeleton> = (args) => (
+  <Flex gap={3} direction="column">
     <Skeleton {...args}>
       <Box css={{ width: 35, height: 20 }} />
     </Skeleton>
@@ -179,7 +171,7 @@ CustomInferred.argTypes = {
   },
 };
 
-export const Customs: StoryFn<typeof SkeletonForStory> = () => (
+export const Customs: StoryFn<typeof Skeleton> = () => (
   <Flex direction="column" gap={3}>
     <Skeleton css={{ width: '30%' }} />
     <Skeleton css={{ width: '20%' }} />
@@ -206,52 +198,6 @@ export const Customs: StoryFn<typeof SkeletonForStory> = () => (
       <Skeleton css={{ height: '350px', flex: 1 }} />
     </Flex>
   </Flex>
-);
-
-export const Comparison: StoryFn = () => (
-  <FlexVanilla direction="column" gap={6}>
-    <BoxVanilla>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Stitches Version</H3Vanilla>
-      <FlexVanilla direction="column" gap={3}>
-        <FlexVanilla gap={2} wrap="wrap">
-          <Skeleton variant="square" css={{ size: '$6' }} />
-          <Skeleton variant="circle" css={{ size: '$6' }} />
-          <Skeleton variant="badge" css={{ height: '$5', width: '$8' }} />
-          <Skeleton variant="button" css={{ height: '$5', width: '$8' }} />
-          <Skeleton variant="text" css={{ height: '$5', width: '$10' }} />
-        </FlexVanilla>
-        <FlexVanilla gap={2} wrap="wrap" align="center">
-          <Skeleton variant="circle">
-            <Avatar size="3" />
-          </Skeleton>
-          <Skeleton variant="square">
-            <Avatar size="3" />
-          </Skeleton>
-        </FlexVanilla>
-      </FlexVanilla>
-    </BoxVanilla>
-
-    <BoxVanilla>
-      <H3Vanilla css={{ marginBottom: '16px' }}>Vanilla Extract Version</H3Vanilla>
-      <FlexVanilla direction="column" gap={3}>
-        <FlexVanilla gap={2} wrap="wrap">
-          <SkeletonVanilla variant="square" css={{ size: '$6' }} />
-          <SkeletonVanilla variant="circle" css={{ size: '$6' }} />
-          <SkeletonVanilla variant="badge" css={{ height: '$5', width: '$8' }} />
-          <SkeletonVanilla variant="button" css={{ height: '$5', width: '$8' }} />
-          <SkeletonVanilla variant="text" css={{ height: '$5', width: '$10' }} />
-        </FlexVanilla>
-        <FlexVanilla gap={2} wrap="wrap" align="center">
-          <SkeletonVanilla variant="circle">
-            <Avatar size="3" />
-          </SkeletonVanilla>
-          <SkeletonVanilla variant="square">
-            <Avatar size="3" />
-          </SkeletonVanilla>
-        </FlexVanilla>
-      </FlexVanilla>
-    </BoxVanilla>
-  </FlexVanilla>
 );
 
 export default Component;

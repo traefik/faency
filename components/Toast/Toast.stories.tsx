@@ -2,16 +2,10 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { ButtonVanilla } from '../Button/Button.vanilla';
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import {
-  ToastActionVanilla,
-  ToastDescriptionVanilla,
-  ToastTitleVanilla,
-  ToastVanilla,
-  ToastVariant,
-} from './Toast.vanilla';
-import { ToastProviderVanilla, ToastProviderVanillaProps, useToast } from './ToastProvider.vanilla';
+import { Button } from '../Button/Button';
+import { Flex } from '../Flex/Flex';
+import { Toast, ToastAction, ToastDescription, ToastTitle, ToastVariant } from './Toast';
+import { ToastProvider, ToastProviderProps, useToast } from './ToastProvider';
 
 const VARIANTS: ToastVariant[] = ['gray', 'info', 'success', 'warning', 'error'];
 
@@ -23,9 +17,9 @@ const MESSAGES: Record<ToastVariant, { title: string; description: string }> = {
   error: { title: 'Could not add to change set', description: 'Check your connection and retry.' },
 };
 
-const Component: Meta<typeof ToastProviderVanilla> = {
+const Component: Meta<typeof ToastProvider> = {
   title: 'Components/Toast',
-  component: ToastProviderVanilla,
+  component: ToastProvider,
   argTypes: {
     position: {
       control: 'select',
@@ -50,17 +44,17 @@ const Triggers = () => {
   const { toast, dismiss } = useToast();
 
   return (
-    <FlexVanilla gap={2} wrap="wrap">
+    <Flex gap={2} wrap="wrap">
       {VARIANTS.map((variant) => (
-        <ButtonVanilla
+        <Button
           key={variant}
           variant="secondary"
           onClick={() => toast({ variant, ...MESSAGES[variant] })}
         >
           {variant}
-        </ButtonVanilla>
+        </Button>
       ))}
-      <ButtonVanilla
+      <Button
         variant="secondary"
         onClick={() =>
           toast({
@@ -71,47 +65,45 @@ const Triggers = () => {
         }
       >
         with action
-      </ButtonVanilla>
-      <ButtonVanilla variant="red" ghost onClick={() => dismiss()}>
+      </Button>
+      <Button variant="red" ghost onClick={() => dismiss()}>
         dismiss all
-      </ButtonVanilla>
-    </FlexVanilla>
+      </Button>
+    </Flex>
   );
 };
 
-export const Basic: StoryFn<ToastProviderVanillaProps> = (args) => (
-  <ToastProviderVanilla {...args}>
+export const Basic: StoryFn<ToastProviderProps> = (args) => (
+  <ToastProvider {...args}>
     <Triggers />
-  </ToastProviderVanilla>
+  </ToastProvider>
 );
 
-export const Variants: StoryFn<ToastProviderVanillaProps> = (args) => (
-  <ToastProviderVanilla {...args}>
+export const Variants: StoryFn<ToastProviderProps> = (args) => (
+  <ToastProvider {...args}>
     {VARIANTS.map((variant) => (
-      <ToastVanilla key={variant} variant={variant} open duration={Infinity}>
-        <ToastTitleVanilla>{MESSAGES[variant].title}</ToastTitleVanilla>
-        <ToastDescriptionVanilla>{MESSAGES[variant].description}</ToastDescriptionVanilla>
-      </ToastVanilla>
+      <Toast key={variant} variant={variant} open duration={Infinity}>
+        <ToastTitle>{MESSAGES[variant].title}</ToastTitle>
+        <ToastDescription>{MESSAGES[variant].description}</ToastDescription>
+      </Toast>
     ))}
-  </ToastProviderVanilla>
+  </ToastProvider>
 );
 
-export const Composed: StoryFn<ToastProviderVanillaProps> = (args) => {
+export const Composed: StoryFn<ToastProviderProps> = (args) => {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <ToastProviderVanilla {...args}>
-      <ButtonVanilla onClick={() => setOpen(true)}>Delete route</ButtonVanilla>
-      <ToastVanilla variant="warning" open={open} onOpenChange={setOpen}>
-        <ToastTitleVanilla>Route deleted</ToastTitleVanilla>
-        <ToastDescriptionVanilla>
-          It stays in the change set until you submit.
-        </ToastDescriptionVanilla>
-        <ToastActionVanilla altText="Restore the deleted route" onClick={() => setOpen(false)}>
+    <ToastProvider {...args}>
+      <Button onClick={() => setOpen(true)}>Delete route</Button>
+      <Toast variant="warning" open={open} onOpenChange={setOpen}>
+        <ToastTitle>Route deleted</ToastTitle>
+        <ToastDescription>It stays in the change set until you submit.</ToastDescription>
+        <ToastAction altText="Restore the deleted route" onClick={() => setOpen(false)}>
           Restore
-        </ToastActionVanilla>
-      </ToastVanilla>
-    </ToastProviderVanilla>
+        </ToastAction>
+      </Toast>
+    </ToastProvider>
   );
 };
 

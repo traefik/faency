@@ -1,22 +1,12 @@
-export * from './Table';
 export type {
-  CaptionVanillaProps,
-  TableSectionVanillaProps,
-  TableVanillaProps,
-  TdVanillaProps,
-  ThVanillaProps,
-  TrVanillaProps,
-} from './Table.vanilla';
-export {
-  CaptionVanilla,
-  TableVanilla,
-  TbodyVanilla,
-  TdVanilla,
-  TfootVanilla,
-  TheadVanilla,
-  ThVanilla,
-  TrVanilla,
-} from './Table.vanilla';
+  CaptionProps,
+  TableProps,
+  TableSectionProps,
+  TdProps,
+  ThProps,
+  TrProps,
+} from './Table';
+export { Caption, Table, Tbody, Td, Tfoot, Th, Thead, Tr } from './Table';
 export type {
   TableSortDirection,
   TableSortProps,
