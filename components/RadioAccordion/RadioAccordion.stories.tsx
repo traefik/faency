@@ -17,24 +17,34 @@ const Component: Meta<typeof RadioAccordionRoot> = {
   component: RadioAccordionRoot,
 };
 
-export const Basic: StoryFn<typeof RadioAccordionRoot> = (args) => (
+type BasicArgs = React.ComponentProps<typeof RadioAccordionRoot> & {
+  size?: React.ComponentProps<typeof RadioAccordionTrigger>['size'];
+};
+
+export const Basic: StoryFn<BasicArgs> = ({ size, ...args }) => (
   <Box css={{ width: 300 }}>
     <RadioAccordionRoot {...args}>
       <RadioAccordionItem value="item-1">
-        <RadioAccordionTrigger>Item1 Trigger</RadioAccordionTrigger>
-        <RadioAccordionContent>Item1 Content</RadioAccordionContent>
+        <RadioAccordionTrigger size={size}>Item1 Trigger</RadioAccordionTrigger>
+        <RadioAccordionContent size={size}>Item1 Content</RadioAccordionContent>
       </RadioAccordionItem>
       <RadioAccordionItem value="item-2">
-        <RadioAccordionTrigger>Item2 Trigger</RadioAccordionTrigger>
-        <RadioAccordionContent>Item2 Content</RadioAccordionContent>
+        <RadioAccordionTrigger size={size}>Item2 Trigger</RadioAccordionTrigger>
+        <RadioAccordionContent size={size}>Item2 Content</RadioAccordionContent>
       </RadioAccordionItem>
       <RadioAccordionItem value="item-3">
-        <RadioAccordionTrigger>Item3 Trigger</RadioAccordionTrigger>
-        <RadioAccordionContent>Item3 Content</RadioAccordionContent>
+        <RadioAccordionTrigger size={size}>Item3 Trigger</RadioAccordionTrigger>
+        <RadioAccordionContent size={size}>Item3 Content</RadioAccordionContent>
       </RadioAccordionItem>
     </RadioAccordionRoot>
   </Box>
 );
+Basic.argTypes = {
+  size: {
+    control: 'inline-radio',
+    options: ['small', 'medium', 'large'],
+  },
+};
 
 export const UnderAccordion: StoryFn<typeof RadioAccordionRoot> = (args) => (
   <AccordionRoot type="single" collapsible>

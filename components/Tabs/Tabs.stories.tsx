@@ -18,6 +18,9 @@ export const Basic: StoryFn<typeof TabsContainer> = () => {
         <TabsTrigger value="tab1">Tab 1</TabsTrigger>
         <TabsTrigger value="tab2">Tab 2</TabsTrigger>
         <TabsTrigger value="tab3">Tab 3</TabsTrigger>
+        <TabsTrigger value="tab4" disabled>
+          Tab 4 (disabled)
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="tab1">
         <H2 css={{ my: '$3' }}>Tab 1 Content</H2>

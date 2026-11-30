@@ -70,20 +70,6 @@
       matchPackageNames: ['@radix-ui/colors'],
       allowedVersions: '<3.0.0',
     },
-    // @stitches/react is no longer maintained and won't support newer TypeScript versions.
-    // Keep TypeScript pinned until we complete the vanilla-extract migration and drop Stitches entirely.
-    {
-      matchManagers: ['npm'],
-      matchPackageNames: ['typescript'],
-      enabled: false,
-    },
-    // @types/react 18.3+ introduces breaking type changes incompatible with @stitches/react.
-    // Keep pinned at 18.2.x until the vanilla-extract migration is complete and Stitches is dropped.
-    {
-      matchManagers: ['npm'],
-      matchPackageNames: ['@types/react', '@types/react-dom'],
-      enabled: false,
-    },
     // React 19 is not yet supported across all consumers of Faency. Keep pinned at 18.x
     // until downstream projects are ready to upgrade.
     {

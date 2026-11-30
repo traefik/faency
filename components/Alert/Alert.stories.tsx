@@ -33,6 +33,13 @@ Variants.argTypes = {
     control: 'inline-radio',
     options: ['gray', 'info', 'success', 'warning', 'error'],
   },
+  elevation: {
+    control: 'inline-radio',
+    options: [0, 1, 2, 3, 4, 5],
+  },
+  interactive: {
+    control: 'boolean',
+  },
 };
 
 export default Component;

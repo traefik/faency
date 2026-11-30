@@ -73,6 +73,11 @@ export const Base: StoryFn<typeof DateTimePickerInput> = DateTimePickerTemplate.
 Base.args = {
   showDatePresets: true,
   showTimePicker: true,
+  labels: {
+    dialog: 'Pick a start date',
+    nextMonth: 'Go to next month',
+    previousMonth: 'Go to previous month',
+  },
 };
 
 export const WithField: StoryFn<
@@ -105,10 +110,12 @@ export const UnavailableDate: StoryFn = () => {
   return (
     <Field
       label="Start date"
-      description="Type a date before today to see the error."
-      error={rejected ? 'Pick a date from today on.' : undefined}
+      description="Type a date before today, or a time outside 9:00 to 18:00, to see the error."
+      error={rejected ? 'Pick a date from today on, between 9:00 and 18:00.' : undefined}
     >
       <DateTimePickerInput
+        showTimePicker
+        time={{ minTime: { h: 9, m: 0 }, maxTime: { h: 18, m: 0 } }}
         calendar={{ startDay: 1 }}
         dates={{ minDate }}
         inputCSS={{ width: '100%' }}

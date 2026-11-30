@@ -829,7 +829,30 @@ Breakpoints now always override the plain declarations of the same selector, as 
 
 ### Other Removed Exports
 
-- `RowLink`, `rowLinkRowStyles`, `rowLinkTableStyles`: use the `href` prop on `Tr` / `AriaTr` to link a row
+- `RowLink`, `rowLinkRowStyles`, `rowLinkTableStyles`: use the `href` prop on `Tr` / `AriaTr` to link a row. A `RowLink` placed in a cell becomes `linkCell` (that cell's index) and `linkOverlay={false}` (for `overlay={false}`). `linkAs` receives `href`, so wrap a link that takes `to`, such as react-router's:
+
+  ```tsx
+  // Before
+  <AriaTr>
+    <AriaTd>{status}</AriaTd>
+    <AriaTd>
+      <RowLink asChild overlay={false}>
+        <Link to={url}>{name}</Link>
+      </RowLink>
+    </AriaTd>
+  </AriaTr>;
+
+  // After: defined outside render
+  const RouterLink = forwardRef<HTMLAnchorElement, Omit<LinkProps, 'to'> & { href: string }>(
+    ({ href, ...props }, ref) => <Link ref={ref} to={href} {...props} />,
+  );
+
+  <AriaTr href={url} linkCell={1} linkAs={RouterLink} linkOverlay={false}>
+    <AriaTd>{status}</AriaTd>
+    <AriaTd>{name}</AriaTd>
+  </AriaTr>;
+  ```
+
 - `useColorScheme`: use `useFaencyTheme`
 
 ### Per-Component CSS Imports

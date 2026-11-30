@@ -39,7 +39,8 @@ const groupColors = (tokens: string[]) =>
     ];
   }, []);
 
-export const Colors = () => {
+// The hook lives in its own component: Storybook's source decorator calls the story outside the provider.
+const ColorsPalette = () => {
   const { colors } = useFaencyTheme();
   const colorGroups = useMemo(() => groupColors(Object.keys(colors)), [colors]);
 
@@ -86,7 +87,8 @@ export const Colors = () => {
   );
 };
 
+export const Colors = () => <ColorsPalette />;
+
 export default {
-  title: 'Colors',
-  component: Colors,
+  title: 'Theme System/Colors',
 };

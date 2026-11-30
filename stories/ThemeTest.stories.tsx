@@ -29,137 +29,6 @@ const PRIMARY_COLORS: PrimaryColor[] = [
   'grayBlue',
 ];
 
-export const PrimaryColorShowcase: StoryFn = () => {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '32px', padding: '24px' }}>
-      <div>
-        <h3 style={{ marginBottom: '16px' }}>All Available Color Scales</h3>
-        <div
-          style={{
-            display: 'grid',
-            gap: '16px',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-          }}
-        >
-          <Box css={{ p: '$4', bc: '$neon6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$neon12' }}>
-              Neon
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$blue6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$blue12' }}>
-              Blue
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$orange6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$orange12' }}>
-              Orange
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$red6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$red12' }}>
-              Red
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$green6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$green12' }}>
-              Green
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$deepBlue6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$deepBlue12' }}>
-              Deep Blue
-            </Text>
-          </Box>
-
-          <Box css={{ p: '$4', bc: '$grayBlue6', ta: 'center', br: '$2' }}>
-            <Text size="3" css={{ fontWeight: 'bold', c: '$grayBlue12' }}>
-              Gray Blue
-            </Text>
-          </Box>
-        </div>
-      </div>
-
-      <div>
-        <h3 style={{ marginBottom: '16px' }}>Neon Color Scale</h3>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((step) => (
-            <Box
-              key={step}
-              css={{
-                p: '$3',
-                bc: `$neon${step}`,
-                ta: 'center',
-                br: '$2',
-                fg: 1,
-                minWidth: '60px',
-              }}
-            >
-              <Text size="1" css={{ fontWeight: 'bold', c: step > 6 ? '$neon1' : '$neon12' }}>
-                {step}
-              </Text>
-            </Box>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 style={{ marginBottom: '16px' }}>Blue Color Scale</h3>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((step) => (
-            <Box
-              key={step}
-              css={{
-                p: '$3',
-                bc: `$blue${step}`,
-                ta: 'center',
-                br: '$2',
-                fg: 1,
-                minWidth: '60px',
-              }}
-            >
-              <Text size="1" css={{ fontWeight: 'bold', c: step > 6 ? '$blue1' : '$blue12' }}>
-                {step}
-              </Text>
-            </Box>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 style={{ marginBottom: '16px' }}>Deep Blue Color Scale</h3>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((step) => (
-            <Box
-              key={step}
-              css={{
-                p: '$3',
-                bc: `$deepBlue${step}`,
-                ta: 'center',
-                br: '$2',
-                fg: 1,
-                minWidth: '60px',
-              }}
-            >
-              <Text
-                size="1"
-                css={{ fontWeight: 'bold', c: step > 6 ? '$deepBlue1' : '$deepBlue12' }}
-              >
-                {step}
-              </Text>
-            </Box>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // The hook lives in its own component: Storybook's source decorator calls the story outside the provider.
 const ThemeInfo = () => {
   const { mode, resolvedTheme, primaryColor, setPrimaryColor } = useFaencyTheme();
@@ -188,23 +57,41 @@ const ThemeInfo = () => {
           Change Primary Color Programmatically
         </Text>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          {PRIMARY_COLORS.map((color) => (
-            <button
-              key={color}
-              onClick={() => setPrimaryColor(color)}
-              style={{
-                padding: '12px 24px',
-                border: primaryColor === color ? '3px solid #000' : '1px solid #ccc',
-                borderRadius: '8px',
-                background: primaryColor === color ? '#f0f0f0' : 'white',
-                cursor: 'pointer',
-                fontWeight: primaryColor === color ? 'bold' : 'normal',
-                fontSize: '14px',
-              }}
-            >
-              {color.charAt(0).toUpperCase() + color.slice(1)}
-            </button>
-          ))}
+          {PRIMARY_COLORS.map((color) => {
+            const selected = primaryColor === color;
+
+            return (
+              <Box
+                as="button"
+                type="button"
+                key={color}
+                aria-pressed={selected}
+                onClick={() => setPrimaryColor(color)}
+                css={{
+                  display: 'inline-flex',
+                  ai: 'center',
+                  gap: '$2',
+                  py: '$3',
+                  px: '$4',
+                  br: '$3',
+                  border: '2px solid',
+                  borderColor: selected ? `$${color}9` : `$${color}6`,
+                  bc: selected ? `$${color}5` : `$${color}3`,
+                  c: selected ? `$${color}12` : `$${color}11`,
+                  fontSize: '$3',
+                  fontWeight: selected ? 600 : 400,
+                  cursor: 'pointer',
+                }}
+              >
+                <Box
+                  as="span"
+                  aria-hidden
+                  css={{ size: '12px', br: '50%', bc: `$${color}9`, flexShrink: 0 }}
+                />
+                {color.charAt(0).toUpperCase() + color.slice(1)}
+              </Box>
+            );
+          })}
         </div>
       </div>
 

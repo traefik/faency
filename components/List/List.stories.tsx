@@ -142,7 +142,7 @@ Users.args = {
 
 export const Controls: StoryFn<typeof Ul> = (args) => (
   <Ul css={{ listStyleType: 'none' }} {...args}>
-    <Li gap={3} controls={<Checkbox aria-label="Select John Doe" />}>
+    <Li gap={3} elevation={1} controls={<Checkbox aria-label="Select John Doe" />}>
       <Avatar src="https://picsum.photos/100" />
       <Flex align="start" direction="column">
         <Text size="3">John Doe</Text>

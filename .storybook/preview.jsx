@@ -57,6 +57,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 }
 
 export const parameters = {
+  options: {
+    storySort: {
+      order: ['Introduction', 'Theme System', ['Colors']],
+    },
+  },
   controls: {
     matchers: {
       color: /(background|color)$/i,
