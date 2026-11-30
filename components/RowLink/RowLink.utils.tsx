@@ -1,6 +1,7 @@
 import React, { Children, cloneElement, ElementType, isValidElement, ReactNode } from 'react';
 
-import { warnOnce } from '../../utils/warnOnce';
+import { warnOnce } from '@/utils/warnOnce';
+
 import { ROW_LINK_ATTRIBUTE } from './RowLink.constants';
 
 export type RowLinkShortcutProps = {

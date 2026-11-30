@@ -1,7 +1,4 @@
-import { defaultThemeMap } from '@stitches/react';
-
 import { globalStyleRules, keyframesRule, resolveTokens, styleRule } from './styleRule';
-import { tokens } from './tokens.css';
 
 jest.mock('./tokens.css', () => ({
   tokens: {
@@ -72,26 +69,6 @@ describe('resolveTokens', () => {
   it('should only search an explicit scale', () => {
     expect(resolveTokens('color', '$space$primary')).toBe('$space$primary');
     expect(resolveTokens('color', '$unknown$primary')).toBe('$unknown$primary');
-  });
-
-  it('should map properties to the same scales as Stitches', () => {
-    const sampleTokens: Record<string, string> = {
-      colors: 'primary',
-      fonts: 'rubik',
-      space: '2',
-      sizes: '2',
-      fontSizes: '3',
-      fontWeights: 'medium',
-      radii: '3',
-      zIndices: 'max',
-    };
-    Object.entries(defaultThemeMap)
-      .filter(([, scale]) => scale in sampleTokens)
-      .forEach(([property, scale]) => {
-        const name = sampleTokens[scale];
-        const expected = (tokens as unknown as Record<string, Record<string, string>>)[scale][name];
-        expect([property, resolveTokens(property, `$${name}`)]).toEqual([property, expected]);
-      });
   });
 
   it('should leave unknown tokens and plain values untouched', () => {

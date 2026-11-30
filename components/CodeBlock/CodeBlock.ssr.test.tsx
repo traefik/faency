@@ -4,7 +4,8 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 
-import { FaencyProvider } from '../../styles/themeContext';
+import { FaencyProvider } from '@/styles/themeContext';
+
 import { CodeBlock } from './CodeBlock';
 
 describe('CodeBlock server rendering', () => {

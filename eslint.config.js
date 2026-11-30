@@ -46,13 +46,8 @@ export default [
     },
   },
   {
-    files: [
-      'components/**/*.vanilla.{ts,tsx}',
-      'components/**/*.vanilla.test.tsx',
-      'components/**/*.css.ts',
-      'components/**/*.theme.ts',
-      'styles/**/*.{ts,tsx}',
-    ],
+    files: ['components/**/*.{ts,tsx}', 'styles/**/*.{ts,tsx}'],
+    ignores: ['**/*.stories.tsx'],
     rules: {
       'no-restricted-imports': [
         'error',

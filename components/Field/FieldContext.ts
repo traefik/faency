@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { warnOnce } from '../../utils/warnOnce';
+import { warnOnce } from '@/utils/warnOnce';
 
 type MessageSize = '0' | '1' | '2' | '3';
 
