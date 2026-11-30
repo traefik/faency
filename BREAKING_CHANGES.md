@@ -260,6 +260,7 @@ The same applies to `Li`, which takes the Flex layout props.
 - **Badge** `alphaBg` uses the `A3` color step instead of `A6`
 - **Badge** interactive hover and active backgrounds are stronger (8% and 15% instead of 5% and 10%), and lighten instead of darken in dark mode
 - **Alert** `gray` variant ring uses `gray9` (the neutral tone) instead of `slate9`
+- **Text** and **Blockquote** line height is `1.5` up to size `4`, `1.4` for sizes `5` to `8` and `1.25` from size `9`, instead of `1`, so text is taller even on one line. **Paragraph** uses `1.5` too (its sizes `1` and `2` keep their own). **Card** no longer sets `line-height: 1`, so its content inherits the surrounding line height. **Td** and **AriaTd** use `20px` instead of `16px`, so a single-line row is 4px taller. A `lineHeight` set through `css` still overrides it
 
 ---
 

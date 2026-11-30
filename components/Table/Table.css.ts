@@ -256,7 +256,7 @@ const td = style({
   padding: `${tokens.space['5']} ${tokens.space['3']}`,
   borderBottom: rowBorder,
   fontSize: tokens.fontSizes['3'],
-  lineHeight: '16px',
+  lineHeight: '20px',
   verticalAlign: 'inherit',
 
   selectors: {

@@ -6,7 +6,7 @@ import { tokens } from '@/styles/tokens.css';
 
 // Base text styles (from Text component)
 const paragraphBase = style({
-  lineHeight: '1',
+  lineHeight: '1.5',
   margin: '0',
   fontFamily: tokens.fonts.rubik,
   fontVariantNumeric: 'tabular-nums',

@@ -5,7 +5,7 @@ import {
   colorVariants,
   gradientVariants,
   noWrapVariants,
-  sizeVariants,
+  readableSizeVariants,
   transformVariants,
   weightVariants,
 } from '@/styles/textVariants.css';
@@ -13,7 +13,7 @@ import { tokens } from '@/styles/tokens.css';
 
 // Base blockquote styles (inherits from Text component with blockquote-specific overrides)
 const blockquoteBase = style({
-  lineHeight: '1',
+  lineHeight: '1.5',
   margin: '0',
   fontFamily: tokens.fonts.rubik,
   fontVariantNumeric: 'tabular-nums',
@@ -26,7 +26,7 @@ export const blockquoteRecipe = recipe({
   base: blockquoteBase,
 
   variants: {
-    size: sizeVariants,
+    size: readableSizeVariants,
     weight: weightVariants,
     variant: colorVariants,
     gradient: gradientVariants,

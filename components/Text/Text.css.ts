@@ -6,13 +6,13 @@ import {
   colorVariants,
   gradientVariants,
   noWrapVariants,
-  sizeVariants,
+  readableSizeVariants,
   transformVariants,
   weightVariants,
 } from '@/styles/textVariants.css';
 
 const text = style({
-  lineHeight: '1',
+  lineHeight: '1.5',
   margin: '0',
   fontFamily: tokens.fonts.rubik,
   fontVariantNumeric: 'tabular-nums',
@@ -23,7 +23,7 @@ export const textRecipe = recipe({
   base: text,
 
   variants: {
-    size: sizeVariants,
+    size: readableSizeVariants,
     weight: weightVariants,
     variant: colorVariants,
     gradient: gradientVariants,

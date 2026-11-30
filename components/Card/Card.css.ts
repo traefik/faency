@@ -40,7 +40,6 @@ const cardBase = style({
   border: 'none',
   boxSizing: 'border-box',
   font: 'inherit',
-  lineHeight: '1',
   outline: 'none',
   padding: tokens.space['3'],
   textAlign: 'inherit',
