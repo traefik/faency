@@ -10,8 +10,8 @@ runs:
         # Not SAFE_CHAIN_VERSION, which selects the legacy binaries.
         # npm, not github-releases: the AikidoSec IP allow list rejects Renovate's token.
         # renovate: datasource=npm depName=@aikidosec/safe-chain
-        SAFE_CHAIN_INSTALLER_VERSION: 1.5.29
-        SAFE_CHAIN_INSTALLER_SHA512: d971d3eb64c26871fb133747377816d74be12e911bc400b4651f368dad909fb7f6e535f95d5751f23dac3f0fd47f2ac142dffc4d2c434de9a6cdaf34b502bc73
+        SAFE_CHAIN_INSTALLER_VERSION: 1.5.30
+        SAFE_CHAIN_INSTALLER_SHA512: bcac9b4df60a16aea56304d72531a322cb730fc2f126a7a19e7fa832d391f26013613e18b207269bcca73578dd12b5c3f36dd66ea29303bbe72297daed7b8e45
       run: |
         set -euo pipefail
         curl -fsSL "https://github.com/AikidoSec/safe-chain/releases/download/${SAFE_CHAIN_INSTALLER_VERSION}/install-safe-chain.sh" -o "$RUNNER_TEMP/install-safe-chain.sh"
