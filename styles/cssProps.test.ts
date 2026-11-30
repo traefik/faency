@@ -1,3 +1,5 @@
+import { resetWarnings } from '@/utils/warnOnce';
+
 import { processCSSProp } from './cssProps';
 import { resolveColor } from './resolveColor';
 
@@ -63,5 +65,29 @@ describe('processCSSProp fonts', () => {
     ['normal', 'normal'],
   ])('maps fontWeight %p to %p', (value, expected) => {
     expect(processCSSProp({ fontWeight: value }).style).toEqual({ fontWeight: expected });
+  });
+});
+
+describe('processCSSProp selectors', () => {
+  beforeEach(() => resetWarnings());
+  afterEach(() => jest.restoreAllMocks());
+
+  it('drops selectors, at-rules and nested objects, and warns once per key', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const css = {
+      color: 'red',
+      '&:hover': { color: 'blue' },
+      '@media (min-width: 600px)': { color: 'green' },
+      ':focus': { outline: 'none' },
+      nested: { color: 'pink' },
+    };
+
+    // @ts-expect-error - selector keys are rejected by the type
+    expect(processCSSProp(css).style).toEqual({ color: 'red' });
+    // @ts-expect-error - selector keys are rejected by the type
+    processCSSProp(css);
+
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"&:hover" is ignored'));
   });
 });

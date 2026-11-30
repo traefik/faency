@@ -1,4 +1,5 @@
-export type Gap = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type GapStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type Gap = GapStep | `${GapStep}`;
 export type SpacingToken =
   '$1' | '$2' | '$3' | '$4' | '$5' | '$6' | '$7' | '$8' | '$9' | string | number;
 export type SizeToken =

@@ -1,3 +1,5 @@
+import { warnOnce } from '@/utils/warnOnce';
+
 import { resolveColor } from './resolveColor';
 import { FlexAlign, FlexJustify, SizeToken, SpacingToken } from './types';
 
@@ -52,6 +54,11 @@ export interface CSSProps {
     fontSize?: string | number;
     fontWeight?: string | number;
     lh?: string | number;
+
+    // Selectors and at-rules can't be inline styles: use a `className` instead.
+    [selector: `&${string}`]: never;
+    [selector: `@${string}`]: never;
+    [selector: `:${string}`]: never;
 
     [key: string]: any;
   };
@@ -370,6 +377,12 @@ export function processCSSProp(
         break;
 
       default:
+        if (/^[&@:]/.test(key) || (value !== null && typeof value === 'object')) {
+          warnOnce(
+            `css prop: "${key}" is ignored. The css prop only takes CSS properties; use a className for selectors, media queries and nested rules.`,
+          );
+          break;
+        }
         // Handle token syntax for any property that falls through to default
         if (typeof value === 'string' && value.startsWith('$')) {
           const tokenValue = processToken(value);

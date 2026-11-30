@@ -58,6 +58,11 @@ The same applies to the Radix-based parts that render an element. `as` also take
 2. Move the child element's props to the component itself
 3. Remove the wrapper element and move children to the component's children
 
+**TypeScript limits of `as`:**
+
+- With `as` set to a union of tags, such as `as={isLabel ? 'label' : 'span'}`, props that only one of the tags accepts, like `htmlFor`, are rejected. Render each tag in its own branch.
+- `React.ElementRef<typeof Link>` resolves to `unknown` for polymorphic components. Type the ref with the element instead, such as `HTMLAnchorElement`.
+
 **Affected:** Badge, Button, Label (no longer built on Radix `Label.Root`), DialogTrigger, DialogClosePrimitive, DialogTitle, DialogDescription, DialogOverlay, DropdownMenuTrigger, DropdownMenuItem, PopoverTrigger, PopoverClose, PopoverAnchor, NavigationMenuTrigger, NavigationMenuLink, NavigationMenuList, NavigationMenuItem, NavigationMenuViewport, NavigationMenuIndicator, TabsTrigger, VisuallyHidden. `DialogContent`, `SidePanel` and the other DropdownMenu, Popover, NavigationMenu and Tabs parts no longer accept `asChild` at all.
 
 **Rationale:**
@@ -747,10 +752,15 @@ import { FaencyProvider } from '@traefik-labs/faency';
 <Badge css={{ padding: '$4', backgroundColor: '$blue6' }} />
 ```
 
-**No longer supported in `css`** (TypeScript does not flag these, they are silently ignored or left as-is):
+**No longer supported in `css`:**
 
 - Nested selectors and pseudo-classes/elements (`'&:hover'`, `'& > *'`, `'&::before'`)
 - Media keys (`@bp1`–`@bp4`, `@hover`, `@motion`, `@dark`, `@light`)
+
+  TypeScript rejects keys starting with `&`, `@` or `:`, and outside production the `css` prop logs a warning for each one it ignores, and for any other nested object.
+
+The following are not flagged and are left as-is:
+
 - Tokens inside a longer value (`'1px solid $gray6'`, `'$2 $3'`, `'calc($2 + 4px)'`, `'-$2'`)
 - Scale-prefixed tokens (`'$colors$primary'`) and locals (`$$var`)
 - Vendor prefixes added by Stitches utils (`userSelect`, `appearance`, `backgroundClip`)
