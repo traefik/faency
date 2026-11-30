@@ -264,7 +264,7 @@ Always use tokens from [styles/tokens.css.ts](styles/tokens.css.ts) for themeabl
 
 ```tsx
 // ✅ Good - uses theme tokens
-backgroundColor: tokens.colors.background,
+backgroundColor: tokens.colors.contentBg,
 
 // ❌ Bad - hardcoded values won't adapt to theme
 backgroundColor: '#ffffff',

@@ -36,7 +36,7 @@ export const HiddenButtonText: StoryFn<typeof VisuallyHidden> = (args) => (
   </Box>
 );
 
-export const AsChild: StoryFn<typeof VisuallyHidden> = (args) => (
+export const As: StoryFn<typeof VisuallyHidden> = (args) => (
   <Box css={{ c: '$hiContrast' }}>
     <Card>
       <Table css={{ minHeight: 50, border: '1px dashed currentColor' }}>

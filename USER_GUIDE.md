@@ -2,6 +2,8 @@
 
 Welcome to Faency! This guide will help you integrate Faency into your React application and make the most of its theming capabilities.
 
+Upgrading from v13? See [Breaking Changes](./BREAKING_CHANGES.md) for the renamed exports and API changes.
+
 ## Table of Contents
 
 - [Installation](#installation)
@@ -11,7 +13,6 @@ Welcome to Faency! This guide will help you integrate Faency into your React app
 - [Styling Components](#styling-components)
 - [TypeScript Support](#typescript-support)
 - [Best Practices](#best-practices)
-- [Differences from the Stitches Components](#differences-from-the-stitches-components)
 
 ---
 
@@ -41,21 +42,17 @@ npm install react react-dom
 
 ### Basic Setup
 
-#### Using Stitches Components (Legacy)
-
 Wrap your application with the `FaencyProvider`:
 
 ```tsx
 import React from 'react';
-import { FaencyProvider } from '@traefik-labs/faency';
-import { Button, Box, Text } from '@traefik-labs/faency';
+import { Badge, Box, FaencyProvider } from '@traefik-labs/faency';
 
 function App() {
   return (
-    <FaencyProvider>
+    <FaencyProvider defaultTheme="light" primaryColor="blue">
       <Box css={{ p: '$4' }}>
-        <Text>Welcome to Faency!</Text>
-        <Button>Click Me</Button>
+        <Badge variant="blue">Welcome to Faency!</Badge>
       </Box>
     </FaencyProvider>
   );
@@ -64,37 +61,9 @@ function App() {
 export default App;
 ```
 
-#### Using Vanilla Extract Components (Migration in Progress)
-
-For Vanilla Extract components, use the `VanillaExtractThemeProvider`:
-
-```tsx
-import React from 'react';
-import { VanillaExtractThemeProvider } from '@traefik-labs/faency';
-import { BoxVanilla, BadgeVanilla } from '@traefik-labs/faency';
-
-function App() {
-  return (
-    <VanillaExtractThemeProvider defaultTheme="light" primaryColor="blue">
-      <BoxVanilla css={{ p: '$4' }}>
-        <BadgeVanilla variant="blue">Welcome to Faency!</BadgeVanilla>
-      </BoxVanilla>
-    </VanillaExtractThemeProvider>
-  );
-}
-
-export default App;
-```
-
 ### Import Styles
 
-#### For Stitches Components (Legacy)
-
-Stitches components use runtime CSS-in-JS, so no separate CSS imports are needed. Styles are automatically injected when you use components.
-
-#### For Vanilla Extract Components (Migration in Progress)
-
-In the ES module build, each Vanilla Extract component imports its own CSS file. A bundler such as Vite or webpack picks these up, so there is nothing to import and only the styles of the components you use end up in your app.
+In the ES module build, each component imports its own CSS file. A bundler such as Vite or webpack picks these up, so there is nothing to import and only the styles of the components you use end up in your app.
 
 If you load the CommonJS build (`require`), or want all styles in one file with a fixed order, import the full stylesheet in your entry point (e.g., `App.tsx` or `index.tsx`) instead:
 
@@ -117,21 +86,13 @@ Faency includes a powerful theming system with support for light/dark modes and 
 
 ### Light and Dark Mode
 
-#### Using Stitches (Current System)
-
-///
-
-#### Using Vanilla Extract (New System - Recommended)
-
-For more control over theming, use the new Vanilla Extract theme provider:
+Set the theme mode with the `defaultTheme` prop of `FaencyProvider`:
 
 ```tsx
-import { VanillaExtractThemeProvider } from '@traefik-labs/faency';
+import { FaencyProvider } from '@traefik-labs/faency';
 
 function App() {
-  return (
-    <VanillaExtractThemeProvider defaultTheme="light">{/* Your app */}</VanillaExtractThemeProvider>
-  );
+  return <FaencyProvider defaultTheme="light">{/* Your app */}</FaencyProvider>;
 }
 ```
 
@@ -155,29 +116,29 @@ Faency supports 7 primary color themes:
 | `deepBlue` | Deep navy blue         |
 | `grayBlue` | Muted blue-gray        |
 
-#### With Vanilla Extract Provider
+#### With the Provider
 
 ```tsx
-import { VanillaExtractThemeProvider } from '@traefik-labs/faency';
+import { FaencyProvider } from '@traefik-labs/faency';
 
 function App() {
   return (
-    <VanillaExtractThemeProvider defaultTheme="light" primaryColor="orange">
+    <FaencyProvider defaultTheme="light" primaryColor="orange">
       {/* Your app */}
-    </VanillaExtractThemeProvider>
+    </FaencyProvider>
   );
 }
 ```
 
 #### Programmatic Theme Control
 
-Access and control the theme using the `useVanillaExtractTheme` hook:
+Access and control the theme using the `useFaencyTheme` hook:
 
 ```tsx
-import { useVanillaExtractTheme } from '@traefik-labs/faency';
+import { useFaencyTheme } from '@traefik-labs/faency';
 
 function ThemeToggle() {
-  const { mode, resolvedTheme, primaryColor, setMode, setPrimaryColor } = useVanillaExtractTheme();
+  const { mode, resolvedTheme, primaryColor, setMode, setPrimaryColor } = useFaencyTheme();
 
   return (
     <div>
@@ -198,7 +159,7 @@ function ThemeToggle() {
 
 ### Theme API Reference
 
-**`VanillaExtractThemeProvider` Props:**
+**`FaencyProvider` Props:**
 
 | Prop           | Type                            | Default     | Description                           |
 | -------------- | ------------------------------- | ----------- | ------------------------------------- |
@@ -206,7 +167,7 @@ function ThemeToggle() {
 | `primaryColor` | `PrimaryColor`                  | `'blue'`    | Initial primary color                 |
 | `forcedTheme`  | `'light' \| 'dark'`             | `undefined` | Override theme (useful for Storybook) |
 
-**`useVanillaExtractTheme()` Return Value:**
+**`useFaencyTheme()` Return Value:**
 
 ```typescript
 {
@@ -414,14 +375,11 @@ $primary; // Primary brand color
 $contentBg; // Main content background
 $hiContrast; // High contrast text
 $loContrast; // Low contrast text
-$border; // Border color
-$accent; // Accent color for highlights
-$destructive; // Error/danger color
-$muted; // Muted background
-$mutedForeground; // Muted text color
+$focusOutline; // Focus ring
+$divider; // Divider and border color
 ```
 
-#### Tone and Chart Tokens (Vanilla Extract)
+#### Tone and Chart Tokens
 
 Tone tokens color status UI. Each tone (`Success`, `Warning`, `Danger`, `Info`, `Neutral`) has four tokens:
 
@@ -446,7 +404,7 @@ $chartGrid;
 $chartAxis;
 ```
 
-They exist only in the vanilla extract themes. Use them in the `css` prop of vanilla components, e.g. `css={{ c: '$toneDangerText' }}`, or through `vanillaTokens` anywhere else, e.g. `vanillaTokens.colors.toneDangerText`. Stitches components don't know them.
+Use them in the `css` prop, e.g. `css={{ c: '$toneDangerText' }}`, or through `tokens` anywhere else, e.g. `tokens.colors.toneDangerText`.
 
 ### Using Color Tokens in CSS Prop
 
@@ -464,39 +422,39 @@ They exist only in the vanilla extract themes. Use them in the `css` prop of van
 </Text>
 ```
 
-### Using and Overriding Vanilla Extract Tokens in Your App
+### Using and Overriding Tokens in Your App
 
-`vanillaTokens` holds every vanilla extract token as a CSS variable reference, such as `vanillaTokens.colors.primary`, which is `var(--…)`. The variable names are generated at build time, so always go through `vanillaTokens` and never write a name by hand.
+`tokens` holds every token as a CSS variable reference, such as `tokens.colors.primary`, which is `var(--…)`. The variable names are generated at build time, so always go through `tokens` and never write a name by hand.
 
 Use a token anywhere a CSS value is accepted, including the SVG of a chart library:
 
 ```tsx
-import { vanillaTokens } from '@traefik-labs/faency';
+import { tokens } from '@traefik-labs/faency';
 
-<path fill={vanillaTokens.colors.primary} />;
+<path fill={tokens.colors.primary} />;
 ```
 
-To override a token, set its variable on `<body>`, where `VanillaExtractThemeProvider` puts the theme class. Setting it lower in the tree also works, but popups render at the end of `<body>` and would miss it.
+To override a token, set its variable on `<body>`, where `FaencyProvider` puts the theme class. Setting it lower in the tree also works, but popups render at the end of `<body>` and would miss it.
 
-With vanilla extract in your app, add one `globalStyle` rule per mode holding all your overrides. `vanillaThemes.<mode>.<primaryColor>` is the theme class for that mode and primary color, such as `vanillaThemes.light.blue` for light mode with the blue primary color; use the primary color your app sets on `VanillaExtractThemeProvider`.
+With vanilla-extract in your app, add one `globalStyle` rule per mode holding all your overrides. `themes.<mode>.<primaryColor>` is the theme class for that mode and primary color, such as `themes.light.blue` for light mode with the blue primary color; use the primary color your app sets on `FaencyProvider`.
 
 ```ts
 // app.css.ts
 import { globalStyle } from '@vanilla-extract/css';
-import { vanillaThemes, vanillaTokens } from '@traefik-labs/faency';
+import { themes, tokens } from '@traefik-labs/faency/vanilla';
 
-globalStyle(`body.${vanillaThemes.light.blue}`, {
+globalStyle(`body.${themes.light.blue}`, {
   vars: {
-    [vanillaTokens.colors.buttonRedBg]: '#b42318',
-    [vanillaTokens.colors.cardBackground]: '#f8f9fb',
-    [vanillaTokens.colors.textSubtle]: 'hsla(210, 40%, 20%, 0.62)',
+    [tokens.colors.buttonRedBg]: '#b42318',
+    [tokens.colors.cardBackground]: '#f8f9fb',
+    [tokens.colors.textSubtle]: 'hsla(210, 40%, 20%, 0.62)',
   },
 });
-globalStyle(`body.${vanillaThemes.dark.blue}`, {
+globalStyle(`body.${themes.dark.blue}`, {
   vars: {
-    [vanillaTokens.colors.buttonRedBg]: '#f97066',
-    [vanillaTokens.colors.cardBackground]: 'hsl(210, 55%, 12%)',
-    [vanillaTokens.colors.textSubtle]: 'hsla(210, 40%, 90%, 0.62)',
+    [tokens.colors.buttonRedBg]: '#f97066',
+    [tokens.colors.cardBackground]: 'hsl(210, 55%, 12%)',
+    [tokens.colors.textSubtle]: 'hsla(210, 40%, 90%, 0.62)',
   },
 });
 ```
@@ -505,20 +463,106 @@ Without it, set the variable at runtime with `assignInlineVars` from `@vanilla-e
 
 ```tsx
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import { useVanillaExtractTheme, vanillaTokens } from '@traefik-labs/faency';
+import { useFaencyTheme, tokens } from '@traefik-labs/faency';
 
 const useTokenOverrides = () => {
-  const { resolvedTheme } = useVanillaExtractTheme();
+  const { resolvedTheme } = useFaencyTheme();
 
   useLayoutEffect(() => {
     const vars = assignInlineVars({
-      [vanillaTokens.colors.buttonRedBg]: resolvedTheme === 'dark' ? '#f97066' : '#b42318',
+      [tokens.colors.buttonRedBg]: resolvedTheme === 'dark' ? '#f97066' : '#b42318',
     });
     Object.entries(vars).forEach(([name, value]) => document.body.style.setProperty(name, value));
     return () => Object.keys(vars).forEach((name) => document.body.style.removeProperty(name));
   }, [resolvedTheme]);
 };
 ```
+
+### Writing Your Own Styles with Vanilla Extract
+
+`styled`, `css`, `globalCss`, `keyframes`, `createTheme`, `getCssText` and `config` were Stitches exports and were removed in v14. Their replacements are the [vanilla-extract](https://vanilla-extract.style) functions, written in your app's `.css.ts` files and turned into a static stylesheet at build time.
+
+1. Install `@vanilla-extract/css` (and `@vanilla-extract/recipes` for variants) plus the bundler plugin for your app: `@vanilla-extract/vite-plugin`, `@vanilla-extract/next-plugin`, `@vanilla-extract/webpack-plugin`…
+2. In `.css.ts` files, import from `@traefik-labs/faency/vanilla`, not from `@traefik-labs/faency`. It holds only the design system values and helpers, so your build does not load React or the components.
+
+`@traefik-labs/faency/vanilla` exports:
+
+| Export                                           | What it is                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `tokens`                                         | Every token as a CSS variable, such as `tokens.colors.primary` or `tokens.space[2]` |
+| `themes`, `lightTheme`, `darkTheme`              | Theme classes, `themes.<mode>.<primaryColor>`                                       |
+| `breakpoints`                                    | Media queries, such as `breakpoints.bp2`                                            |
+| `lightColors`, `darkColors`                      | Raw color values, such as `lightColors.orange11`                                    |
+| `styleRule`, `globalStyleRules`, `keyframesRule` | Convert a Stitches-style object for `style()`, `globalStyle()` and `keyframes()`    |
+| `resolveTokens`                                  | Replaces `$token` references in a single CSS value                                  |
+
+`styleRule()` accepts what a Stitches `styled()` or `css()` object did: the utils (`px`, `bc`, `size`…), `$token` values (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors and `@bp1`-style breakpoints. A nested selector must target the element being styled (`&:hover`, `.parent &`): vanilla-extract does not allow styling children from a `style()`, so give those their own `globalStyle()`.
+
+Breakpoints follow the vanilla-extract model: vanilla-extract writes every `@media` rule after the plain rules, so a breakpoint overrides the plain declarations of the same selector, whatever order they are written in. `{ '@bp1': { color: 'red' }, color: 'blue' }` is red at bp1, while Stitches made the later `color` win and the breakpoint dead. To override a breakpoint, set the property inside the breakpoint, or use a more specific selector.
+
+A `vars` block sets CSS variables. Its values have no property to pick a token scale from, so `$name` is looked up in the colors; write other tokens with their scale, such as `{ vars: { '--gap': '$space$2' } }`.
+
+```ts
+// TransformableContainer.css.ts
+import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyleRules, styleRule } from '@traefik-labs/faency/vanilla';
+
+export const container = style(
+  styleRule({
+    height: '24px',
+    px: '$2',
+    overflow: 'hidden',
+    '&:hover': { bc: '$primary' },
+    '@bp2': { height: '32px' },
+  }),
+);
+
+globalStyleRules({
+  [`${container} > div`]: { transition: 'transform 150ms ease 50ms' },
+  [`${container}:hover > div`]: { transform: 'translateY(-24px)' },
+}).forEach(([selector, rule]) => globalStyle(selector, rule));
+```
+
+```tsx
+// TransformableContainer.tsx
+import { Flex } from '@traefik-labs/faency';
+
+import { container } from './TransformableContainer.css';
+
+export const TransformableContainer = (props) => <Flex className={container} {...props} />;
+```
+
+Variants that used to be Stitches `variants` become a `recipe()`, and each variant style can go through `styleRule()` too:
+
+```ts
+import { recipe } from '@vanilla-extract/recipes';
+import { styleRule } from '@traefik-labs/faency/vanilla';
+
+export const label = recipe({
+  base: styleRule({ fontWeight: '$regular', mb: '$2' }),
+  variants: { tone: { danger: styleRule({ c: '$red11' }) } },
+});
+```
+
+Global styles and keyframes:
+
+```ts
+// app.css.ts
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
+import { globalStyleRules, keyframesRule } from '@traefik-labs/faency/vanilla';
+
+globalStyleRules({
+  body: { bc: '$contentBg', fontFamily: '$rubik' },
+  'html, body, #__next': { height: '100vh' },
+  a: { textDecoration: 'none' },
+}).forEach(([selector, rule]) => globalStyle(selector, rule));
+
+const scroll = keyframes(keyframesRule({ from: { mt: 0 }, to: { mt: '-$5' } }));
+
+export const scrolling = style({ animation: `${scroll} 10s linear infinite` });
+```
+
+Outside `.css.ts` files, the tokens and themes are also exported from the main entry as `tokens`, `themes`, `lightTheme` and `darkTheme`. Use `tokens.colors.orange[11]` where a CSS value is accepted (it follows the theme), and `lightColors` / `darkColors` from `@traefik-labs/faency/vanilla` where a raw color is needed, such as a canvas chart.
 
 ---
 
@@ -609,9 +653,9 @@ Always wrap your application root with the theme provider:
 // ✅ Good
 function App() {
   return (
-    <VanillaExtractThemeProvider>
+    <FaencyProvider>
       <YourApp />
-    </VanillaExtractThemeProvider>
+    </FaencyProvider>
   );
 }
 
@@ -637,23 +681,6 @@ Use Box for layout composition:
 </Box>
 ```
 
-### 5. Prefer Vanilla Extract Components
-
-For new projects, use the Vanilla Extract components (when available) for better performance:
-
-```tsx
-import { BoxVanilla } from '@traefik-labs/faency';
-
-// Better performance with static CSS
-<BoxVanilla css={{ p: '$4' }}>Content</BoxVanilla>;
-```
-
----
-
-## Differences from the Stitches Components
-
-Most Vanilla Extract components keep the API of their Stitches version, but a few differ. In future major versions the Vanilla Extract components become the default and lose their `Vanilla` suffix, so these differences become breaking changes. See [Breaking Changes](./BREAKING_CHANGES.md) for each one and how to update your code.
-
 ---
 
 ## Example: Complete Application
@@ -662,17 +689,10 @@ Here's a complete example showing theme integration:
 
 ```tsx
 import React from 'react';
-import {
-  VanillaExtractThemeProvider,
-  useVanillaExtractTheme,
-  Box,
-  Button,
-  Text,
-  Badge,
-} from '@traefik-labs/faency';
+import { FaencyProvider, useFaencyTheme, Box, Button, Text, Badge } from '@traefik-labs/faency';
 
 function ThemeControls() {
-  const { resolvedTheme, setMode, primaryColor, setPrimaryColor } = useVanillaExtractTheme();
+  const { resolvedTheme, setMode, primaryColor, setPrimaryColor } = useFaencyTheme();
 
   return (
     <Box css={{ p: '$4', bc: '$muted', br: '$2', mb: '$4' }}>
@@ -701,7 +721,7 @@ function ThemeControls() {
 
 function App() {
   return (
-    <VanillaExtractThemeProvider primaryColor="blue">
+    <FaencyProvider primaryColor="blue">
       <Box css={{ p: '$6', minHeight: '100vh', bc: '$contentBg' }}>
         <Text size="9" css={{ fontWeight: 'bold', mb: '$4', c: '$hiContrast' }}>
           Faency Demo
@@ -710,11 +730,20 @@ function App() {
         <ThemeControls />
 
         <Box css={{ fd: 'column', gap: '$4' }}>
-          <Box css={{ p: '$4', bc: '$card', br: '$3', border: '1px solid $border' }}>
+          <Box
+            css={{
+              p: '$4',
+              bc: '$cardBackground',
+              br: '$3',
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: '$divider',
+            }}
+          >
             <Text size="5" css={{ fontWeight: 'bold', mb: '$2' }}>
               Welcome to Faency
             </Text>
-            <Text css={{ c: '$mutedForeground' }}>
+            <Text css={{ c: '$textSubtle' }}>
               A comprehensive design system for Traefik Labs applications
             </Text>
           </Box>
@@ -726,7 +755,7 @@ function App() {
           </Box>
         </Box>
       </Box>
-    </VanillaExtractThemeProvider>
+    </FaencyProvider>
   );
 }
 
@@ -739,6 +768,6 @@ export default App;
 
 - [Component Documentation](https://storybook.traefik.io/faency) - Interactive component examples
 - [GitHub Repository](https://github.com/traefik/faency) - Source code and issues
-- [Breaking Changes](./BREAKING_CHANGES.md) - API differences between the Stitches and Vanilla Extract components
-- [Vanilla Extract Migration Guide](./VANILLA_EXTRACT_DEVELOPER_GUIDE.md) - For contributors
+- [Breaking Changes](./BREAKING_CHANGES.md) - Upgrading from v13
+- [Vanilla Extract Developer Guide](./VANILLA_EXTRACT_DEVELOPER_GUIDE.md) - For contributors
 - [Project Guidelines](./CLAUDE.md) - Development guidelines

@@ -39,9 +39,6 @@ jobs:
       - name: Install
         run: yarn install
 
-      - name: Patch
-        run: yarn patch-package
-
       - name: Lint
         run: yarn lint
 

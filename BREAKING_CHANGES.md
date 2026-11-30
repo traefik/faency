@@ -865,6 +865,7 @@ Breakpoints now always override the plain declarations of the same selector, as 
   ```
 
 - `useColorScheme`: use `useFaencyTheme`
+- Color tokens `background`, `foreground`, `muted`, `mutedForeground`, `card`, `cardForeground`, `popover`, `popoverForeground`, `border`, `input`, `accent`, `accentForeground`, `destructive`, `destructiveForeground` and `ring` (in `vanillaTokens`, `$background`-style `css` values and `useFaencyTheme().colors`): no component used them and their values weren't from the Faency palette. Use `contentBg`, `cardBackground`, `textSubtle`, `divider`, `focusOutline`, or a `tone*` token instead.
 
 ### Per-Component CSS Imports
 

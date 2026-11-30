@@ -48,7 +48,7 @@ jobs:
       - name: Install dependencies
         env:
           NODE_ENV: production
-        run: yarn workspaces focus --all && yarn patch-package
+        run: yarn workspaces focus --all
 
       - name: Build Storybook
         env:
