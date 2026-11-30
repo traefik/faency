@@ -13,11 +13,11 @@ You can find the Storybook with an example for every component in this library [
 ### How to use Faency
 
 ```sh
-npm install @traefik-labs/faency@next
+npm install @traefik-labs/faency
 
 # or
 
-yarn add @traefik-labs/faency@next
+yarn add @traefik-labs/faency
 ```
 
 #### Using Stitches Components (Current)
