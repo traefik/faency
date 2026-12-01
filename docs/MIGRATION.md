@@ -632,6 +632,7 @@ To migrate:
 
 #### Other Visual Changes
 
+- **Button** `secondary` has a 1px border instead of 2px, like the other controls at rest, and it no longer changes when pressed (the pressed background shows the press). The focus border is still 2px. The **DateTimePicker** dividers, which match it, are 1px too
 - **Panel** no longer has a box shadow (Dropdown and Popover set their own elevation, so they are unaffected)
 - **Badge** `alphaBg` uses the `A3` color step instead of `A6`
 - **Badge** interactive hover and active backgrounds are stronger (8% and 15% instead of 5% and 10%), and lighten instead of darken in dark mode

@@ -60,8 +60,8 @@ export const gridRecipe = recipe({
     gap: tokens.space['1'],
     paddingLeft: tokens.space['2'],
     paddingRight: tokens.space['2'],
-    borderLeft: `2px solid ${tokens.colors.buttonSecondaryBorder}`,
-    borderRight: `2px solid ${tokens.colors.buttonSecondaryBorder}`,
+    borderLeft: `1px solid ${tokens.colors.buttonSecondaryBorder}`,
+    borderRight: `1px solid ${tokens.colors.buttonSecondaryBorder}`,
   },
   variants: {
     columns: {

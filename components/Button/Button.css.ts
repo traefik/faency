@@ -127,11 +127,8 @@ export const buttonRecipe = recipe({
       secondary: {
         backgroundColor: tokens.colors.buttonSecondaryBg,
         color: tokens.colors.buttonSecondaryText,
-        boxShadow: `inset 0 0 0 2px ${tokens.colors.buttonSecondaryBorder}`,
+        boxShadow: `inset 0 0 0 1px ${tokens.colors.buttonSecondaryBorder}`,
         selectors: {
-          '&:active': {
-            boxShadow: `inset 0 0 0 1px ${tokens.colors.buttonSecondaryBorder}`,
-          },
           '&:focus-visible': {
             boxShadow: `inset 0 0 0 2px ${tokens.colors.buttonSecondaryFocusBorder}`,
           },
