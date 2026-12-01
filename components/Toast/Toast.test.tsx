@@ -210,9 +210,9 @@ describe('Toast', () => {
 
       const toast = screen.getByTestId('toast');
       expect(toast).toHaveClass('custom-toast');
-      expect(toast).toHaveStyle({ opacity: '0.5', padding: '24px' });
+      expect(toast).toHaveStyle({ opacity: '0.5', padding: 'var(--space-5)' });
       expect(within(toast).getByText('Title')).toHaveClass('custom-title');
-      expect(within(toast).getByText('Title')).toHaveStyle({ marginBottom: '8px' });
+      expect(within(toast).getByText('Title')).toHaveStyle({ marginBottom: 'var(--space-2)' });
     });
 
     it('calls onOpenChange when closed', () => {

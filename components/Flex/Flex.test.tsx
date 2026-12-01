@@ -49,8 +49,8 @@ describe('Flex', () => {
     );
     const flex = container.firstChild as HTMLElement;
 
-    expect(flex.style.padding).toBe('20px');
-    expect(flex.style.margin).toBe('8px');
+    expect(flex.style.padding).toBe('var(--space-4)');
+    expect(flex.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -66,7 +66,7 @@ describe('Flex', () => {
 
     expect(flex.style.backgroundColor).toBe('blue');
     expect(flex.style.padding).toBe('30px');
-    expect(flex.style.margin).toBe('8px');
+    expect(flex.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

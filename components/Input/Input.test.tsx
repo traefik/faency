@@ -108,8 +108,8 @@ describe('Input', () => {
     const { container } = renderWithTheme(<Input css={{ padding: '$4', margin: '$2' }} />);
     const wrapper = container.firstChild as HTMLElement;
 
-    expect(wrapper.style.padding).toBe('20px');
-    expect(wrapper.style.margin).toBe('8px');
+    expect(wrapper.style.padding).toBe('var(--space-4)');
+    expect(wrapper.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -123,7 +123,7 @@ describe('Input', () => {
 
     expect(wrapper.style.backgroundColor).toBe('blue');
     expect(wrapper.style.padding).toBe('30px');
-    expect(wrapper.style.margin).toBe('8px');
+    expect(wrapper.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

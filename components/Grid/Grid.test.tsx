@@ -49,8 +49,8 @@ describe('Grid', () => {
     );
     const grid = container.firstChild as HTMLElement;
 
-    expect(grid.style.padding).toBe('20px');
-    expect(grid.style.margin).toBe('8px');
+    expect(grid.style.padding).toBe('var(--space-4)');
+    expect(grid.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -66,7 +66,7 @@ describe('Grid', () => {
 
     expect(grid.style.backgroundColor).toBe('blue');
     expect(grid.style.padding).toBe('30px');
-    expect(grid.style.margin).toBe('8px');
+    expect(grid.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

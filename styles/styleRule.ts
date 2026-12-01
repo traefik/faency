@@ -56,6 +56,8 @@ const shorthands: Record<string, string[]> = {
   us: ['WebkitUserSelect', 'userSelect'],
   userSelect: ['WebkitUserSelect', 'userSelect'],
   size: ['width', 'height'],
+  w: ['width'],
+  h: ['height'],
   appearance: ['WebkitAppearance', 'appearance'],
   backgroundClip: ['WebkitBackgroundClip', 'backgroundClip'],
 };
@@ -177,27 +179,65 @@ const lookup = (scale: Scale, name: string): string | undefined => {
 
 const TOKEN = /(-?)\$(?:([a-zA-Z]+)\$)?([a-zA-Z0-9]+)/g;
 
+const QUOTED = /(["'])(?:\\.|(?!\1).)*\1/g;
+
+export type UnknownTokenHandler = (token: string, property: string) => void;
+
+const throwUnknownToken: UnknownTokenHandler = (token, property) => {
+  throw new Error(`Faency: unknown token "${token}" in "${property}".`);
+};
+
 /**
  * Replaces `$token` (or `$scale$token`) references with their CSS variable. The scale comes from the
  * property (or util, such as `px`), then colors; an explicit scale is the only one searched. Unknown
- * tokens are left as written.
+ * tokens are left as written and passed to `onUnknownToken`, unless they are inside quotes.
  */
-export const resolveTokens = (property: string, value: string): string =>
-  value.replace(TOKEN, (match, negative: string, explicitScale: string | undefined, name) => {
-    const cssProperty = shorthands[property]?.[0] ?? property;
-    const resolved = explicitScale
-      ? Object.prototype.hasOwnProperty.call(tokens, explicitScale)
-        ? lookup(explicitScale as Scale, name)
-        : undefined
-      : ((propertyScale[cssProperty] && lookup(propertyScale[cssProperty], name)) ??
-        lookup('colors', name));
-    if (!resolved) return match;
-    return negative ? `calc(${resolved} * -1)` : resolved;
-  });
+export const resolveTokens = (
+  property: string,
+  value: string,
+  onUnknownToken?: UnknownTokenHandler,
+): string => {
+  const quoted = Array.from(value.matchAll(QUOTED), (match) => [
+    match.index,
+    match.index + match[0].length,
+  ]);
+  return value.replace(
+    TOKEN,
+    (match, negative: string, explicitScale: string | undefined, name: string, offset: number) => {
+      const cssProperty = shorthands[property]?.[0] ?? property;
+      const resolved = explicitScale
+        ? Object.prototype.hasOwnProperty.call(tokens, explicitScale)
+          ? lookup(explicitScale as Scale, name)
+          : undefined
+        : ((propertyScale[cssProperty] && lookup(propertyScale[cssProperty], name)) ??
+          lookup('colors', name));
+      if (resolved) return negative ? `calc(${resolved} * -1)` : resolved;
+      if (!quoted.some(([start, end]) => offset >= start && offset < end)) {
+        onUnknownToken?.(match, property);
+      }
+      return match;
+    },
+  );
+};
 
-const expandDeclaration = (property: string, value: string | number): Declarations => {
+// Bare names, such as `fontSize: '3'` or `fontWeight: 'medium'`, are kept from the v13 `css` prop.
+const bareTokenScales: Record<string, Scale> = { fontSize: 'fontSizes', fontWeight: 'fontWeights' };
+
+const withBareToken = (property: string, value: string): string => {
+  const scale = bareTokenScales[property];
+  return scale && value !== '0' && lookup(scale, value) ? `$${value}` : value;
+};
+
+const expandDeclaration = (
+  property: string,
+  value: string | number,
+  onUnknownToken: UnknownTokenHandler,
+): Declarations => {
   const properties = shorthands[property] ?? [property];
-  const resolved = typeof value === 'string' ? resolveTokens(property, value) : value;
+  const resolved =
+    typeof value === 'string'
+      ? resolveTokens(property, withBareToken(property, value), onUnknownToken)
+      : value;
   return Object.fromEntries(properties.map((name) => [name, resolved]));
 };
 
@@ -213,11 +253,10 @@ const mergeDeclarations = (into: Record<string, any>, declarations: Declarations
   }
 };
 
-const QUOTED = /(["'])(?:\\.|(?!\1).)*\1/g;
-
 const isTokenName = (name: string) =>
   (Object.keys(tokens) as Scale[]).some((scale) => lookup(scale, name) !== undefined);
 
+// Other `$` text is kept, as a variable can hold any text.
 const toVars = (vars: FaencyStyle): Record<string, string> =>
   Object.fromEntries(
     Object.entries(vars).flatMap(([name, value]) => {
@@ -239,12 +278,16 @@ const addDeclarations = (
   declarations: Declarations,
   property: string,
   value: string | number | FaencyStyle,
+  onUnknownToken: UnknownTokenHandler,
 ) => {
   if (property === 'vars' && typeof value === 'object') {
     mergeDeclarations(declarations, { vars: toVars(value) });
     return;
   }
-  mergeDeclarations(declarations, expandDeclaration(property, value as string | number));
+  mergeDeclarations(
+    declarations,
+    expandDeclaration(property, value as string | number, onUnknownToken),
+  );
 };
 
 const toMediaQuery = (key: string): string | undefined => {
@@ -275,7 +318,8 @@ const nestSelector = (parent: string, child: string): string =>
   splitList(parent)
     .flatMap((parentPart) =>
       splitList(child).map((childPart) => {
-        const selector = childPart.startsWith(':') ? `&${childPart}` : childPart;
+        const selector =
+          childPart.startsWith(':') && !childPart.includes('&') ? `&${childPart}` : childPart;
         return selector.includes('&')
           ? selector.replace(/&/g, parentPart)
           : `${parentPart} ${selector}`;
@@ -289,7 +333,13 @@ export interface Block {
   declarations: Declarations;
 }
 
-const flatten = (input: FaencyStyle, selector: string, media: string[], blocks: Block[]) => {
+const flatten = (
+  input: FaencyStyle,
+  selector: string,
+  media: string[],
+  blocks: Block[],
+  onUnknownToken: UnknownTokenHandler,
+) => {
   const own: Block = { selector, media, declarations: {} };
   blocks.push(own);
 
@@ -307,20 +357,24 @@ const flatten = (input: FaencyStyle, selector: string, media: string[], blocks: 
         if (!query) {
           throw new Error(`Faency: unsupported at-rule "${key}". Use "@media …" or a breakpoint.`);
         }
-        flatten(value, selector, [...media, query], blocks);
+        flatten(value, selector, [...media, query], blocks, onUnknownToken);
       } else {
-        flatten(value, nestSelector(selector, key), media, blocks);
+        flatten(value, nestSelector(selector, key), media, blocks, onUnknownToken);
       }
       return;
     }
 
-    addDeclarations(own.declarations, key, value);
+    addDeclarations(own.declarations, key, value, onUnknownToken);
   });
 };
 
-export const toBlocks = (input: FaencyStyle, root: string): Block[] => {
+export const toBlocks = (
+  input: FaencyStyle,
+  root: string,
+  onUnknownToken: UnknownTokenHandler = throwUnknownToken,
+): Block[] => {
   const blocks: Block[] = [];
-  flatten(input, root, [], blocks);
+  flatten(input, root, [], blocks, onUnknownToken);
   return blocks.filter((block) => Object.keys(block.declarations).length > 0);
 };
 
@@ -415,7 +469,7 @@ export const keyframesRule = (frames: Record<string, FaencyStyle | null | undefi
         if (typeof value === 'object' && property !== 'vars') {
           throw new Error(`Faency: keyframe "${time}" cannot nest "${property}".`);
         }
-        addDeclarations(declarations, property, value);
+        addDeclarations(declarations, property, value, throwUnknownToken);
       });
       return [[time, declarations]];
     }),

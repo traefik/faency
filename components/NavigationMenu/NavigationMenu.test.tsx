@@ -145,7 +145,7 @@ describe('NavigationMenu', () => {
       </NavigationMenu>,
     );
 
-    expect(screen.getByTestId('viewport').style.margin).toBe('8px');
+    expect(screen.getByTestId('viewport').style.margin).toBe('var(--space-2)');
     expect(screen.getByTestId('viewport')).toHaveTextContent('Guides');
   });
 
@@ -169,8 +169,8 @@ describe('NavigationMenu', () => {
     renderWithTheme(<TestMenu defaultValue="docs" css={{ padding: '$4', margin: '$2' }} />);
     const content = screen.getByTestId('content');
 
-    expect(content.style.padding).toBe('20px');
-    expect(content.style.margin).toBe('8px');
+    expect(content.style.padding).toBe('var(--space-4)');
+    expect(content.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -184,7 +184,7 @@ describe('NavigationMenu', () => {
     const content = screen.getByTestId('content');
 
     expect(content.style.padding).toBe('30px');
-    expect(content.style.margin).toBe('8px');
+    expect(content.style.margin).toBe('var(--space-2)');
     expect(content.style.backgroundColor).toBe('blue');
   });
 
@@ -196,7 +196,7 @@ describe('NavigationMenu', () => {
     );
     const root = screen.getByRole('navigation');
 
-    expect(root.style.padding).toBe('8px');
+    expect(root.style.padding).toBe('var(--space-2)');
     expect(root.style.margin).toBe('4px');
   });
 

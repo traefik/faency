@@ -169,10 +169,10 @@ describe('SegmentedControl', () => {
 
     const root = screen.getByTestId('root');
     expect(root).toHaveClass('custom-root');
-    expect(root).toHaveStyle({ opacity: '0.5', marginTop: '8px' });
+    expect(root).toHaveStyle({ opacity: '0.5', marginTop: 'var(--space-2)' });
     const item = screen.getByRole('radio', { name: 'A' });
     expect(item).toHaveClass('custom-item');
-    expect(item).toHaveStyle({ paddingLeft: '20px', paddingRight: '20px' });
+    expect(item).toHaveStyle({ paddingLeft: 'var(--space-4)', paddingRight: 'var(--space-4)' });
   });
 
   it('renders in the dark theme', () => {

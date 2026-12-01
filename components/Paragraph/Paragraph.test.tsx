@@ -54,8 +54,8 @@ describe('Paragraph', () => {
     );
     const paragraph = container.querySelector('p') as HTMLElement;
 
-    expect(paragraph.style.padding).toBe('20px');
-    expect(paragraph.style.margin).toBe('8px');
+    expect(paragraph.style.padding).toBe('var(--space-4)');
+    expect(paragraph.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -68,7 +68,7 @@ describe('Paragraph', () => {
 
     expect(paragraph.style.color).toBe('blue');
     expect(paragraph.style.padding).toBe('30px');
-    expect(paragraph.style.margin).toBe('8px');
+    expect(paragraph.style.margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

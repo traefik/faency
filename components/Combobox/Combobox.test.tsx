@@ -262,7 +262,7 @@ describe('Combobox', () => {
     );
 
     const root = container.querySelector('.custom');
-    expect(root).toHaveStyle({ opacity: '0.5', marginTop: '8px' });
+    expect(root).toHaveStyle({ opacity: '0.5', marginTop: 'var(--space-2)' });
     expect(screen.getByTestId('input')).toHaveAttribute('placeholder', 'my-service');
   });
 

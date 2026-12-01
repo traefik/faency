@@ -1,27 +1,44 @@
-import { assignInlineVars } from '@vanilla-extract/dynamic';
 import type React from 'react';
 import { useInsertionEffect } from 'react';
 
 import { warnOnce } from '@/utils/warnOnce';
 
-import { CSSProps, processCSSProp } from './cssProps';
-import { CssRule, insertCssRule, needsCssRule, toCssRule } from './cssRule';
-import { FaencyStyle } from './styleRule';
-import { useFaencyTheme } from './themeContext';
+import { CSSProps } from './cssProps';
+import { CssRule, insertCssRule, needsCssRule, toCssRule, toInlineStyle } from './cssRule';
+import { FaencyStyle, UnknownTokenHandler } from './styleRule';
 
-const getCssRule = (css: CSSProps['css']): CssRule | undefined => {
-  if (!css || !needsCssRule(css)) return undefined;
+const warnUnknownToken: UnknownTokenHandler = (token, property) =>
+  warnOnce(`css prop: unknown token "${token}" in "${property}".`);
+
+const withoutNested = (css: FaencyStyle): FaencyStyle =>
+  Object.fromEntries(
+    Object.entries(css).filter(
+      ([key, value]) => !/^[&@:]/.test(key) && (key === 'vars' || typeof value !== 'object'),
+    ),
+  );
+
+const toInline = (css: FaencyStyle): React.CSSProperties => {
   try {
-    return toCssRule(css as FaencyStyle);
+    return toInlineStyle(css, warnUnknownToken);
   } catch (error) {
     warnOnce(`css prop: ${(error as Error).message}`);
-    return undefined;
+    return {};
+  }
+};
+
+const resolveCss = (css: CSSProps['css']): { rule?: CssRule; inline?: React.CSSProperties } => {
+  if (!css) return {};
+  if (!needsCssRule(css)) return { inline: toInline(css as FaencyStyle) };
+  try {
+    return { rule: toCssRule(css as FaencyStyle, warnUnknownToken) };
+  } catch (error) {
+    warnOnce(`css prop: ${(error as Error).message}`);
+    return { inline: toInline(withoutNested(css as FaencyStyle)) };
   }
 };
 
 export const useInlineStyle = (css: CSSProps['css'], style?: React.CSSProperties) => {
-  const { colors } = useFaencyTheme();
-  const rule = getCssRule(css);
+  const { rule, inline } = resolveCss(css);
 
   useInsertionEffect(() => {
     if (rule) insertCssRule(rule);
@@ -30,6 +47,5 @@ export const useInlineStyle = (css: CSSProps['css'], style?: React.CSSProperties
   if (rule) {
     return { [rule.marker]: '1', ...style } as React.CSSProperties;
   }
-  const { style: cssStyles, vars } = processCSSProp(css, colors);
-  return { ...cssStyles, ...style, ...assignInlineVars(vars) };
+  return { ...inline, ...style };
 };

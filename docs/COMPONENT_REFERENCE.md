@@ -21,11 +21,11 @@ styles/
 ├── tokens.css.ts             # Theme contract (design token definitions)
 ├── themes.css.ts             # Light/dark theme classes, one per theme × primary color
 ├── themeContext.tsx          # FaencyProvider and useFaencyTheme
-├── cssProps.ts               # `css` prop to inline styles (tokens and shorthands)
-├── cssRule.ts                # `css` prop with selectors or breakpoints to a <style> rule
+├── cssProps.ts               # `CSSProps` and `CSS` types for the `css` prop
+├── cssRule.ts                # `css` prop to inline styles, or to a <style> rule for selectors
 ├── useInlineStyle.ts         # Turns `css` + `style` into the element's style object
 ├── cx.ts                     # Class name joiner
-├── resolveColor.ts           # Resolves `$token` color strings to tokens
+├── resolveColor.ts           # Resolves `$token` color props (Meter, Spinner) to tokens
 ├── breakpoints.css.ts        # Media queries (mobile–desktop, hover, motion, dark, light)
 ├── polymorphic.ts            # Polymorphic component types
 ├── createPolymorphicPart.tsx # Factory for Radix parts that take `as`
@@ -52,8 +52,8 @@ const mergedStyles = useInlineStyle(css, style);
 return <Component className={cx(recipeClass, className)} style={mergedStyles} {...props} />;
 ```
 
-- `useInlineStyle` resolves the `css` prop's tokens, merges `style` over it and assigns the inline vars. Don't repeat that by hand with `processCSSProp` and `assignInlineVars`.
-- When `css` has a selector, breakpoint or nested object, `useInlineStyle` inserts a rule into a `<style data-faency>` tag instead, and returns a `--faency-<hash>` custom property that the rule's `[style*="…"]` selector matches. So the returned style must reach the element as is: don't rebuild it or pick properties out of it.
+- `useInlineStyle` resolves the `css` prop with the same rules as `styleRule()` and merges `style` over it. Don't resolve `css` by hand.
+- When `css` has a selector, breakpoint, nested object or `!important`, `useInlineStyle` inserts a rule into a `<style data-faency>` tag instead, and returns a `--faency-<hash>` custom property that the rule's `[style*="…"]` selector matches. So the returned style must reach the element as is: don't rebuild it or pick properties out of it.
 - `cx` joins class names and skips empty ones. Use it rather than template strings or `.join(' ')`.
 - `CSSProps` accepts both shorthands (`p`, `m`) and full names (`padding`, `margin`).
 - A prop that takes a `css` object itself, such as `rootCss`, is typed `CSSProps['css']`, not `CSSProps` (see [Textarea.tsx](../components/Textarea/Textarea.tsx)). An `as any` in a test usually points to this mistake.

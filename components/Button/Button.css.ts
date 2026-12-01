@@ -107,7 +107,7 @@ export const buttonRecipe = recipe({
     },
     variant: {
       primary: {
-        backgroundColor: tokens.colors.primary,
+        backgroundColor: tokens.colors.buttonPrimaryBg,
         color: tokens.colors.buttonPrimaryText,
         selectors: {
           '&:focus-visible': {
@@ -218,7 +218,7 @@ export const buttonRecipe = recipe({
     {
       variants: { variant: 'primary', ghost: true },
       style: {
-        color: tokens.colors.primary,
+        color: tokens.colors.buttonPrimaryBg,
         backgroundColor: 'transparent',
         '@media': {
           [breakpoints.hover]: {

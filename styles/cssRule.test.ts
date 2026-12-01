@@ -1,10 +1,16 @@
-import { needsCssRule, toCssRule } from './cssRule';
+import { needsCssRule, toCssRule, toInlineStyle } from './cssRule';
 
 jest.mock('./tokens.css', () => ({
   tokens: {
-    colors: { primary: 'var(--primary)', contentBg: 'var(--content-bg)' },
+    colors: {
+      primary: 'var(--primary)',
+      contentBg: 'var(--content-bg)',
+      blue: { '9': 'var(--blue-9)' },
+    },
     space: { '2': 'var(--space-2)', '5': 'var(--space-5)', '6': 'var(--space-6)' },
-    radii: { '2': 'var(--radii-2)' },
+    radii: { '2': 'var(--radii-2)', button: 'var(--radii-button)' },
+    fontSizes: { '3': 'var(--font-size-3)' },
+    fontWeights: { medium: 'var(--font-weight-medium)' },
   },
 }));
 
@@ -20,7 +26,9 @@ describe('needsCssRule', () => {
     [{ '@tablet': { p: 0 } }, true],
     [{ ':focus': { outline: 'none' } }, true],
     [{ span: { c: 'red' } }, true],
+    [{ mt: '8px !important' }, true],
     [{ c: 'red', p: '$2', size: 10 }, false],
+    [{ vars: { '--gap': '4px' } }, false],
   ])('%p → %p', (css, expected) => {
     expect(needsCssRule(css)).toBe(expected);
   });
@@ -81,5 +89,76 @@ describe('toCssRule', () => {
 
   it('throws on unsupported at-rules', () => {
     expect(() => toCssRule({ '@supports (gap: 1px)': { gap: 1 } })).toThrow('unsupported at-rule');
+  });
+
+  it('uses a `:` key that contains `&` as written', () => {
+    const { marker, cssText } = toCssRule({ ':focus > &': { c: 'white' } });
+
+    expect(cssText).toBe(`:focus > ${rootOf(marker)}{color:white}`);
+  });
+
+  it('keeps !important', () => {
+    const { marker, cssText } = toCssRule({ mt: '8px !important' });
+
+    expect(cssText).toBe(`${rootOf(marker)}{margin-top:8px !important}`);
+  });
+
+  it('passes unknown tokens to the handler', () => {
+    const onUnknownToken = jest.fn();
+    toCssRule({ '&:hover': { bc: '$selectFocusBg' } }, onUnknownToken);
+
+    expect(onUnknownToken).toHaveBeenCalledWith('$selectFocusBg', 'bc');
+  });
+});
+
+describe('toInlineStyle', () => {
+  it('resolves tokens the same way as the rule', () => {
+    expect(
+      toInlineStyle({
+        p: '$2',
+        br: '$button',
+        gap: '$2 $5',
+        border: '1px solid $blue9',
+        c: '$primary',
+        fontSize: '3',
+        fontWeight: '$medium',
+        width: 10,
+      }),
+    ).toEqual({
+      padding: 'var(--space-2)',
+      borderRadius: 'var(--radii-button)',
+      gap: 'var(--space-2) var(--space-5)',
+      border: '1px solid var(--blue-9)',
+      color: 'var(--primary)',
+      fontSize: 'var(--font-size-3)',
+      fontWeight: 'var(--font-weight-medium)',
+      width: 10,
+    });
+  });
+
+  it('expands shorthands, vendor prefixes and custom properties', () => {
+    expect(
+      toInlineStyle({
+        px: '$2',
+        us: 'none',
+        vars: { '--accent': '$primary', 'var(--gap)': '4px' },
+      }),
+    ).toEqual({
+      paddingLeft: 'var(--space-2)',
+      paddingRight: 'var(--space-2)',
+      WebkitUserSelect: 'none',
+      userSelect: 'none',
+      '--accent': 'var(--primary)',
+      '--gap': '4px',
+    });
+  });
+
+  it('keeps unknown tokens and passes them to the handler', () => {
+    const onUnknownToken = jest.fn();
+
+    expect(toInlineStyle({ bc: '$selectFocusBg' }, onUnknownToken)).toEqual({
+      backgroundColor: '$selectFocusBg',
+    });
+    expect(onUnknownToken).toHaveBeenCalledWith('$selectFocusBg', 'bc');
   });
 });

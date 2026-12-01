@@ -47,8 +47,8 @@ describe('Box', () => {
     const { container } = renderWithTheme(<Box css={{ padding: '$4', margin: '$2' }}>Content</Box>);
     const box = container.firstChild as HTMLElement;
 
-    expect(box.style.padding).toBe('20px');
-    expect(box.style.margin).toBe('8px');
+    expect(box.style.padding).toBe('var(--space-4)');
+    expect(box.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -65,7 +65,7 @@ describe('Box', () => {
     expect(box.style.backgroundColor).toBe('blue');
     // style prop should override css prop
     expect(box.style.padding).toBe('30px');
-    expect(box.style.margin).toBe('8px');
+    expect(box.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

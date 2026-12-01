@@ -139,7 +139,7 @@ describe('SidePanel', () => {
     renderPanel({ css: { p: '$2', maxWidth: 600 } });
     const panel = screen.getByRole('dialog');
 
-    expect(panel.style.padding).toBe('8px');
+    expect(panel.style.padding).toBe('var(--space-2)');
     expect(panel.style.maxWidth).toBe('600px');
   });
 
@@ -148,7 +148,7 @@ describe('SidePanel', () => {
     const panel = screen.getByRole('dialog');
 
     expect(panel.style.margin).toBe('30px');
-    expect(panel.style.padding).toBe('4px');
+    expect(panel.style.padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {

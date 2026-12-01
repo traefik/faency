@@ -21,8 +21,22 @@ describe('useInlineStyle', () => {
     const box = renderBox(<Box css={{ color: 'red', p: '$2' }} />);
 
     expect(box.style.color).toBe('red');
-    expect(box.style.padding).toBe('8px');
+    expect(box.getAttribute('style')).toContain('padding: var(--space-2)');
     expect(box.getAttribute('style')).not.toContain('--faency-');
+  });
+
+  it('warns about unknown tokens', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    renderBox(<Box css={{ p: '$nope$2' }} />);
+
+    expect(warn).toHaveBeenCalledWith('css prop: unknown token "$nope$2" in "p".');
+  });
+
+  it('moves !important to a stylesheet rule, as inline styles drop it', () => {
+    const box = renderBox(<Box css={{ mt: '8px !important' }} />);
+
+    expect(box.getAttribute('style')).toMatch(/--faency-/);
+    expect(faencyStyles()).toContain('{margin-top:8px !important}');
   });
 
   it('moves css with selectors to a stylesheet rule matched by a marker', () => {

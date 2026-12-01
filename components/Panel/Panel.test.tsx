@@ -42,8 +42,8 @@ describe('Panel', () => {
     );
     const panel = container.firstChild as HTMLElement;
 
-    expect(panel.style.padding).toBe('20px');
-    expect(panel.style.margin).toBe('8px');
+    expect(panel.style.padding).toBe('var(--space-4)');
+    expect(panel.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -59,7 +59,7 @@ describe('Panel', () => {
 
     expect(panel.style.backgroundColor).toBe('blue');
     expect(panel.style.padding).toBe('30px');
-    expect(panel.style.margin).toBe('8px');
+    expect(panel.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

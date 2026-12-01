@@ -3,7 +3,7 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { tokens } from '@/styles/tokens.css';
 
-import { elevationVariants } from '@/components/Elevation/Elevation.css';
+import { elevationVariants } from '@/components/Elevation/elevationVariants';
 import { overlay } from '@/components/Overlay/Overlay.css';
 
 export const dialogOverlay = style([

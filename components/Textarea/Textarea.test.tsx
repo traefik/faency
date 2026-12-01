@@ -15,7 +15,7 @@ describe('Textarea', () => {
 
     const root = screen.getByRole('textbox', { name: 'Notes' }).parentElement?.parentElement;
     expect(root).not.toHaveAttribute('class');
-    expect(root).toHaveStyle({ marginTop: '8px' });
+    expect(root).toHaveStyle({ marginTop: 'var(--space-2)' });
   });
 
   it('should render as textarea element', () => {
@@ -105,8 +105,8 @@ describe('Textarea', () => {
     const { container } = renderWithTheme(<Textarea css={{ padding: '$4', margin: '$2' }} />);
     const textarea = container.querySelector('textarea') as HTMLElement;
 
-    expect(textarea.style.padding).toBe('20px');
-    expect(textarea.style.margin).toBe('8px');
+    expect(textarea.style.padding).toBe('var(--space-4)');
+    expect(textarea.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -120,15 +120,15 @@ describe('Textarea', () => {
 
     expect(textarea.style.backgroundColor).toBe('blue');
     expect(textarea.style.padding).toBe('30px');
-    expect(textarea.style.margin).toBe('8px');
+    expect(textarea.style.margin).toBe('var(--space-2)');
   });
 
   it('should apply rootCss prop styles to root wrapper', () => {
     const { container } = renderWithTheme(<Textarea rootCss={{ p: '$4', m: '$2' }} />);
     const root = container.firstChild as HTMLElement;
 
-    expect(root.style.padding).toBe('20px');
-    expect(root.style.margin).toBe('8px');
+    expect(root.style.padding).toBe('var(--space-4)');
+    expect(root.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

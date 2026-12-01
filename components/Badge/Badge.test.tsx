@@ -113,8 +113,8 @@ describe('Badge', () => {
     );
     const badge = container.firstChild as HTMLElement;
 
-    expect(badge.style.padding).toBe('20px');
-    expect(badge.style.margin).toBe('8px');
+    expect(badge.style.padding).toBe('var(--space-4)');
+    expect(badge.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -130,7 +130,7 @@ describe('Badge', () => {
 
     expect(badge.style.backgroundColor).toBe('blue');
     expect(badge.style.padding).toBe('30px');
-    expect(badge.style.margin).toBe('8px');
+    expect(badge.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

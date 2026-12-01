@@ -200,7 +200,14 @@ It also takes selectors, `@media …` queries and these breakpoints:
 />
 ```
 
-With plain properties only, the `css` prop becomes inline styles. With a selector or breakpoint, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. With server rendering, that rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
+With plain properties only, the `css` prop becomes inline styles. With a selector, breakpoint or `!important`, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. Tokens become the same CSS variables either way, also inside longer values such as `'1px solid $gray6'`, so [token overrides](#overriding-tokens) apply. An unknown token is left as written, and logs a warning outside production.
+
+A few things to know:
+
+- A key that starts with `:` applies to the element itself: `':hover'` is the same as `'&:hover'`. A key that contains `&`, such as `':focus-within > &'`, is used as written.
+- Every distinct object adds a rule, kept until the page unloads. Pass values that change often, such as a measured width or an animation step, through `style` instead.
+- The rule is more specific than a component's own class, but a component's state selectors, such as Button's `:hover:active`, can still win over a plain property in it.
+- With server rendering, the rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
 
 ### Shorthands
 
@@ -395,7 +402,7 @@ The [Token Overrides story](https://traefik.github.io/faency/?path=/docs/theme-s
 For variants, styles shared across components, or styles that must be in the page before it loads, write [vanilla-extract](https://vanilla-extract.style) styles in your app's `.css.ts` files. They are turned into a static stylesheet at build time.
 
 1. Install `@vanilla-extract/css` (and `@vanilla-extract/recipes` for variants) plus the bundler plugin for your app: `@vanilla-extract/vite-plugin`, `@vanilla-extract/next-plugin`, `@vanilla-extract/webpack-plugin`…
-2. In `.css.ts` files, import from `@traefik-labs/faency/vanilla`, not from `@traefik-labs/faency`. It holds only the design system values and helpers, so your build does not load React or the components.
+2. In `.css.ts` files, import from `@traefik-labs/faency/vanilla`, not from `@traefik-labs/faency`. It holds only the design system values and helpers, so your build does not load React or the components. It imports the theme CSS, so load it through the vanilla-extract plugin or a bundler, not plain Node.
 
 `@traefik-labs/faency/vanilla` exports:
 
@@ -405,12 +412,13 @@ For variants, styles shared across components, or styles that must be in the pag
 | `themes`, `lightTheme`, `darkTheme`              | Theme classes, `themes.<mode>.<primaryColor>`                                       |
 | `breakpoints`, `breakpointWidths`                | Media queries, such as `breakpoints.laptop`, and their widths in pixels             |
 | `lightColors`, `darkColors`                      | Raw color values, such as `lightColors.orange11`                                    |
+| `elevationVariants`                              | Background and shadow per elevation level, such as `elevationVariants[4]`           |
 | `styleRule`, `globalStyleRules`, `keyframesRule` | Write `style()`, `globalStyle()` and `keyframes()` rules with Faency shorthands     |
 | `resolveTokens`                                  | Replaces `$token` references in a single CSS value                                  |
 
 ### `styleRule`
 
-`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style, with tokens (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors such as `'&:hover'` or `'.parent &'`, and breakpoints such as `'@laptop'`.
+`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style, with tokens (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors such as `'&:hover'` or `'.parent &'`, and breakpoints such as `'@laptop'`. An unknown token throws, so a typo fails the build instead of shipping invalid CSS. Inside `vars`, other `$` text is kept as written.
 
 A nested selector must target the element being styled: vanilla-extract does not allow styling children from a `style()`, so give those their own `globalStyle()`.
 

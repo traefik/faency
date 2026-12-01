@@ -78,16 +78,16 @@ describe('Skeleton', () => {
     const { container } = renderWithTheme(<Skeleton css={{ width: '$6', height: '$5' }} />);
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.width).toBe('32px');
-    expect(skeleton.style.height).toBe('24px');
+    expect(skeleton.style.width).toBe('var(--sizes-6)');
+    expect(skeleton.style.height).toBe('var(--sizes-5)');
   });
 
   it('should apply CSS prop with size shorthand', () => {
     const { container } = renderWithTheme(<Skeleton css={{ size: '$6' }} />);
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.width).toBe('32px');
-    expect(skeleton.style.height).toBe('32px');
+    expect(skeleton.style.width).toBe('var(--sizes-6)');
+    expect(skeleton.style.height).toBe('var(--sizes-6)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -101,7 +101,7 @@ describe('Skeleton', () => {
 
     expect(skeleton.style.backgroundColor).toBe('red');
     expect(skeleton.style.width).toBe('100px');
-    expect(skeleton.style.height).toBe('24px');
+    expect(skeleton.style.height).toBe('var(--sizes-5)');
   });
 
   it('should forward ref correctly', () => {

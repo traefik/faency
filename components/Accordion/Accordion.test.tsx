@@ -139,9 +139,9 @@ describe('Accordion', () => {
     renderAccordion({ css: { px: '$3' }, style: { color: 'red' } }, { css: { m: '$2' } });
     const trigger = screen.getByRole('button', { name: 'One' });
 
-    expect(trigger.style.paddingLeft).toBe('16px');
+    expect(trigger.style.paddingLeft).toBe('var(--space-3)');
     expect(trigger.style.color).toBe('red');
-    expect(screen.getByTestId('root').style.margin).toBe('8px');
+    expect(screen.getByTestId('root').style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -149,7 +149,7 @@ describe('Accordion', () => {
     const trigger = screen.getByRole('button', { name: 'One' });
 
     expect(trigger.style.paddingLeft).toBe('30px');
-    expect(trigger.style.paddingTop).toBe('4px');
+    expect(trigger.style.paddingTop).toBe('var(--space-1)');
   });
 
   it('should forward refs', () => {

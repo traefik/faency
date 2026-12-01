@@ -231,7 +231,7 @@ describe('DropdownMenu', () => {
     expect(ref.current).toBe(trigger);
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(trigger.className).toContain('custom-trigger');
-    expect(trigger.style.margin).toBe('8px');
+    expect(trigger.style.margin).toBe('var(--space-2)');
 
     await userEvent.click(trigger);
     expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -288,10 +288,10 @@ describe('DropdownMenu', () => {
     );
     const menu = screen.getByRole('menu');
 
-    expect(menu.style.padding).toBe('20px');
-    expect(menu.style.margin).toBe('8px');
-    expect(screen.getByRole('menuitem').style.padding).toBe('20px');
-    expect(screen.getByRole('separator').style.margin).toBe('8px');
+    expect(menu.style.padding).toBe('var(--space-4)');
+    expect(menu.style.margin).toBe('var(--space-2)');
+    expect(screen.getByRole('menuitem').style.padding).toBe('var(--space-4)');
+    expect(screen.getByRole('separator').style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -305,7 +305,7 @@ describe('DropdownMenu', () => {
     const menu = screen.getByRole('menu');
 
     expect(menu.style.padding).toBe('30px');
-    expect(menu.style.margin).toBe('8px');
+    expect(menu.style.margin).toBe('var(--space-2)');
     expect(menu.style.backgroundColor).toBe('blue');
   });
 

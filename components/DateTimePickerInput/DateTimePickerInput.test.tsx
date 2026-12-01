@@ -81,8 +81,8 @@ describe('DateTimePickerInput', () => {
     const ref = createRef<HTMLDivElement>();
     renderWithTheme(<DateTimePickerInput ref={ref} css={{ padding: '$4', margin: '$2' }} />);
 
-    expect(ref.current?.style.padding).toBe('20px');
-    expect(ref.current?.style.margin).toBe('8px');
+    expect(ref.current?.style.padding).toBe('var(--space-4)');
+    expect(ref.current?.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -97,7 +97,7 @@ describe('DateTimePickerInput', () => {
 
     expect(ref.current?.style.backgroundColor).toBe('blue');
     expect(ref.current?.style.padding).toBe('30px');
-    expect(ref.current?.style.margin).toBe('8px');
+    expect(ref.current?.style.margin).toBe('var(--space-2)');
   });
 
   it('should apply inputCSS and inputProps to the input', () => {
@@ -115,7 +115,7 @@ describe('DateTimePickerInput', () => {
     const inputWrapper = input.parentElement as HTMLElement;
     expect(inputWrapper).toHaveClass('custom-input');
     expect(inputWrapper.style.width).toBe('100%');
-    expect(inputWrapper.style.margin).toBe('8px');
+    expect(inputWrapper.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the wrapper div', () => {

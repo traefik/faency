@@ -1,8 +1,10 @@
+import { warnOnce } from '@/utils/warnOnce';
+
 import { tokens } from './tokens.css';
 
 /**
  * Resolves `$name` to the token (a CSS variable, so overrides apply), then to the theme color.
- * Anything else, or an unknown name, is returned as is.
+ * Anything else is returned as is; an unknown name also logs a warning.
  */
 export const resolveColor = (value: string, colors?: Record<string, unknown>): string => {
   if (!value.startsWith('$')) return value;
@@ -16,5 +18,7 @@ export const resolveColor = (value: string, colors?: Record<string, unknown>): s
   if (typeof token === 'string') return token;
 
   const color = colors?.[name];
-  return typeof color === 'string' ? color : value;
+  if (typeof color === 'string') return color;
+  warnOnce(`Faency: unknown color token "${value}".`);
+  return value;
 };

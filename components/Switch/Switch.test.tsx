@@ -50,8 +50,8 @@ describe('Switch', () => {
     renderWithTheme(<Switch aria-label="Styled" css={{ padding: '$4', margin: '$2' }} />);
 
     const control = screen.getByRole('switch');
-    expect(control.style.padding).toBe('20px');
-    expect(control.style.margin).toBe('8px');
+    expect(control.style.padding).toBe('var(--space-4)');
+    expect(control.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -66,7 +66,7 @@ describe('Switch', () => {
     const control = screen.getByRole('switch');
     expect(control.style.backgroundColor).toBe('blue');
     expect(control.style.padding).toBe('30px');
-    expect(control.style.margin).toBe('8px');
+    expect(control.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the button', () => {

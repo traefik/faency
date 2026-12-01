@@ -70,8 +70,8 @@ describe('Bubble', () => {
     const { container } = renderWithTheme(<Bubble css={{ padding: '$4', margin: '$2' }} />);
     const bubble = container.firstChild as HTMLElement;
 
-    expect(bubble.style.padding).toBe('20px');
-    expect(bubble.style.margin).toBe('8px');
+    expect(bubble.style.padding).toBe('var(--space-4)');
+    expect(bubble.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -85,7 +85,7 @@ describe('Bubble', () => {
 
     expect(bubble.style.backgroundColor).toBe('blue');
     expect(bubble.style.padding).toBe('30px');
-    expect(bubble.style.margin).toBe('8px');
+    expect(bubble.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

@@ -100,8 +100,8 @@ describe('Blockquote', () => {
     );
     const blockquote = container.querySelector('blockquote') as HTMLElement;
 
-    expect(blockquote.style.padding).toBe('20px');
-    expect(blockquote.style.margin).toBe('8px');
+    expect(blockquote.style.padding).toBe('var(--space-4)');
+    expect(blockquote.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -117,7 +117,7 @@ describe('Blockquote', () => {
 
     expect(blockquote.style.backgroundColor).toBe('blue');
     expect(blockquote.style.padding).toBe('30px');
-    expect(blockquote.style.margin).toBe('8px');
+    expect(blockquote.style.margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

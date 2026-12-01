@@ -5,7 +5,7 @@ import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
-import { elevationVariants } from '@/components/Elevation/Elevation.css';
+import { elevationVariants } from '@/components/Elevation/elevationVariants';
 
 const open = keyframes({
   from: { height: 0 },

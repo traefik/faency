@@ -98,8 +98,8 @@ describe('Select', () => {
     renderWithTheme(<Types css={{ padding: '$4', margin: '$2' }} />);
 
     const trigger = screen.getByRole('combobox');
-    expect(trigger.style.padding).toBe('20px');
-    expect(trigger.style.margin).toBe('8px');
+    expect(trigger.style.padding).toBe('var(--space-4)');
+    expect(trigger.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -113,7 +113,7 @@ describe('Select', () => {
     const trigger = screen.getByRole('combobox');
     expect(trigger.style.backgroundColor).toBe('blue');
     expect(trigger.style.padding).toBe('30px');
-    expect(trigger.style.margin).toBe('8px');
+    expect(trigger.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the trigger', () => {

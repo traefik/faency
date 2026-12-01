@@ -93,8 +93,8 @@ describe('IconButton', () => {
     );
     const button = getByRole('button');
 
-    expect(button.style.padding).toBe('20px');
-    expect(button.style.margin).toBe('8px');
+    expect(button.style.padding).toBe('var(--space-4)');
+    expect(button.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -110,7 +110,7 @@ describe('IconButton', () => {
 
     expect(button.style.backgroundColor).toBe('blue');
     expect(button.style.padding).toBe('30px');
-    expect(button.style.margin).toBe('8px');
+    expect(button.style.margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

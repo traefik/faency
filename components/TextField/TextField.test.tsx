@@ -146,8 +146,8 @@ describe('TextField', () => {
     );
 
     const wrapper = container.firstChild as HTMLElement;
-    expect(wrapper.style.padding).toBe('20px');
-    expect(wrapper.style.margin).toBe('8px');
+    expect(wrapper.style.padding).toBe('var(--space-4)');
+    expect(wrapper.style.margin).toBe('var(--space-2)');
   });
 
   it('should pass through HTML attributes', () => {

@@ -218,6 +218,7 @@ function createBaseColors(colors: typeof lightColors | typeof darkColors) {
 // Helper functions to generate button theme colors based on primary color
 function getButtonLightColors(primaryColorName: string) {
   return {
+    buttonPrimaryBg: tokens.colors.primary,
     buttonPrimaryFocusBorder: lightColors[`${primaryColorName}A6`],
     buttonPrimaryFocusBg: tinycolor(lightColors[`${primaryColorName}9`]).lighten(10).toHslString(),
     buttonPrimaryGhostHoverText: lightColors.deepBlue9,
@@ -232,6 +233,7 @@ function getButtonLightColors(primaryColorName: string) {
 
 function getButtonDarkColors(primaryColorName: string) {
   return {
+    buttonPrimaryBg: tokens.colors.primary,
     buttonPrimaryFocusBorder: darkColors[`${primaryColorName}A12`],
     buttonPrimaryFocusBg: tinycolor(darkColors[`${primaryColorName}9`]).lighten(10).toHslString(),
     buttonPrimaryGhostHoverText: tinycolor(darkColors[`${primaryColorName}9`])

@@ -51,8 +51,8 @@ describe('Heading', () => {
       const { container } = renderWithTheme(<H1 css={{ padding: '$4', margin: '$2' }}>Heading</H1>);
       const h1 = container.querySelector('h1') as HTMLElement;
 
-      expect(h1.style.padding).toBe('20px');
-      expect(h1.style.margin).toBe('8px');
+      expect(h1.style.padding).toBe('var(--space-4)');
+      expect(h1.style.margin).toBe('var(--space-2)');
     });
 
     it('should render polymorphically as different element', () => {
@@ -158,7 +158,7 @@ describe('Heading', () => {
       const { container } = renderWithTheme(<H5 css={{ padding: '$2' }}>Heading</H5>);
       const h5 = container.querySelector('h5') as HTMLElement;
 
-      expect(h5.style.padding).toBe('8px');
+      expect(h5.style.padding).toBe('var(--space-2)');
     });
 
     it('should forward ref correctly', () => {
@@ -182,7 +182,7 @@ describe('Heading', () => {
       const { container } = renderWithTheme(<H6 css={{ margin: '$1' }}>Heading</H6>);
       const h6 = container.querySelector('h6') as HTMLElement;
 
-      expect(h6.style.margin).toBe('4px');
+      expect(h6.style.margin).toBe('var(--space-1)');
     });
 
     it('should forward ref correctly', () => {

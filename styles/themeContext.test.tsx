@@ -44,6 +44,19 @@ describe('FaencyProvider', () => {
     window.matchMedia = originalMatchMedia;
   });
 
+  it('renders without matchMedia, as in jsdom', () => {
+    // @ts-expect-error jsdom has no matchMedia.
+    delete window.matchMedia;
+
+    expect(() =>
+      render(
+        <FaencyProvider>
+          <span />
+        </FaencyProvider>,
+      ),
+    ).not.toThrow();
+  });
+
   it('follows the system theme and its changes', () => {
     const setSystemDark = mockSystemTheme(true);
     render(

@@ -223,7 +223,7 @@ describe('SplitLayout', () => {
     expect(mainPane().style.position).toBe('sticky');
     expect(mainPane().style.top).toBe('16px');
     expect(asidePane().style.position).toBe('sticky');
-    expect(asidePane().style.top).toBe('32px');
+    expect(asidePane().style.top).toBe('var(--space-6)');
   });
 
   it('stacks below the breakpoint: no separator, no fixed width, no sticky', () => {
@@ -292,10 +292,10 @@ describe('SplitLayout', () => {
     const rootEl = screen.getByTestId('root');
 
     expect(rootEl.className).toContain('custom-root');
-    expect(rootEl.style.marginTop).toBe('8px');
+    expect(rootEl.style.marginTop).toBe('var(--space-2)');
     expect(rootEl.style.marginLeft).toBe('4px');
     expect(mainPane().className).toContain('custom-main');
-    expect(mainPane().style.padding).toBe('16px');
+    expect(mainPane().style.padding).toBe('var(--space-3)');
     expect(asidePane().className).toContain('custom-aside');
     expect(asideWidth()).toBe('200px');
     expect(asidePane()).toHaveAttribute('aria-label', 'Preview');

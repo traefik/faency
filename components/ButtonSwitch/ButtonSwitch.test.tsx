@@ -53,8 +53,8 @@ describe('ButtonSwitch', () => {
       );
       const containerElement = container.firstChild as HTMLElement;
 
-      expect(containerElement.style.padding).toBe('20px');
-      expect(containerElement.style.margin).toBe('8px');
+      expect(containerElement.style.padding).toBe('var(--space-4)');
+      expect(containerElement.style.margin).toBe('var(--space-2)');
     });
 
     it('should merge style and css props correctly', () => {
@@ -71,7 +71,7 @@ describe('ButtonSwitch', () => {
 
       expect(containerElement.style.backgroundColor).toBe('blue');
       expect(containerElement.style.padding).toBe('30px');
-      expect(containerElement.style.margin).toBe('8px');
+      expect(containerElement.style.margin).toBe('var(--space-2)');
     });
 
     it('should handle single type', () => {
@@ -212,8 +212,8 @@ describe('ButtonSwitch', () => {
       );
       const item = getByRole('radio');
 
-      expect(item.style.padding).toBe('20px');
-      expect(item.style.margin).toBe('8px');
+      expect(item.style.padding).toBe('var(--space-4)');
+      expect(item.style.margin).toBe('var(--space-2)');
     });
 
     it('should merge style and css props correctly', () => {
@@ -232,7 +232,7 @@ describe('ButtonSwitch', () => {
 
       expect(item.style.backgroundColor).toBe('blue');
       expect(item.style.padding).toBe('30px');
-      expect(item.style.margin).toBe('8px');
+      expect(item.style.margin).toBe('var(--space-2)');
     });
 
     it('should handle disabled state', () => {

@@ -90,8 +90,8 @@ describe('Text', () => {
     const { container } = renderWithTheme(<Text css={{ padding: '$4', margin: '$2' }}>Text</Text>);
     const span = container.querySelector('span') as HTMLElement;
 
-    expect(span.style.padding).toBe('20px');
-    expect(span.style.margin).toBe('8px');
+    expect(span.style.padding).toBe('var(--space-4)');
+    expect(span.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -104,7 +104,7 @@ describe('Text', () => {
 
     expect(span.style.color).toBe('blue');
     expect(span.style.padding).toBe('30px');
-    expect(span.style.margin).toBe('8px');
+    expect(span.style.margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

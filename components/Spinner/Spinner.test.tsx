@@ -85,7 +85,7 @@ describe('Spinner', () => {
     const spinner = screen.getByTestId('spinner');
 
     expect(spinner.className).toContain('custom');
-    expect(spinner.style.marginTop).toBe('8px');
+    expect(spinner.style.marginTop).toBe('var(--space-2)');
     expect(spinner.style.color).toBe('rgb(255, 0, 0)');
     expect(spinner.style.marginLeft).toBe('4px');
   });

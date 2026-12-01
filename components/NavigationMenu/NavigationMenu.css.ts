@@ -3,7 +3,7 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { tokens } from '@/styles/tokens.css';
 
-import { elevationVariants } from '@/components/Elevation/Elevation.css';
+import { elevationVariants } from '@/components/Elevation/elevationVariants';
 import { navigationItem } from '@/components/Navigation/Navigation.css';
 import { panelStyle } from '@/components/Panel/Panel.css';
 

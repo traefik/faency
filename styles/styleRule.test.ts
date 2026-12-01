@@ -76,6 +76,16 @@ describe('resolveTokens', () => {
     expect(resolveTokens('padding', '$$local')).toBe('$$local');
     expect(resolveTokens('color', 'red')).toBe('red');
   });
+
+  it('should report unknown tokens outside quotes', () => {
+    const onUnknownToken = jest.fn();
+
+    expect(resolveTokens('border', '1px solid $nope', onUnknownToken)).toBe('1px solid $nope');
+    resolveTokens('content', '"$quoted" $primary', onUnknownToken);
+
+    expect(onUnknownToken).toHaveBeenCalledTimes(1);
+    expect(onUnknownToken).toHaveBeenCalledWith('$nope', 'border');
+  });
 });
 
 describe('styleRule', () => {
@@ -238,6 +248,33 @@ describe('styleRule', () => {
   it('should name the replacements for the removed bp1–bp4 breakpoints', () => {
     expect(() => styleRule({ '@bp2': { p: '$2' } })).toThrow('"@bp2" was removed. Use "@mobile"');
   });
+
+  it('should reject unknown tokens', () => {
+    expect(() => styleRule({ bc: '$selectFocusBg' })).toThrow(
+      'unknown token "$selectFocusBg" in "bc"',
+    );
+    expect(() => styleRule({ '&:hover': { border: '1px solid $nope' } })).toThrow(
+      'unknown token "$nope" in "border"',
+    );
+    expect(styleRule({ content: '"$label"' })).toEqual({ content: '"$label"' });
+  });
+
+  it('should use a `:` key that contains `&` as written', () => {
+    expect(styleRule({ ':focus > &': { c: 'red' }, ':hover': { c: 'blue' } })).toEqual({
+      selectors: { ':focus > &': { color: 'red' }, '&:hover': { color: 'blue' } },
+    });
+  });
+
+  it('should resolve bare font size and weight names', () => {
+    expect(styleRule({ fontSize: '3', fontWeight: 'medium' })).toEqual({
+      fontSize: 'var(--font-size-3)',
+      fontWeight: 'var(--font-weight-medium)',
+    });
+    expect(styleRule({ fontSize: '0', fontWeight: 'normal' })).toEqual({
+      fontSize: '0',
+      fontWeight: 'normal',
+    });
+  });
 });
 
 describe('globalStyleRules', () => {
@@ -310,6 +347,12 @@ describe('globalStyleRules', () => {
     ).toEqual([['body', { color: 'blue', '@media': { '(min-width: 768px)': { color: 'red' } } }]]);
   });
 
+  it('should use a `:` key that contains `&` as written', () => {
+    expect(globalStyleRules({ '.slot': { ':focus > &': { c: 'white' } } })).toEqual([
+      [':focus > .slot', { color: 'white' }],
+    ]);
+  });
+
   it('should nest descendant selectors', () => {
     expect(globalStyleRules({ '.list': { '& > li': { mb: '$2' }, span: { c: 'red' } } })).toEqual([
       ['.list > li', { marginBottom: 'var(--space-2)' }],
@@ -346,5 +389,9 @@ describe('keyframesRule', () => {
 
   it('should reject nested rules', () => {
     expect(() => keyframesRule({ from: { '&:hover': { c: 'red' } } })).toThrow('cannot nest');
+  });
+
+  it('should reject unknown tokens', () => {
+    expect(() => keyframesRule({ to: { c: '$nope' } })).toThrow('unknown token "$nope"');
   });
 });

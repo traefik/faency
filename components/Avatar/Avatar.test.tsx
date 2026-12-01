@@ -99,7 +99,7 @@ describe('Avatar', () => {
     );
     const avatarRoot = container.firstChild as HTMLElement;
 
-    expect(avatarRoot.style.margin).toBe('8px');
+    expect(avatarRoot.style.margin).toBe('var(--space-2)');
     expect(avatarRoot.style.alignSelf).toBe('center');
     expect(avatarRoot.style.border).toBe('1px solid blue');
     expect(avatarRoot.style.padding).toBe('30px');

@@ -23,9 +23,10 @@ Apps on the Stitches components, in addition:
 
 6. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
 7. [Check the `css` prop changes](#the-css-prop)
-8. [Replace `asChild` with `as`](#aschild-becomes-as)
-9. [Rewrite `Select`](#select) for the Radix-based version
-10. Apply the [component changes](#component-changes) for the components you use
+8. [Replace the Stitches variable names](#token-variables) (`var(--colors-primary)`, `--radii-button`…) and the [removed component tokens](#removed-exports)
+9. [Replace `asChild` with `as`](#aschild-becomes-as)
+10. [Rewrite `Select`](#select) for the Radix-based version
+11. Apply the [component changes](#component-changes) for the components you use, and the [type changes](#type-changes)
 
 The component changes compare v14 to the Stitches components. The `*Vanilla` components already had most of these APIs in v13, but check the sections for the components you use.
 
@@ -95,7 +96,24 @@ Jest loads the CommonJS build by default and needs no change.
 
 - `useColorScheme`: use `useFaencyTheme`
 - `StyledContent` (the dialog content without the close button): use `<DialogContent noCloseIcon>`
-- `panelStyles` → `<Panel>`, `elevationVariants` → `<Elevation>` or `<Card elevation>`, `overlayStyles` → `<Overlay>`
+- `panelStyles` → `<Panel>`, `overlayStyles` → `<Overlay>`
+- `elevationVariants` moved to `@traefik-labs/faency/vanilla`. It now holds plain style objects (`backgroundColor` and `boxShadow` per level) for your `.css.ts` files, such as `style(elevationVariants[4])` for a third-party menu. For your own elements, use `<Elevation>` or `<Card elevation>`.
+- Stitches component tokens, used as `$name` in `css` or as `--colors-name` overrides. Use the v14 token where there is one, otherwise the v13 value:
+
+  | Token                         | v13 value (light / dark)                    | v14               |
+  | ----------------------------- | ------------------------------------------- | ----------------- |
+  | `selectFocusBg`               | `inputFocusBg`                              | `$inputFocusBg`   |
+  | `accordionBackground`         | `white` / `$deepBlue2`                      | `$cardBackground` |
+  | `linkBlueHoverTextDecoration` | `$blue11`                                   | `$blue11`         |
+  | `cardBorder`                  | `$deepBlue3`                                | `$deepBlue3`      |
+  | `cardGhostBackground`         | `$deepBlue2` / `$deepBlue1`                 |                   |
+  | `cardShadow`                  | `rgba(0,0,0,.1)` / `transparent`            |                   |
+  | `checkboxIndicatorDisabledBg` | primary color at 60% opacity / `$deepBlue1` |                   |
+  | `radioDisabledBorder`         | `$deepBlue5` / `$deepBlue4`                 |                   |
+  | `radioHoverBg`                | `transparent` / `$deepBlue3`                |                   |
+
+  For a value that differs per mode, set it per theme class as in [Overriding Tokens](./USER_GUIDE.md#overriding-tokens), or pick it from `useFaencyTheme().resolvedTheme`. `@dark` / `@light` follow the system setting, not the app's theme. `buttonPrimaryBg` is kept: it defaults to `primary`, and overriding it changes the primary button without changing the brand color.
+
 - Color tokens `background`, `foreground`, `muted`, `mutedForeground`, `card`, `cardForeground`, `popover`, `popoverForeground`, `border`, `input`, `accent`, `accentForeground`, `destructive`, `destructiveForeground` and `ring` (in `vanillaTokens`, `$background`-style `css` values and `useFaencyTheme().colors`): no component used them and their values weren't from the Faency palette. Use `contentBg`, `cardBackground`, `textSubtle`, `divider`, `focusOutline`, or a `tone*` token instead.
 - `RowLink`, `rowLinkRowStyles`, `rowLinkTableStyles`: use the `href` prop on `Tr` / `AriaTr` to link a row. A `RowLink` placed in a cell becomes `linkCell` (that cell's index) and `linkOverlay={false}` (for `overlay={false}`). `linkAs` receives `href`, so wrap a link that takes `to`, such as react-router's:
 
@@ -186,6 +204,21 @@ const Container = (props) => <Flex className={container} {...props} />;
 
 `styleRule()` cannot style children (`'& > div'`, `'&:hover span'`): vanilla-extract requires a `style()` selector to target the element itself. Give those their own `globalStyle()`, as in the user guide example.
 
+A Stitches `css()` class with child selectors, applied to an element you don't render (such as a third-party component's class names), can be ported unchanged with `globalStyleRules()`:
+
+```ts
+// Before
+export const selectStyles = css({ '& .react-select__menu': { bc: '$04dp' } });
+
+// After: in a .css.ts file
+export const selectStyles = style({});
+globalStyleRules({ [`.${selectStyles}`]: { '& .react-select__menu': { bc: '$04dp' } } }).forEach(
+  ([selector, rule]) => globalStyle(selector, rule),
+);
+```
+
+`styleRule()`, `globalStyleRules()` and `keyframesRule()` throw on an unknown token, so tokens removed in v14 fail the build instead of producing invalid CSS.
+
 Breakpoints now always override the plain declarations of the same selector, as vanilla-extract writes `@media` rules last. With Stitches, a plain declaration written after a breakpoint won and made the breakpoint dead: `{ '@tablet': { color: 'red' }, color: 'blue' }` was blue everywhere, and is now red from 768px. Remove such dead breakpoints when migrating.
 
 #### The `css` Prop
@@ -199,14 +232,29 @@ The `css` prop takes the same keys as before: properties, shorthands, tokens, se
 It is now applied in one of two ways:
 
 - **Plain properties only:** inline styles, so a stylesheet class can't override them without `!important`.
-- **With a selector, breakpoint or nested object:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties.
+- **With a selector, breakpoint, nested object or `!important`:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties.
+
+Both resolve tokens the same way: to CSS variables, also inside longer values such as `'1px solid $gray6'`, so token overrides apply.
 
 Other changes:
 
 - Breakpoints always override the plain declarations of the same selector, as in vanilla-extract. With Stitches, `{ '@tablet': { color: 'red' }, color: 'blue' }` was blue everywhere; it is now red from 768px.
+- A key that starts with `:` and has no `&` now applies to the element itself: `':hover'` is `'&:hover'`. In Stitches it was a descendant selector (`.c-x :hover`), so check keys such as `':before'` or `':first-child'` that relied on it, and write `'& :first-child'` to keep the old target. A key that contains `&`, such as `':focus > &'`, is used as written.
 - Only the [breakpoints](#breakpoints), `@hover`, `@motion`, `@dark`, `@light` and `@media …` are supported. Other at-rules, such as `@supports`, log a warning outside production and the object falls back to inline styles.
-- In inline styles, tokens inside a longer value (`'1px solid $gray6'`, `'$2 $3'`) are left as written. Add a selector or use separate properties (`py`, `px`) where you need them resolved.
+- An unknown token, such as one removed in v14, is left as written and logs a warning outside production.
+- In v13, the `*Vanilla` components' inline styles used fixed pixel values for `$space`, `$sizes` and `$radii`. They are now CSS variables, so token overrides such as `radii.button` apply to them.
+- Each distinct object adds a rule that stays until the page unloads. Pass values that change often, such as a measured width, through `style`.
 - With server rendering, the rule is written in the browser, so a breakpoint style applies only after the page loads. Use a `className` for layout that must be right on the first paint.
+
+#### Token Variables
+
+Stitches named its CSS variables after the tokens (`--colors-primary`, `--radii-button`). vanilla-extract generates the names at build time, so raw `var(--colors-primary)` values and plain-CSS overrides such as `--colors-buttonPrimaryText: …` no longer apply, without any error.
+
+- In `css` and `styleRule()`, write the token instead: `'$primary'`, or `'1px solid $primary'`.
+- In other code, use `tokens.colors.primary`, which is the `var(…)` reference.
+- To override tokens, follow [Overriding Tokens](./USER_GUIDE.md#overriding-tokens): `globalStyle` on `body.${themes.<mode>.<primaryColor>}` with `vars`.
+
+Search the app for `--colors-`, `--space-`, `--radii-`, `--sizes-` and `--fontSizes-`.
 
 #### Breakpoints
 
@@ -536,6 +584,11 @@ Its larger text size now applies from 1024px up. It used to apply only between 9
 | Focus ring        | on any focus, including mouse clicks  | on keyboard focus only      |
 
 Where a size `1` switch relied on its built-in margin, add `css={{ m: '$2' }}` or space it from its parent layout, e.g. a `Flex` with `gap`.
+
+#### Type Changes
+
+- Variant props accept their listed values only, as a number or a string (`size={3}` or `size="3"`), not any `number`. Type a variable passed to them from the component, such as `ComponentProps<typeof Text>['size']`.
+- Polymorphic components type the props of their `as` element, such as `<Button as="a" href="…">`. Remove `as any` casts added for the Stitches types.
 
 ---
 

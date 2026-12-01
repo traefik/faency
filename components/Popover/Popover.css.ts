@@ -2,7 +2,7 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { tokens } from '@/styles/tokens.css';
 
-import { elevationVariants } from '@/components/Elevation/Elevation.css';
+import { elevationVariants } from '@/components/Elevation/elevationVariants';
 import { panelStyle } from '@/components/Panel/Panel.css';
 
 export const popoverContentRecipe = recipe({

@@ -92,8 +92,8 @@ describe('Label', () => {
     );
     const label = container.querySelector('label') as HTMLElement;
 
-    expect(label.style.padding).toBe('20px');
-    expect(label.style.margin).toBe('8px');
+    expect(label.style.padding).toBe('var(--space-4)');
+    expect(label.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -106,7 +106,7 @@ describe('Label', () => {
 
     expect(label.style.color).toBe('blue');
     expect(label.style.padding).toBe('30px');
-    expect(label.style.margin).toBe('8px');
+    expect(label.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

@@ -128,6 +128,7 @@ export const tokens = createThemeContract({
     textareaInvalidBorder: null,
     textareaInvalidHoverTint: null,
 
+    buttonPrimaryBg: null,
     buttonPrimaryText: null,
     buttonPrimaryFocusBorder: null,
     buttonPrimaryFocusBg: null,

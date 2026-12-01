@@ -125,7 +125,7 @@ describe('Popover', () => {
     expect(triggerRef.current).toBe(trigger);
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     expect(trigger.className).toContain('custom-trigger');
-    expect(trigger.style.margin).toBe('8px');
+    expect(trigger.style.margin).toBe('var(--space-2)');
 
     await userEvent.click(trigger);
     const close = screen.getByRole('button', { name: 'Close' });
@@ -150,7 +150,7 @@ describe('Popover', () => {
     const anchor = screen.getByTestId('anchor');
     expect(anchor.tagName).toBe('SECTION');
     expect(ref.current).toBe(anchor);
-    expect(anchor.style.padding).toBe('8px');
+    expect(anchor.style.padding).toBe('var(--space-2)');
   });
 
   it('should render with custom className', () => {
@@ -173,8 +173,8 @@ describe('Popover', () => {
     renderWithTheme(<TestPopover defaultOpen css={{ padding: '$4', margin: '$2' }} />);
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.padding).toBe('20px');
-    expect(dialog.style.margin).toBe('8px');
+    expect(dialog.style.padding).toBe('var(--space-4)');
+    expect(dialog.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -188,7 +188,7 @@ describe('Popover', () => {
     const dialog = screen.getByRole('dialog');
 
     expect(dialog.style.padding).toBe('30px');
-    expect(dialog.style.margin).toBe('8px');
+    expect(dialog.style.margin).toBe('var(--space-2)');
     expect(dialog.style.backgroundColor).toBe('blue');
   });
 

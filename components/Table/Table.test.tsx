@@ -119,15 +119,15 @@ describe('Table', () => {
     const td = screen.getByRole('cell');
 
     expect(table.className).toContain('t');
-    expect(table.style.marginTop).toBe('8px');
+    expect(table.style.marginTop).toBe('var(--space-2)');
     expect(table.style.marginLeft).toBe('4px');
     expect(table.querySelector('thead')?.className).toContain('h');
     expect(table.querySelector('tbody')?.className).toContain('b');
     expect(th.className).toContain('th');
-    expect(th.style.padding).toBe('16px');
+    expect(th.style.padding).toBe('var(--space-3)');
     expect(th.style.width).toBe('50%');
     expect(td.className).toContain('td');
-    expect(td.style.padding).toBe('8px');
+    expect(td.style.padding).toBe('var(--space-2)');
   });
 
   it('forwards refs to the native elements', () => {
@@ -330,7 +330,7 @@ describe('Table', () => {
       );
       const [row] = screen.getAllByRole('row');
 
-      expect(row.style.padding).toBe('8px');
+      expect(row.style.padding).toBe('var(--space-2)');
       expect(row.style.color).toBe('red');
     });
 

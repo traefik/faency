@@ -92,8 +92,8 @@ describe('Link', () => {
     );
     const link = screen.getByRole('link');
 
-    expect(link.style.padding).toBe('20px');
-    expect(link.style.margin).toBe('8px');
+    expect(link.style.padding).toBe('var(--space-4)');
+    expect(link.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -109,7 +109,7 @@ describe('Link', () => {
     const link = screen.getByRole('link');
 
     expect(link.style.padding).toBe('30px');
-    expect(link.style.margin).toBe('8px');
+    expect(link.style.margin).toBe('var(--space-2)');
     expect(link.style.color).toBe('blue');
   });
 

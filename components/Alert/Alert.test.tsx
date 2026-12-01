@@ -69,7 +69,7 @@ describe('Alert', () => {
     const alert = container.firstChild as HTMLElement;
 
     expect(alert.style.padding).toBe('30px');
-    expect(alert.style.margin).toBe('8px');
+    expect(alert.style.margin).toBe('var(--space-2)');
   });
 
   it('forwards the ref', () => {

@@ -84,6 +84,24 @@ export default {
   process(sourceText, sourcePath) {
     const normalizedPath = sourcePath.replace(/\\/g, '/');
     const isThemesFile = normalizedPath.includes('/styles/themes.css');
+    const isTokensFile = normalizedPath.includes('/styles/tokens.css');
+
+    if (isTokensFile) {
+      const scales = Array.from(sourceText.matchAll(/^ {2}(\w+): \{/gm), ([, name]) => name);
+      return {
+        code: `
+          // Any token name resolves to var(--<scale>-<name>).
+          const scale = (name) =>
+            new Proxy({}, {
+              get: (target, prop) =>
+                typeof prop === 'string' ? 'var(--' + name + '-' + prop + ')' : undefined,
+            });
+          module.exports = {
+            tokens: Object.fromEntries(${JSON.stringify(scales)}.map((name) => [name, scale(name)])),
+          };
+        `,
+      };
+    }
 
     if (isThemesFile) {
       return {

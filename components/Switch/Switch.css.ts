@@ -4,7 +4,7 @@ import { recipe } from '@vanilla-extract/recipes';
 import { breakpoints } from '@/styles/breakpoints.css';
 import { tokens } from '@/styles/tokens.css';
 
-import { elevationVariants } from '@/components/Elevation/Elevation.css';
+import { elevationVariants } from '@/components/Elevation/elevationVariants';
 
 const THUMB_DIAMETER = 14;
 const THUMB_GAP = 2;

@@ -54,8 +54,8 @@ describe('Image', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('20px');
-    expect(element.style.margin).toBe('8px');
+    expect(element.style.padding).toBe('var(--space-4)');
+    expect(element.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -71,7 +71,7 @@ describe('Image', () => {
 
     expect(element.style.border).toBe('2px solid blue');
     expect(element.style.padding).toBe('30px'); // style overrides css
-    expect(element.style.margin).toBe('8px'); // from css
+    expect(element.style.margin).toBe('var(--space-2)'); // from css
   });
 
   it('should forward ref correctly', () => {
@@ -179,7 +179,7 @@ describe('Image', () => {
     const element = container.firstChild as HTMLElement;
 
     expect(element.nodeName).toBe('DIV');
-    expect(element.style.padding).toBe('20px');
+    expect(element.style.padding).toBe('var(--space-4)');
   });
 
   it('should maintain image attributes when rendered as img with polymorphic typing', () => {

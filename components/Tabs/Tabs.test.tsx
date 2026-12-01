@@ -226,11 +226,11 @@ describe('Tabs', () => {
       </TabsContainer>,
     );
 
-    expect(screen.getByTestId('tabs').style.padding).toBe('20px');
-    expect(screen.getByRole('tablist').style.gap).toBe('8px');
-    expect(screen.getByRole('tab').style.paddingLeft).toBe('16px');
-    expect(screen.getByRole('tab').style.paddingRight).toBe('16px');
-    expect(screen.getByRole('tabpanel').style.margin).toBe('8px');
+    expect(screen.getByTestId('tabs').style.padding).toBe('var(--space-4)');
+    expect(screen.getByRole('tablist').style.gap).toBe('var(--space-2)');
+    expect(screen.getByRole('tab').style.paddingLeft).toBe('var(--space-3)');
+    expect(screen.getByRole('tab').style.paddingRight).toBe('var(--space-3)');
+    expect(screen.getByRole('tabpanel').style.margin).toBe('var(--space-2)');
   });
 
   it('should apply custom styles via style prop', () => {
@@ -251,7 +251,7 @@ describe('Tabs', () => {
     const root = screen.getByTestId('tabs');
 
     expect(root.style.padding).toBe('30px');
-    expect(root.style.margin).toBe('8px');
+    expect(root.style.margin).toBe('var(--space-2)');
     expect(root.style.backgroundColor).toBe('blue');
   });
 

@@ -80,8 +80,8 @@ describe('Card', () => {
     const { container } = renderWithTheme(<Card css={{ padding: '$4', margin: '$2' }}>Card</Card>);
     const card = container.firstChild as HTMLElement;
 
-    expect(card.style.padding).toBe('20px');
-    expect(card.style.margin).toBe('8px');
+    expect(card.style.padding).toBe('var(--space-4)');
+    expect(card.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -97,7 +97,7 @@ describe('Card', () => {
 
     expect(card.style.backgroundColor).toBe('blue');
     expect(card.style.padding).toBe('30px');
-    expect(card.style.margin).toBe('8px');
+    expect(card.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

@@ -187,7 +187,7 @@ describe('Dialog', () => {
     renderWithTheme(<TestDialog defaultOpen css={{ p: '$2', maxWidth: 600 }} />);
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.padding).toBe('8px');
+    expect(dialog.style.padding).toBe('var(--space-2)');
     expect(dialog.style.maxWidth).toBe('600px');
   });
 
@@ -198,7 +198,7 @@ describe('Dialog', () => {
     const dialog = screen.getByRole('dialog');
 
     expect(dialog.style.margin).toBe('30px');
-    expect(dialog.style.padding).toBe('4px');
+    expect(dialog.style.padding).toBe('var(--space-1)');
   });
 
   it('should apply css to the parts', () => {
@@ -213,8 +213,8 @@ describe('Dialog', () => {
     );
 
     expect(screen.getByTestId('overlay').style.zIndex).toBe('10');
-    expect(screen.getByText('Details').style.marginBottom).toBe('16px');
-    expect(screen.getAllByRole('button', { name: 'Close' })[0].style.top).toBe('16px');
+    expect(screen.getByText('Details').style.marginBottom).toBe('var(--space-3)');
+    expect(screen.getAllByRole('button', { name: 'Close' })[0].style.top).toBe('var(--space-3)');
   });
 
   it('should forward ref correctly', () => {

@@ -109,7 +109,7 @@ describe('Tooltip', () => {
 
     expect(ref.current).toHaveClass('custom-tooltip');
     expect(ref.current?.style.padding).toBe('30px');
-    expect(ref.current?.style.margin).toBe('8px');
+    expect(ref.current?.style.margin).toBe('var(--space-2)');
   });
 
   it('passes HTML attributes to the content', () => {
@@ -169,7 +169,7 @@ describe('Tooltip parts', () => {
     const link = screen.getByRole('link', { name: 'Docs' });
     expect(ref.current).toBe(link);
     expect(link).toHaveAttribute('data-state', 'closed');
-    expect(link.style.margin).toBe('8px');
+    expect(link.style.margin).toBe('var(--space-2)');
 
     await userEvent.tab();
     expect(screen.getByRole('tooltip')).toHaveTextContent('Tip');

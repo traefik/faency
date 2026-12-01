@@ -53,8 +53,8 @@ describe('Elevation', () => {
     );
     const elevation = container.firstChild as HTMLElement;
 
-    expect(elevation.style.padding).toBe('20px');
-    expect(elevation.style.margin).toBe('8px');
+    expect(elevation.style.padding).toBe('var(--space-4)');
+    expect(elevation.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -70,7 +70,7 @@ describe('Elevation', () => {
 
     expect(elevation.style.backgroundColor).toBe('blue');
     expect(elevation.style.padding).toBe('30px');
-    expect(elevation.style.margin).toBe('8px');
+    expect(elevation.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

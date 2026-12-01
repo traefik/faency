@@ -49,8 +49,8 @@ describe('Container', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('20px');
-    expect(element.style.margin).toBe('8px');
+    expect(element.style.padding).toBe('var(--space-4)');
+    expect(element.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -66,7 +66,7 @@ describe('Container', () => {
 
     expect(element.style.backgroundColor).toBe('blue');
     expect(element.style.padding).toBe('30px');
-    expect(element.style.margin).toBe('8px');
+    expect(element.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

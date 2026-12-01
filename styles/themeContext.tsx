@@ -29,14 +29,18 @@ interface FaencyProviderProps {
 
 const darkQuery = '(prefers-color-scheme: dark)';
 
+// jsdom has no `matchMedia`.
+const hasMatchMedia = () => typeof window.matchMedia === 'function';
+
 const subscribeToSystemTheme = (onChange: () => void) => {
+  if (!hasMatchMedia()) return () => {};
   const mediaQuery = window.matchMedia(darkQuery);
   mediaQuery.addEventListener('change', onChange);
   return () => mediaQuery.removeEventListener('change', onChange);
 };
 
 const getSystemTheme = (): 'light' | 'dark' =>
-  window.matchMedia(darkQuery).matches ? 'dark' : 'light';
+  hasMatchMedia() && window.matchMedia(darkQuery).matches ? 'dark' : 'light';
 
 const getServerSystemTheme = (): 'light' | 'dark' => 'light';
 

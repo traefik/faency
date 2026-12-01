@@ -64,9 +64,9 @@ describe('Radio', () => {
     const group = screen.getByRole('radiogroup');
     const radio = screen.getByRole('radio', { name: 'Small' });
 
-    expect(group.style.gap).toBe('16px');
+    expect(group.style.gap).toBe('var(--space-3)');
     expect(group.style.padding).toBe('2px');
-    expect(radio.style.marginRight).toBe('24px');
+    expect(radio.style.marginRight).toBe('var(--space-5)');
     expect(radio.style.marginLeft).toBe('3px');
   });
 

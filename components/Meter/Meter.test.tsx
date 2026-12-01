@@ -231,7 +231,7 @@ describe('Meter', () => {
     const meter = container.firstChild as HTMLElement;
 
     expect(meter.className).toContain('custom');
-    expect(meter.style.marginTop).toBe('8px');
+    expect(meter.style.marginTop).toBe('var(--space-2)');
     expect(meter.style.width).toBe('200px');
     expect(meter).toHaveAttribute('data-testid', 'meter');
   });

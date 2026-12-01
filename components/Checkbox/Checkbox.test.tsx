@@ -70,7 +70,7 @@ describe('Checkbox', () => {
   it('should apply CSS prop styles', () => {
     renderWithTheme(<Checkbox aria-label="Accept" css={{ m: '$2' }} />);
 
-    expect(screen.getByRole('checkbox').style.margin).toBe('8px');
+    expect(screen.getByRole('checkbox').style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -84,7 +84,7 @@ describe('Checkbox', () => {
     const checkbox = screen.getByRole('checkbox');
 
     expect(checkbox.style.margin).toBe('30px');
-    expect(checkbox.style.padding).toBe('4px');
+    expect(checkbox.style.padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {

@@ -49,7 +49,7 @@ describe('NavigationContainer', () => {
 
     expect(element).toHaveClass('custom');
     expect(element.style.padding).toBe('30px');
-    expect(element.style.margin).toBe('8px');
+    expect(element.style.margin).toBe('var(--space-2)');
   });
 
   it('should forward ref', () => {
@@ -237,7 +237,7 @@ describe('NavigationItem', () => {
 
     expect(button).toHaveClass('custom');
     expect(button.style.padding).toBe('30px');
-    expect(button.style.margin).toBe('8px');
+    expect(button.style.margin).toBe('var(--space-2)');
   });
 
   it('should pass HTML attributes through', () => {

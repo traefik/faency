@@ -41,8 +41,8 @@ describe('Overlay', () => {
     const { container } = renderWithTheme(<Overlay css={{ p: '$4', m: '$2' }} />);
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('20px');
-    expect(element.style.margin).toBe('8px');
+    expect(element.style.padding).toBe('var(--space-4)');
+    expect(element.style.margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -52,7 +52,7 @@ describe('Overlay', () => {
     const element = container.firstChild as HTMLElement;
 
     expect(element.style.margin).toBe('30px');
-    expect(element.style.padding).toBe('4px');
+    expect(element.style.padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {
