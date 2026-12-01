@@ -200,7 +200,7 @@ It also takes selectors, `@media …` queries and these breakpoints:
 />
 ```
 
-With plain properties only, the `css` prop becomes inline styles. With a selector, breakpoint or `!important`, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. Tokens become the same CSS variables either way, also inside longer values such as `'1px solid $gray6'`, so [token overrides](#overriding-tokens) apply. An unknown token is left as written, and logs a warning outside production.
+With plain properties only, the `css` prop becomes inline styles. With a selector, breakpoint or `!important`, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. That rule beats the component's base styles, but not always its state styles, such as `:hover` or `:focus-visible`: to change those, use the matching selector, such as `'&:focus-visible': { bs: 'none' }`. Tokens become the same CSS variables either way, also inside longer values such as `'1px solid $gray6'`, so [token overrides](#overriding-tokens) apply. An unknown token is left as written, and logs a warning outside production.
 
 A few things to know:
 

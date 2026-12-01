@@ -76,8 +76,14 @@ const toProperty = (name: string): string => {
   return name.startsWith('ms') ? `-${kebab}` : kebab;
 };
 
+// Custom properties stay unitless, as React does inline.
 const toValue = (property: string, value: string | number): string =>
-  typeof value === 'number' && value !== 0 && !UNITLESS.has(property) ? `${value}px` : `${value}`;
+  typeof value === 'number' &&
+  value !== 0 &&
+  !UNITLESS.has(property) &&
+  !property.startsWith('--')
+    ? `${value}px`
+    : `${value}`;
 
 const toDeclarations = ({ vars, ...declarations }: Block['declarations']): string =>
   [

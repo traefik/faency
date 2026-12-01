@@ -54,17 +54,18 @@ describe('toCssRule', () => {
     );
   });
 
-  it('adds px to unitless numbers, except for unitless properties', () => {
+  it('adds px to unitless numbers, except for unitless and custom properties', () => {
     const { marker, cssText } = toCssRule({
       width: 10,
       lineHeight: 1.5,
       zIndex: 2,
       top: 0,
+      '--cols': 3,
       '&:hover': { opacity: 0.5 },
     });
 
     expect(cssText).toBe(
-      `${rootOf(marker)}{width:10px;line-height:1.5;z-index:2;top:0}${rootOf(marker)}:hover{opacity:0.5}`,
+      `${rootOf(marker)}{width:10px;line-height:1.5;z-index:2;top:0;--cols:3}${rootOf(marker)}:hover{opacity:0.5}`,
     );
   });
 

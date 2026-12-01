@@ -232,7 +232,7 @@ The `css` prop takes the same keys as before: properties, shorthands, tokens, se
 It is now applied in one of two ways:
 
 - **Plain properties only:** inline styles, so a stylesheet class can't override them without `!important`.
-- **With a selector, breakpoint, nested object or `!important`:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties.
+- **With a selector, breakpoint, nested object or `!important`:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties. The rule beats the component's base styles, but its plain properties can lose to the component's state styles, such as `:hover` or `:focus-visible`, as they did with Stitches. Set those through the matching selector, such as `'&:focus-visible': { bs: 'none' }`.
 
 Both resolve tokens the same way: to CSS variables, also inside longer values such as `'1px solid $gray6'`, so token overrides apply.
 
