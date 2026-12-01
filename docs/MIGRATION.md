@@ -16,15 +16,16 @@ Every app:
 1. [Wrap the app in `FaencyProvider`](#theme-provider)
 2. [Rename the `*Vanilla` imports](#renamed-exports) and replace the [removed exports](#removed-exports)
 3. [Update the CSS import and the Vitest config](#css-imports)
-4. [Check the visual changes](#visual-changes): line heights and state backgrounds changed for every app
+4. [Replace the `bp1`–`bp4` breakpoints](#breakpoints)
+5. [Check the visual changes](#visual-changes): line heights and state backgrounds changed for every app
 
 Apps on the Stitches components, in addition:
 
-5. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
-6. [Check the `css` prop changes](#the-css-prop)
-7. [Replace `asChild` with `as`](#aschild-becomes-as)
-8. [Rewrite `Select`](#select) for the Radix-based version
-9. Apply the [component changes](#component-changes) for the components you use
+6. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
+7. [Check the `css` prop changes](#the-css-prop)
+8. [Replace `asChild` with `as`](#aschild-becomes-as)
+9. [Rewrite `Select`](#select) for the Radix-based version
+10. Apply the [component changes](#component-changes) for the components you use
 
 The component changes compare v14 to the Stitches components. The `*Vanilla` components already had most of these APIs in v13, but check the sections for the components you use.
 
@@ -186,14 +187,14 @@ const Container = (props) => <Flex className={container} {...props} />;
 
 `styleRule()` cannot style children (`'& > div'`, `'&:hover span'`): vanilla-extract requires a `style()` selector to target the element itself. Give those their own `globalStyle()`, as in the user guide example.
 
-Breakpoints now always override the plain declarations of the same selector, as vanilla-extract writes `@media` rules last. With Stitches, a plain declaration written after a breakpoint won and made the breakpoint dead: `{ '@bp1': { color: 'red' }, color: 'blue' }` was blue everywhere, and is now red at bp1. Remove such dead breakpoints when migrating.
+Breakpoints now always override the plain declarations of the same selector, as vanilla-extract writes `@media` rules last. With Stitches, a plain declaration written after a breakpoint won and made the breakpoint dead: `{ '@tablet': { color: 'red' }, color: 'blue' }` was blue everywhere, and is now red from 768px. Remove such dead breakpoints when migrating.
 
 #### The `css` Prop
 
 The `css` prop takes the same keys as before: properties, shorthands, tokens, selectors and breakpoints.
 
 ```tsx
-<Box css={{ px: '$4', bc: '$blue6', '&:hover': { bc: '$blue8' }, '@bp1': { px: '$2' } }} />
+<Box css={{ px: '$4', bc: '$blue6', '&:hover': { bc: '$blue8' }, '@tablet': { px: '$6' } }} />
 ```
 
 It is now applied in one of two ways:
@@ -203,10 +204,31 @@ It is now applied in one of two ways:
 
 Other changes:
 
-- Breakpoints always override the plain declarations of the same selector, as in vanilla-extract. With Stitches, `{ '@bp1': { color: 'red' }, color: 'blue' }` was blue everywhere; it is now red at bp1.
-- Only `@bp1`–`@bp4`, `@hover`, `@motion`, `@dark`, `@light` and `@media …` are supported. Other at-rules, such as `@supports`, log a warning outside production and the object falls back to inline styles.
+- Breakpoints always override the plain declarations of the same selector, as in vanilla-extract. With Stitches, `{ '@tablet': { color: 'red' }, color: 'blue' }` was blue everywhere; it is now red from 768px.
+- Only the [breakpoints](#breakpoints), `@hover`, `@motion`, `@dark`, `@light` and `@media …` are supported. Other at-rules, such as `@supports`, log a warning outside production and the object falls back to inline styles.
 - In inline styles, tokens inside a longer value (`'1px solid $gray6'`, `'$2 $3'`) are left as written. Add a selector or use separate properties (`py`, `px`) where you need them resolved.
 - With server rendering, the rule is written in the browser, so a breakpoint style applies only after the page loads. Use a `className` for layout that must be right on the first paint.
+
+#### Breakpoints
+
+`bp1`–`bp4` were ranges with a lower and an upper bound. They are replaced by breakpoints that apply from their width up, and by `mobile` for phones. This applies to the `@bp1`-style keys in `css` and `styleRule()`, and to `breakpoints.bp1` in `.css.ts` files.
+
+| v13   | Range         | v14 key    | Applies       |
+| ----- | ------------- | ---------- | ------------- |
+|       |               | `@mobile`  | under 768px   |
+| `bp1` | 520–899px     | `@tablet`  | 768px and up  |
+| `bp2` | 900–1199px    | `@laptopS` | 1024px and up |
+| `bp3` | 1200–1799px   | `@laptop`  | 1280px and up |
+| `bp4` | 1800px and up | `@desktop` | 1440px and up |
+
+The widths differ, so this is not a rename. For each breakpoint:
+
+- Pick the v14 key by where the layout should change.
+- Where a range style should stop at its upper bound, override it at the next breakpoint, or write the range with `@media`, such as `'@media (min-width: 768px) and (max-width: 1023.98px)'`.
+
+`styleRule()` throws on `@bp1`–`@bp4`, and the `css` prop logs a warning and falls back to inline styles, naming the replacements. `breakpoints.bp1` in a `.css.ts` file is a TypeScript error.
+
+The widths in pixels are exported as `breakpointWidths` from `@traefik-labs/faency/vanilla`, to build your own media queries or check the window size in code.
 
 #### Responsive Variants
 
@@ -503,6 +525,8 @@ To migrate:
 #### Paragraph
 
 Paragraph only accepts `size`. The Text variants it used to forward (`weight`, `variant`, `gradient`, `transform`, `noWrap`) are gone. Use `css`/`className`, or wrap the content in `Text`.
+
+Its larger text size now applies from 1024px up. It used to apply only between 900px and 1199px, and dropped back to the smaller size from 1200px.
 
 #### Switch
 

@@ -26,7 +26,7 @@ styles/
 ├── useInlineStyle.ts         # Turns `css` + `style` into the element's style object
 ├── cx.ts                     # Class name joiner
 ├── resolveColor.ts           # Resolves `$token` color strings to tokens
-├── breakpoints.css.ts        # Media queries (bp1–bp4, motion, hover, dark)
+├── breakpoints.css.ts        # Media queries (mobile–desktop, hover, motion, dark, light)
 ├── polymorphic.ts            # Polymorphic component types
 ├── createPolymorphicPart.tsx # Factory for Radix parts that take `as`
 ├── recipeVariants.ts         # RecipeVariantProps and splitVariants

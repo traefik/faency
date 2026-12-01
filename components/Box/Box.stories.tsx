@@ -26,12 +26,12 @@ export const SelectorsAndBreakpoints: StoryFn<typeof Box> = (args) => (
       transition: 'background-color 0.2s',
       '&:hover': { bc: '$deepBlue8' },
       '& > p': { c: '$hiContrast' },
-      '@bp1': { ta: 'center' },
+      '@tablet': { ta: 'center' },
     }}
     {...args}
   >
     <Text as="p" size="4">
-      Hover me. Centered between 520px and 899px wide.
+      Hover me. Centered from 768px wide.
     </Text>
   </Box>
 );

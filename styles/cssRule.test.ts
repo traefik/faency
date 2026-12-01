@@ -9,7 +9,7 @@ jest.mock('./tokens.css', () => ({
 }));
 
 jest.mock('./breakpoints.css', () => ({
-  breakpoints: { bp1: '(min-width: 520px)', hover: '(any-hover: hover)' },
+  breakpoints: { tablet: '(min-width: 768px)', hover: '(any-hover: hover)' },
 }));
 
 const rootOf = (marker: string) => `[style*="${marker}"][style*="${marker}"]`;
@@ -17,7 +17,7 @@ const rootOf = (marker: string) => `[style*="${marker}"][style*="${marker}"]`;
 describe('needsCssRule', () => {
   it.each([
     [{ '&:hover': { c: 'red' } }, true],
-    [{ '@bp1': { p: 0 } }, true],
+    [{ '@tablet': { p: 0 } }, true],
     [{ ':focus': { outline: 'none' } }, true],
     [{ span: { c: 'red' } }, true],
     [{ c: 'red', p: '$2', size: 10 }, false],
@@ -33,7 +33,7 @@ describe('toCssRule', () => {
       bc: '$contentBg',
       '&:hover': { c: '$primary' },
       '& > span': { mx: '$2' },
-      '@bp1': { br: '$2' },
+      '@tablet': { br: '$2' },
     });
     const root = rootOf(marker);
 
@@ -42,7 +42,7 @@ describe('toCssRule', () => {
       `${root}{padding:var(--space-5) var(--space-6);background-color:var(--content-bg)}` +
         `${root}:hover{color:var(--primary)}` +
         `${root} > span{margin-left:var(--space-2);margin-right:var(--space-2)}` +
-        `@media (min-width: 520px){${root}{border-radius:var(--radii-2)}}`,
+        `@media (min-width: 768px){${root}{border-radius:var(--radii-2)}}`,
     );
   });
 

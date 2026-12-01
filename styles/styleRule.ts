@@ -5,7 +5,7 @@ import { tokens } from './tokens.css';
 
 /**
  * A style object written the Stitches way: Faency utils (`px`, `bc`, `size`…), `$token` values,
- * nested `&` selectors and `@bp1`-style breakpoints.
+ * nested `&` selectors and `@tablet`-style breakpoints.
  */
 export interface FaencyStyle {
   [property: string]: string | number | FaencyStyle | null | undefined;
@@ -299,6 +299,11 @@ const flatten = (input: FaencyStyle, selector: string, media: string[], blocks: 
     if (typeof value === 'object' && key !== 'vars') {
       if (key.startsWith('@')) {
         const query = toMediaQuery(key);
+        if (!query && /^@bp[1-4]$/.test(key)) {
+          throw new Error(
+            `Faency: "${key}" was removed. Use "@mobile", "@tablet", "@laptopS", "@laptop" or "@desktop".`,
+          );
+        }
         if (!query) {
           throw new Error(`Faency: unsupported at-rule "${key}". Use "@media …" or a breakpoint.`);
         }

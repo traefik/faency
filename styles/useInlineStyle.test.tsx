@@ -6,7 +6,7 @@ import { Box } from '@/components/Box';
 
 import { FaencyProvider } from './themeContext';
 
-jest.mock('./breakpoints.css', () => ({ breakpoints: { bp1: '(min-width: 520px)' } }));
+jest.mock('./breakpoints.css', () => ({ breakpoints: { tablet: '(min-width: 768px)' } }));
 
 const renderBox = (ui: React.ReactElement) =>
   render(<FaencyProvider>{ui}</FaencyProvider>).container.firstChild as HTMLElement;

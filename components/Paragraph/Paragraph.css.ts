@@ -23,7 +23,7 @@ export const paragraphRecipe = recipe({
         color: tokens.colors.textDefault,
         lineHeight: '25px',
         '@media': {
-          [breakpoints.bp2]: {
+          [breakpoints.laptopS]: {
             fontSize: tokens.fontSizes['4'],
             lineHeight: '27px',
           },
@@ -34,7 +34,7 @@ export const paragraphRecipe = recipe({
         color: tokens.colors.slate[11],
         lineHeight: '27px',
         '@media': {
-          [breakpoints.bp2]: {
+          [breakpoints.laptopS]: {
             fontSize: tokens.fontSizes['6'],
             lineHeight: '30px',
           },

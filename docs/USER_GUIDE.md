@@ -178,10 +178,26 @@ Every component takes a `css` prop for one-off styles. It takes CSS properties i
 <Box css={{ p: '$4', bc: '$contentBg', c: '$hiContrast', br: '$2' }}>Content</Box>
 ```
 
-It also takes selectors, `@media …` queries and these breakpoints: `@bp1` (520–899px), `@bp2` (900–1199px), `@bp3` (1200–1799px), `@bp4` (1800px and up), `@hover`, `@motion`, `@dark` and `@light`.
+It also takes selectors, `@media …` queries and these breakpoints:
+
+| Key        | Applies                              |
+| ---------- | ------------------------------------ |
+| `@mobile`  | under 768px                          |
+| `@tablet`  | 768px and up                         |
+| `@laptopS` | 1024px and up                        |
+| `@laptop`  | 1280px and up                        |
+| `@desktop` | 1440px and up                        |
+| `@hover`   | when a pointer can hover             |
+| `@motion`  | when the user prefers reduced motion |
+| `@dark`    | when the system is in dark mode      |
+| `@light`   | when the system is in light mode     |
+
+`@tablet`, `@laptopS`, `@laptop` and `@desktop` apply from their width up, so write the small-screen style first and override it for larger screens. Use `@mobile` for phone-only styles.
 
 ```tsx
-<Box css={{ p: '$4', '&:hover': { bc: '$contentBg' }, '& > p': { m: 0 }, '@bp1': { p: '$2' } }} />
+<Box
+  css={{ p: '$4', '&:hover': { bc: '$contentBg' }, '& > p': { m: 0 }, '@tablet': { p: '$6' } }}
+/>
 ```
 
 With plain properties only, the `css` prop becomes inline styles. With a selector or breakpoint, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. With server rendering, that rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
@@ -387,18 +403,18 @@ For variants, styles shared across components, or styles that must be in the pag
 | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `tokens`                                         | Every token as a CSS variable, such as `tokens.colors.primary` or `tokens.space[2]` |
 | `themes`, `lightTheme`, `darkTheme`              | Theme classes, `themes.<mode>.<primaryColor>`                                       |
-| `breakpoints`                                    | Media queries, such as `breakpoints.bp2`                                            |
+| `breakpoints`, `breakpointWidths`                | Media queries, such as `breakpoints.laptop`, and their widths in pixels             |
 | `lightColors`, `darkColors`                      | Raw color values, such as `lightColors.orange11`                                    |
 | `styleRule`, `globalStyleRules`, `keyframesRule` | Write `style()`, `globalStyle()` and `keyframes()` rules with Faency shorthands     |
 | `resolveTokens`                                  | Replaces `$token` references in a single CSS value                                  |
 
 ### `styleRule`
 
-`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style, with tokens (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors such as `'&:hover'` or `'.parent &'`, and breakpoints such as `'@bp2'`.
+`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style, with tokens (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors such as `'&:hover'` or `'.parent &'`, and breakpoints such as `'@laptop'`.
 
 A nested selector must target the element being styled: vanilla-extract does not allow styling children from a `style()`, so give those their own `globalStyle()`.
 
-vanilla-extract writes every `@media` rule after the plain rules, so a breakpoint overrides the plain declarations of the same selector, whatever order they are written in: `{ '@bp1': { color: 'red' }, color: 'blue' }` is red at bp1.
+vanilla-extract writes every `@media` rule after the plain rules, so a breakpoint overrides the plain declarations of the same selector, whatever order they are written in: `{ '@tablet': { color: 'red' }, color: 'blue' }` is red from 768px.
 
 A `vars` block sets CSS variables. Its values have no property to pick a token scale from, so `$name` is looked up in the colors; write other tokens with their scale, such as `{ vars: { '--gap': '$space$2' } }`.
 
@@ -413,7 +429,7 @@ export const container = style(
     px: '$2',
     overflow: 'hidden',
     '&:hover': { bc: '$primary' },
-    '@bp2': { height: '32px' },
+    '@laptop': { height: '32px' },
   }),
 );
 

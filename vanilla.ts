@@ -1,7 +1,7 @@
 // Entry point for consumers' vanilla-extract `.css.ts` files: no React.
 export type { ColorMap } from './colors';
 export { darkColors, lightColors } from './colors';
-export { breakpoints } from './styles/breakpoints.css';
+export { breakpoints, breakpointWidths } from './styles/breakpoints.css';
 export type { FaencyStyle } from './styles/styleRule';
 export { globalStyleRules, keyframesRule, resolveTokens, styleRule } from './styles/styleRule';
 export type { PrimaryColor } from './styles/themes.css';

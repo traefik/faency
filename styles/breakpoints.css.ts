@@ -1,8 +1,16 @@
+export const breakpointWidths = {
+  tablet: 768,
+  laptopS: 1024,
+  laptop: 1280,
+  desktop: 1440,
+} as const;
+
 export const breakpoints = {
-  bp1: '(min-width: 520px) and (max-width: 899px)',
-  bp2: '(min-width: 900px) and (max-width: 1199px)',
-  bp3: '(min-width: 1200px) and (max-width: 1799px)',
-  bp4: '(min-width: 1800px)',
+  mobile: `(max-width: ${breakpointWidths.tablet - 0.02}px)`,
+  tablet: `(min-width: ${breakpointWidths.tablet}px)`,
+  laptopS: `(min-width: ${breakpointWidths.laptopS}px)`,
+  laptop: `(min-width: ${breakpointWidths.laptop}px)`,
+  desktop: `(min-width: ${breakpointWidths.desktop}px)`,
   motion: '(prefers-reduced-motion)',
   hover: '(any-hover: hover)',
   dark: '(prefers-color-scheme: dark)',

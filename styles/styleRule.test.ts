@@ -21,7 +21,7 @@ jest.mock('./tokens.css', () => ({
 }));
 
 jest.mock('./breakpoints.css', () => ({
-  breakpoints: { bp1: '(min-width: 520px)', hover: '(any-hover: hover)' },
+  breakpoints: { tablet: '(min-width: 768px)', hover: '(any-hover: hover)' },
 }));
 
 describe('resolveTokens', () => {
@@ -126,19 +126,19 @@ describe('styleRule', () => {
     expect(
       styleRule({
         p: '$2',
-        '@bp1': { p: '$3', '@hover': { c: '$primary' } },
+        '@tablet': { p: '$3', '@hover': { c: '$primary' } },
         '@media (min-width: 900px)': { display: 'none' },
-        '&:hover': { '@bp1': { opacity: 1 } },
+        '&:hover': { '@tablet': { opacity: 1 } },
       }),
     ).toEqual({
       padding: 'var(--space-2)',
       '@media': {
-        '(min-width: 520px)': { padding: 'var(--space-3)' },
-        '(min-width: 520px) and (any-hover: hover)': { color: 'var(--primary)' },
+        '(min-width: 768px)': { padding: 'var(--space-3)' },
+        '(min-width: 768px) and (any-hover: hover)': { color: 'var(--primary)' },
         '(min-width: 900px)': { display: 'none' },
       },
       selectors: {
-        '&:hover': { '@media': { '(min-width: 520px)': { opacity: 1 } } },
+        '&:hover': { '@media': { '(min-width: 768px)': { opacity: 1 } } },
       },
     });
   });
@@ -194,10 +194,10 @@ describe('styleRule', () => {
   it('should let breakpoints override plain declarations, whatever the order', () => {
     const expected = {
       color: 'blue',
-      '@media': { '(min-width: 520px)': { color: 'red' } },
+      '@media': { '(min-width: 768px)': { color: 'red' } },
     };
-    expect(styleRule({ '@bp1': { color: 'red' }, color: 'blue' })).toEqual(expected);
-    expect(styleRule({ '@bp1': { color: 'red' }, '&': { color: 'blue' } })).toEqual(expected);
+    expect(styleRule({ '@tablet': { color: 'red' }, color: 'blue' })).toEqual(expected);
+    expect(styleRule({ '@tablet': { color: 'red' }, '&': { color: 'blue' } })).toEqual(expected);
   });
 
   it('should move a property set again to the end', () => {
@@ -207,7 +207,7 @@ describe('styleRule', () => {
   });
 
   it('should reject a nested negated media query', () => {
-    expect(() => styleRule({ '@media not print': { '@bp1': { display: 'none' } } })).toThrow(
+    expect(() => styleRule({ '@media not print': { '@tablet': { display: 'none' } } })).toThrow(
       'cannot nest the negated media query',
     );
     expect(styleRule({ '@media not print': { display: 'none' } })).toEqual({
@@ -217,10 +217,10 @@ describe('styleRule', () => {
 
   it('should distribute nested media queries over comma lists', () => {
     expect(
-      styleRule({ '@media (max-width: 400px), print': { '@bp1': { display: 'none' } } }),
+      styleRule({ '@media (max-width: 400px), print': { '@tablet': { display: 'none' } } }),
     ).toEqual({
       '@media': {
-        '(max-width: 400px) and (min-width: 520px), print and (min-width: 520px)': {
+        '(max-width: 400px) and (min-width: 768px), print and (min-width: 768px)': {
           display: 'none',
         },
       },
@@ -234,6 +234,10 @@ describe('styleRule', () => {
   it('should reject unknown at-rules', () => {
     expect(() => styleRule({ '@bp9': { p: '$2' } })).toThrow('unsupported at-rule "@bp9"');
   });
+
+  it('should name the replacements for the removed bp1–bp4 breakpoints', () => {
+    expect(() => styleRule({ '@bp2': { p: '$2' } })).toThrow('"@bp2" was removed. Use "@mobile"');
+  });
 });
 
 describe('globalStyleRules', () => {
@@ -241,12 +245,12 @@ describe('globalStyleRules', () => {
     expect(
       globalStyleRules({
         body: { bc: '$contentBg', fontFamily: '$rubik' },
-        'html, body': { height: '100vh', '@bp1': { height: 'auto' } },
+        'html, body': { height: '100vh', '@tablet': { height: 'auto' } },
         a: { textDecoration: 'none', '&:hover': { c: '$primary' } },
       }),
     ).toEqual([
       ['body', { backgroundColor: 'var(--content-bg)', fontFamily: 'var(--rubik)' }],
-      ['html, body', { height: '100vh', '@media': { '(min-width: 520px)': { height: 'auto' } } }],
+      ['html, body', { height: '100vh', '@media': { '(min-width: 768px)': { height: 'auto' } } }],
       ['a', { textDecoration: 'none' }],
       ['a:hover', { color: 'var(--primary)' }],
     ]);
@@ -281,14 +285,14 @@ describe('globalStyleRules', () => {
   it('should keep `vars`, merging the blocks of one selector', () => {
     expect(
       globalStyleRules({
-        body: { vars: { '--a': '1' }, '@bp1': { vars: { '--b': '$primary' } } },
+        body: { vars: { '--a': '1' }, '@tablet': { vars: { '--b': '$primary' } } },
       }),
     ).toEqual([
       [
         'body',
         {
           vars: { '--a': '1' },
-          '@media': { '(min-width: 520px)': { vars: { '--b': 'var(--primary)' } } },
+          '@media': { '(min-width: 768px)': { vars: { '--b': 'var(--primary)' } } },
         },
       ],
     ]);
@@ -302,8 +306,8 @@ describe('globalStyleRules', () => {
 
   it('should let breakpoints override plain declarations, whatever the order', () => {
     expect(
-      globalStyleRules({ body: { '@bp1': { color: 'red' }, '&': { color: 'blue' } } }),
-    ).toEqual([['body', { color: 'blue', '@media': { '(min-width: 520px)': { color: 'red' } } }]]);
+      globalStyleRules({ body: { '@tablet': { color: 'red' }, '&': { color: 'blue' } } }),
+    ).toEqual([['body', { color: 'blue', '@media': { '(min-width: 768px)': { color: 'red' } } }]]);
   });
 
   it('should nest descendant selectors', () => {
@@ -314,7 +318,7 @@ describe('globalStyleRules', () => {
   });
 
   it('should reject top-level at-rules', () => {
-    expect(() => globalStyleRules({ '@bp1': { body: { p: '$2' } } })).toThrow(
+    expect(() => globalStyleRules({ '@tablet': { body: { p: '$2' } } })).toThrow(
       'not supported at the top level',
     );
   });
