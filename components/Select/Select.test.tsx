@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Field } from '@/components/Field/Field';
@@ -90,16 +91,16 @@ describe('Select', () => {
     renderWithTheme(<Types style={{ backgroundColor: 'red', padding: '10px' }} />);
 
     const trigger = screen.getByRole('combobox');
-    expect(trigger.style.backgroundColor).toBe('red');
-    expect(trigger.style.padding).toBe('10px');
+    expect(styleOf(trigger).backgroundColor).toBe('red');
+    expect(styleOf(trigger).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<Types css={{ padding: '$4', margin: '$2' }} />);
 
     const trigger = screen.getByRole('combobox');
-    expect(trigger.style.padding).toBe('var(--space-4)');
-    expect(trigger.style.margin).toBe('var(--space-2)');
+    expect(styleOf(trigger).padding).toBe('var(--space-4)');
+    expect(styleOf(trigger).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -111,9 +112,9 @@ describe('Select', () => {
     );
 
     const trigger = screen.getByRole('combobox');
-    expect(trigger.style.backgroundColor).toBe('blue');
-    expect(trigger.style.padding).toBe('30px');
-    expect(trigger.style.margin).toBe('var(--space-2)');
+    expect(styleOf(trigger).backgroundColor).toBe('blue');
+    expect(styleOf(trigger).padding).toBe('30px');
+    expect(styleOf(trigger).margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the trigger', () => {
@@ -207,7 +208,7 @@ describe('Select', () => {
 
     const listbox = await open();
     const group = within(listbox).getByRole('group', { name: 'Public' });
-    expect(group.style.padding).not.toBe('');
+    expect(styleOf(group).padding).not.toBe('');
     expect(within(group).getByText('Public')).toHaveClass('custom-label');
     expect(within(group).getByRole('option', { name: 'web' })).toHaveClass('custom-item');
     expect(within(listbox).getByTestId('separator')).toBeInTheDocument();

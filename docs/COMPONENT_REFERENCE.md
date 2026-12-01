@@ -53,7 +53,9 @@ return <Component className={cx(recipeClass, className)} style={mergedStyles} {.
 ```
 
 - `useInlineStyle` resolves the `css` prop with the same rules as `styleRule()` and merges `style` over it. Don't resolve `css` by hand.
-- When `css` has a selector, breakpoint, nested object or `!important`, `useInlineStyle` inserts a rule into a `<style data-faency>` tag instead, and returns a `--faency-<hash>` custom property that the rule's `[style*="…"]` selector matches. So the returned style must reach the element as is: don't rebuild it or pick properties out of it.
+- `useInlineStyle` inserts the `css` object as a rule into a `<style data-faency>` tag, and returns a `--faency-<hash>` custom property that the rule's `[style*="…"]` selector matches. So the returned style must reach the element as is: don't rebuild it or pick properties out of it. In tests, read the result with `styleOf(element)` from `styles/styleOf.ts`.
+- The rule's plain properties have specificity (0,1,2): they beat a single class but lose to state selectors such as `.x:hover` (0,2,0). Keep base styles at one class. To beat another component's base in any stylesheet order, use `'&:not(_)'` (0,1,1), not `'&&'`, which would also beat `css`.
+- Pass values that change often, such as a dragged width, through a `createVar()` set with `assignInlineVars`, not through `css`: each distinct `css` object adds a rule.
 - `cx` joins class names and skips empty ones. Use it rather than template strings or `.join(' ')`.
 - `CSSProps` accepts both shorthands (`p`, `m`) and full names (`padding`, `margin`).
 - A prop that takes a `css` object itself, such as `rootCss`, is typed `CSSProps['css']`, not `CSSProps` (see [Textarea.tsx](../components/Textarea/Textarea.tsx)). An `as any` in a test usually points to this mistake.

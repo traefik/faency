@@ -200,13 +200,13 @@ It also takes selectors, `@media …` queries and these breakpoints:
 />
 ```
 
-With plain properties only, the `css` prop becomes inline styles. With a selector, breakpoint or `!important`, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. That rule beats the component's base styles, but not always its state styles, such as `:hover` or `:focus-visible`: to change those, use the matching selector, such as `'&:focus-visible': { bs: 'none' }`. Tokens become the same CSS variables either way, also inside longer values such as `'1px solid $gray6'`, so [token overrides](#overriding-tokens) apply. An unknown token is left as written, and logs a warning outside production.
+The `css` prop becomes a rule in a `<style>` tag, written the first time the component renders. Its plain properties beat the component's base styles, but never its states, such as `:hover`, `:focus-visible`, `:disabled` or `[data-state=open]`: a ghost Button with `css={{ c: '$blue9' }}` still takes its own hover color. To change a state, write its selector, such as `'&:hover': { c: '$blue9' }`: the selectors you write beat the component's own. Tokens become CSS variables, also inside longer values such as `'1px solid $gray6'`, so [token overrides](#overriding-tokens) apply. An unknown token is left as written, and logs a warning outside production.
 
 A few things to know:
 
 - A key that starts with `:` applies to the element itself: `':hover'` is the same as `'&:hover'`. A key that contains `&`, such as `':focus-within > &'`, is used as written.
 - Every distinct object adds a rule, kept until the page unloads. Pass values that change often, such as a measured width or an animation step, through `style` instead.
-- The rule is more specific than a component's own class, but a component's state selectors, such as Button's `:hover:active`, can still win over a plain property in it.
+- The `style` prop stays inline, so it beats `css` and every state.
 - With server rendering, the rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
 
 ### Shorthands
@@ -235,8 +235,6 @@ A few things to know:
 | `ox` / `oy`                    | `overflow-x` / `overflow-y`                | `oy: 'auto'`          |
 | `pe`                           | `pointer-events`                           | `pe: 'none'`          |
 | `us`                           | `user-select`                              | `us: 'none'`          |
-
-Tokens only work as a whole value: `'1px solid $gray6'` or `'calc($2 + 4px)'` stay as written. Use `tokens` for those, e.g. `` `1px solid ${tokens.colors.gray6}` ``.
 
 ---
 

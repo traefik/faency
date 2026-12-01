@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Grid } from './Grid';
@@ -39,8 +40,8 @@ describe('Grid', () => {
     );
     const grid = container.firstChild as HTMLElement;
 
-    expect(grid.style.backgroundColor).toBe('red');
-    expect(grid.style.padding).toBe('10px');
+    expect(styleOf(grid).backgroundColor).toBe('red');
+    expect(styleOf(grid).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -49,8 +50,8 @@ describe('Grid', () => {
     );
     const grid = container.firstChild as HTMLElement;
 
-    expect(grid.style.padding).toBe('var(--space-4)');
-    expect(grid.style.margin).toBe('var(--space-2)');
+    expect(styleOf(grid).padding).toBe('var(--space-4)');
+    expect(styleOf(grid).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -64,9 +65,9 @@ describe('Grid', () => {
     );
     const grid = container.firstChild as HTMLElement;
 
-    expect(grid.style.backgroundColor).toBe('blue');
-    expect(grid.style.padding).toBe('30px');
-    expect(grid.style.margin).toBe('var(--space-2)');
+    expect(styleOf(grid).backgroundColor).toBe('blue');
+    expect(styleOf(grid).padding).toBe('30px');
+    expect(styleOf(grid).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

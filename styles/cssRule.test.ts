@@ -1,4 +1,4 @@
-import { needsCssRule, toCssRule, toInlineStyle } from './cssRule';
+import { toCssRule, toInlineStyle } from './cssRule';
 
 jest.mock('./tokens.css', () => ({
   tokens: {
@@ -18,21 +18,8 @@ jest.mock('./breakpoints.css', () => ({
   breakpoints: { tablet: '(min-width: 768px)', hover: '(any-hover: hover)' },
 }));
 
-const rootOf = (marker: string) => `[style*="${marker}"][style*="${marker}"]`;
-
-describe('needsCssRule', () => {
-  it.each([
-    [{ '&:hover': { c: 'red' } }, true],
-    [{ '@tablet': { p: 0 } }, true],
-    [{ ':focus': { outline: 'none' } }, true],
-    [{ span: { c: 'red' } }, true],
-    [{ mt: '8px !important' }, true],
-    [{ c: 'red', p: '$2', size: 10 }, false],
-    [{ vars: { '--gap': '4px' } }, false],
-  ])('%p → %p', (css, expected) => {
-    expect(needsCssRule(css)).toBe(expected);
-  });
-});
+const plainOf = (marker: string) => `[style*="${marker}"]:not(_):not(_)`;
+const nestedOf = (marker: string) => `[style*="${marker}"]:not(#\\#)`;
 
 describe('toCssRule', () => {
   it('writes the plain declarations, selectors and breakpoints under one marker', () => {
@@ -43,14 +30,15 @@ describe('toCssRule', () => {
       '& > span': { mx: '$2' },
       '@tablet': { br: '$2' },
     });
-    const root = rootOf(marker);
+    const plain = plainOf(marker);
+    const nested = nestedOf(marker);
 
     expect(marker).toMatch(/^--faency-[0-9a-z]{7}$/);
     expect(cssText).toBe(
-      `${root}{padding:var(--space-5) var(--space-6);background-color:var(--content-bg)}` +
-        `${root}:hover{color:var(--primary)}` +
-        `${root} > span{margin-left:var(--space-2);margin-right:var(--space-2)}` +
-        `@media (min-width: 768px){${root}{border-radius:var(--radii-2)}}`,
+      `${plain}{padding:var(--space-5) var(--space-6);background-color:var(--content-bg)}` +
+        `${nested}:hover{color:var(--primary)}` +
+        `${nested} > span{margin-left:var(--space-2);margin-right:var(--space-2)}` +
+        `@media (min-width: 768px){${plain}{border-radius:var(--radii-2)}}`,
     );
   });
 
@@ -65,7 +53,7 @@ describe('toCssRule', () => {
     });
 
     expect(cssText).toBe(
-      `${rootOf(marker)}{width:10px;line-height:1.5;z-index:2;top:0;--cols:3}${rootOf(marker)}:hover{opacity:0.5}`,
+      `${plainOf(marker)}{width:10px;line-height:1.5;z-index:2;top:0;--cols:3}${nestedOf(marker)}:hover{opacity:0.5}`,
     );
   });
 
@@ -79,8 +67,8 @@ describe('toCssRule', () => {
     });
 
     expect(cssText).toBe(
-      `${rootOf(marker)}{stop-opacity:0.5;border-image-width:2;-webkit-line-clamp:3;-webkit-flex-grow:1}` +
-        `${rootOf(marker)}:hover{stroke-dashoffset:4}`,
+      `${plainOf(marker)}{stop-opacity:0.5;border-image-width:2;-webkit-line-clamp:3;-webkit-flex-grow:1}` +
+        `${nestedOf(marker)}:hover{stroke-dashoffset:4}`,
     );
   });
 
@@ -91,7 +79,7 @@ describe('toCssRule', () => {
     });
 
     expect(cssText).toBe(
-      `${rootOf(marker)}{--gapSize:8px}@media (min-width: 768px){${rootOf(marker)}{--gapSize:16px}}`,
+      `${plainOf(marker)}{--gapSize:8px}@media (min-width: 768px){${plainOf(marker)}{--gapSize:16px}}`,
     );
   });
 
@@ -103,7 +91,7 @@ describe('toCssRule', () => {
     });
 
     expect(cssText).toContain(
-      `${rootOf(marker)}{-webkit-user-select:none;user-select:none;--accent:var(--primary);--gap:4px}`,
+      `${plainOf(marker)}{-webkit-user-select:none;user-select:none;--accent:var(--primary);--gap:4px}`,
     );
   });
 
@@ -121,13 +109,13 @@ describe('toCssRule', () => {
   it('uses a `:` key that contains `&` as written', () => {
     const { marker, cssText } = toCssRule({ ':focus > &': { c: 'white' } });
 
-    expect(cssText).toBe(`:focus > ${rootOf(marker)}{color:white}`);
+    expect(cssText).toBe(`:focus > ${nestedOf(marker)}{color:white}`);
   });
 
   it('keeps !important', () => {
     const { marker, cssText } = toCssRule({ mt: '8px !important' });
 
-    expect(cssText).toBe(`${rootOf(marker)}{margin-top:8px !important}`);
+    expect(cssText).toBe(`${plainOf(marker)}{margin-top:8px !important}`);
   });
 
   it('passes unknown tokens to the handler', () => {

@@ -83,6 +83,7 @@ export const linkRecipe = recipe({
   },
 });
 
-globalStyle(`${linkRecipe.classNames.base} ${textRecipe.classNames.base}`, {
+// Beats the Text color variants, but not `css` props.
+globalStyle(`:where(${linkRecipe.classNames.base}) ${textRecipe.classNames.base}:not(_)`, {
   color: 'inherit',
 });

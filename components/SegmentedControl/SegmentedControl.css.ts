@@ -48,7 +48,7 @@ export const segmentedControlItemRecipe = recipe({
     transition: 'background-color 120ms ease, color 120ms ease',
 
     selectors: {
-      '& + &': {
+      ':where(&) + &': {
         borderLeft: `1px solid ${tokens.colors.segmentedControlBorder}`,
       },
       '&[data-state="checked"]': {

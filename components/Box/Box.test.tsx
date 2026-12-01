@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Box } from './Box';
@@ -39,16 +40,16 @@ describe('Box', () => {
     );
     const box = container.firstChild as HTMLElement;
 
-    expect(box.style.backgroundColor).toBe('red');
-    expect(box.style.padding).toBe('10px');
+    expect(styleOf(box).backgroundColor).toBe('red');
+    expect(styleOf(box).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Box css={{ padding: '$4', margin: '$2' }}>Content</Box>);
     const box = container.firstChild as HTMLElement;
 
-    expect(box.style.padding).toBe('var(--space-4)');
-    expect(box.style.margin).toBe('var(--space-2)');
+    expect(styleOf(box).padding).toBe('var(--space-4)');
+    expect(styleOf(box).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -62,10 +63,10 @@ describe('Box', () => {
     );
     const box = container.firstChild as HTMLElement;
 
-    expect(box.style.backgroundColor).toBe('blue');
+    expect(styleOf(box).backgroundColor).toBe('blue');
     // style prop should override css prop
-    expect(box.style.padding).toBe('30px');
-    expect(box.style.margin).toBe('var(--space-2)');
+    expect(styleOf(box).padding).toBe('30px');
+    expect(styleOf(box).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

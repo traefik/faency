@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { TabsContainer, TabsContainerProps, TabsContent, TabsList, TabsTrigger } from './Tabs';
@@ -226,19 +227,19 @@ describe('Tabs', () => {
       </TabsContainer>,
     );
 
-    expect(screen.getByTestId('tabs').style.padding).toBe('var(--space-4)');
-    expect(screen.getByRole('tablist').style.gap).toBe('var(--space-2)');
-    expect(screen.getByRole('tab').style.paddingLeft).toBe('var(--space-3)');
-    expect(screen.getByRole('tab').style.paddingRight).toBe('var(--space-3)');
-    expect(screen.getByRole('tabpanel').style.margin).toBe('var(--space-2)');
+    expect(styleOf(screen.getByTestId('tabs')).padding).toBe('var(--space-4)');
+    expect(styleOf(screen.getByRole('tablist')).gap).toBe('var(--space-2)');
+    expect(styleOf(screen.getByRole('tab')).paddingLeft).toBe('var(--space-3)');
+    expect(styleOf(screen.getByRole('tab')).paddingRight).toBe('var(--space-3)');
+    expect(styleOf(screen.getByRole('tabpanel')).margin).toBe('var(--space-2)');
   });
 
   it('should apply custom styles via style prop', () => {
     renderWithTheme(<TestTabs style={{ backgroundColor: 'red', padding: '10px' }} />);
     const root = screen.getByTestId('tabs');
 
-    expect(root.style.backgroundColor).toBe('red');
-    expect(root.style.padding).toBe('10px');
+    expect(styleOf(root).backgroundColor).toBe('red');
+    expect(styleOf(root).padding).toBe('10px');
   });
 
   it('should merge style and css props correctly', () => {
@@ -250,9 +251,9 @@ describe('Tabs', () => {
     );
     const root = screen.getByTestId('tabs');
 
-    expect(root.style.padding).toBe('30px');
-    expect(root.style.margin).toBe('var(--space-2)');
-    expect(root.style.backgroundColor).toBe('blue');
+    expect(styleOf(root).padding).toBe('30px');
+    expect(styleOf(root).margin).toBe('var(--space-2)');
+    expect(styleOf(root).backgroundColor).toBe('blue');
   });
 
   it('should forward refs', () => {

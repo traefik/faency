@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { IconButton } from './IconButton';
@@ -81,8 +82,8 @@ describe('IconButton', () => {
     );
     const button = getByRole('button');
 
-    expect(button.style.backgroundColor).toBe('red');
-    expect(button.style.padding).toBe('10px');
+    expect(styleOf(button).backgroundColor).toBe('red');
+    expect(styleOf(button).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -93,8 +94,8 @@ describe('IconButton', () => {
     );
     const button = getByRole('button');
 
-    expect(button.style.padding).toBe('var(--space-4)');
-    expect(button.style.margin).toBe('var(--space-2)');
+    expect(styleOf(button).padding).toBe('var(--space-4)');
+    expect(styleOf(button).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -108,9 +109,9 @@ describe('IconButton', () => {
     );
     const button = getByRole('button');
 
-    expect(button.style.backgroundColor).toBe('blue');
-    expect(button.style.padding).toBe('30px');
-    expect(button.style.margin).toBe('var(--space-2)');
+    expect(styleOf(button).backgroundColor).toBe('blue');
+    expect(styleOf(button).padding).toBe('30px');
+    expect(styleOf(button).margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

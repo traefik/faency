@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Elevation } from './Elevation';
@@ -43,8 +44,8 @@ describe('Elevation', () => {
     );
     const elevation = container.firstChild as HTMLElement;
 
-    expect(elevation.style.backgroundColor).toBe('red');
-    expect(elevation.style.padding).toBe('10px');
+    expect(styleOf(elevation).backgroundColor).toBe('red');
+    expect(styleOf(elevation).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -53,8 +54,8 @@ describe('Elevation', () => {
     );
     const elevation = container.firstChild as HTMLElement;
 
-    expect(elevation.style.padding).toBe('var(--space-4)');
-    expect(elevation.style.margin).toBe('var(--space-2)');
+    expect(styleOf(elevation).padding).toBe('var(--space-4)');
+    expect(styleOf(elevation).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -68,9 +69,9 @@ describe('Elevation', () => {
     );
     const elevation = container.firstChild as HTMLElement;
 
-    expect(elevation.style.backgroundColor).toBe('blue');
-    expect(elevation.style.padding).toBe('30px');
-    expect(elevation.style.margin).toBe('var(--space-2)');
+    expect(styleOf(elevation).backgroundColor).toBe('blue');
+    expect(styleOf(elevation).padding).toBe('30px');
+    expect(styleOf(elevation).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {
@@ -151,7 +152,7 @@ describe('Elevation', () => {
 
     expect(elevation.nodeName).toBe('SECTION');
     expect(elevation.className).toContain('custom');
-    expect(elevation.style.color).toBe('red');
+    expect(styleOf(elevation).color).toBe('red');
   });
 
   it('should forward ref correctly when using as prop', () => {

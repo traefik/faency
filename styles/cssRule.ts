@@ -56,18 +56,9 @@ export interface CssRule {
   cssText: string;
 }
 
-/** Whether a `css` object needs a stylesheet rule: selectors, at-rules, nested objects or `!important`. */
-export const needsCssRule = (css: Record<string, unknown>): boolean =>
-  Object.entries(css).some(
-    ([key, value]) =>
-      /^[&@:]/.test(key) ||
-      (key !== 'vars' && value !== null && typeof value === 'object') ||
-      (typeof value === 'string' && value.includes('!important')),
-  );
-
 const toVarName = (name: string) => name.replace(/^var\((.+)\)$/, '$1');
 
-/** Turns a `css` object without selectors into inline styles, resolved like `styleRule()`. */
+/** Turns a `css` object without selectors into inline styles, resolved like `styleRule()`: the fallback when its rule fails. */
 export const toInlineStyle = (
   css: FaencyStyle,
   onUnknownToken?: UnknownTokenHandler,
@@ -125,25 +116,31 @@ const hash = (text: string): string => {
 
 const cache = new Map<string, CssRule>();
 
-/**
- * Turns a `css` object into a stylesheet rule, for what inline styles can't hold. The element is
- * matched through a custom property in its inline style, so components only pass `style` along.
- */
+// Plain declarations (0,1,2) beat a component's base classes but not its states, such as `.x:hover` (0,2,0).
+const plainSelector = (marker: string) => `[style*="${marker}"]:not(_):not(_)`;
+// Selectors written in `css` count as an ID, so they beat every component selector.
+const nestedSelector = (marker: string) => `[style*="${marker}"]:not(#\\#)`;
+
+/** Turns a `css` object into a stylesheet rule, matched through a custom property in the element's inline style. */
 export const toCssRule = (css: FaencyStyle, onUnknownToken?: UnknownTokenHandler): CssRule => {
   const key = JSON.stringify(css);
   const cached = cache.get(key);
   if (cached) return cached;
 
-  const template = toBlocks(css, ROOT, onUnknownToken)
-    .map((block) => {
-      const rule = `${block.selector}{${toDeclarations(block.declarations)}}`;
-      return block.media.length > 0 ? `@media ${combineMedia(block.media)}{${rule}}` : rule;
-    })
+  const blocks = toBlocks(css, ROOT, onUnknownToken).map((block) => {
+    const rule = `${block.selector}{${toDeclarations(block.declarations)}}`;
+    return {
+      plain: block.selector === ROOT,
+      text: block.media.length > 0 ? `@media ${combineMedia(block.media)}{${rule}}` : rule,
+    };
+  });
+  const marker = `--faency-${hash(blocks.map(({ text }) => text).join(''))}`;
+  const cssText = blocks
+    .map(({ plain, text }) =>
+      text.split(ROOT).join(plain ? plainSelector(marker) : nestedSelector(marker)),
+    )
     .join('');
-  const marker = `--faency-${hash(template)}`;
-  // Doubled so the rule outranks the component's own classes.
-  const selector = `[style*="${marker}"][style*="${marker}"]`;
-  const rule = { marker, cssText: template.split(ROOT).join(selector) };
+  const rule = { marker, cssText };
   cache.set(key, rule);
   return rule;
 };

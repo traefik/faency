@@ -71,36 +71,35 @@ export const gridRecipe = recipe({
   },
 });
 
-// Styles that override Button or Text base styles use '&&' to double the class,
-// so they win regardless of the order the bundler emits the stylesheets in.
+// `&:not(_)` (0,1,1) beats the Button and Text base classes in any stylesheet order, but not `css` props.
 export const weekDay = style({
   selectors: {
-    '&&': { lineHeight: tokens.sizes['6'], textAlign: 'center' },
+    '&:not(_)': { lineHeight: tokens.sizes['6'], textAlign: 'center' },
   },
 });
 
 export const cellRecipe = recipe({
   base: {
     selectors: {
-      '&&': { paddingLeft: 0, paddingRight: 0, textAlign: 'center' },
+      '&:not(_)': { paddingLeft: 0, paddingRight: 0, textAlign: 'center' },
     },
   },
   variants: {
     kind: {
-      day: { selectors: { '&&': { width: '32px' } } },
+      day: { selectors: { '&:not(_)': { width: '32px' } } },
       month: {},
       year: {},
       time: {
         selectors: {
-          '&&': { paddingLeft: tokens.space['2'], paddingRight: tokens.space['2'] },
+          '&:not(_)': { paddingLeft: tokens.space['2'], paddingRight: tokens.space['2'] },
         },
       },
     },
     now: {
-      true: { selectors: { '&&': { fontWeight: tokens.fontWeights.bold } } },
+      true: { selectors: { '&:not(_)': { fontWeight: tokens.fontWeights.bold } } },
     },
     outside: {
-      true: { selectors: { '&&': { color: tokens.colors.textSubtle } } },
+      true: { selectors: { '&:not(_)': { color: tokens.colors.textSubtle } } },
     },
   },
 });
@@ -125,7 +124,7 @@ export const timeColumnInner = style({
 
 export const timeLabel = style({
   selectors: {
-    '&&': { marginTop: '32px', marginLeft: '8px', lineHeight: tokens.sizes['6'] },
+    '&:not(_)': { marginTop: '32px', marginLeft: '8px', lineHeight: tokens.sizes['6'] },
   },
 });
 

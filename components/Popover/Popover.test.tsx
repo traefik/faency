@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Button } from '@/components/Button/Button';
@@ -125,7 +126,7 @@ describe('Popover', () => {
     expect(triggerRef.current).toBe(trigger);
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     expect(trigger.className).toContain('custom-trigger');
-    expect(trigger.style.margin).toBe('var(--space-2)');
+    expect(styleOf(trigger).margin).toBe('var(--space-2)');
 
     await userEvent.click(trigger);
     const close = screen.getByRole('button', { name: 'Close' });
@@ -150,7 +151,7 @@ describe('Popover', () => {
     const anchor = screen.getByTestId('anchor');
     expect(anchor.tagName).toBe('SECTION');
     expect(ref.current).toBe(anchor);
-    expect(anchor.style.padding).toBe('var(--space-2)');
+    expect(styleOf(anchor).padding).toBe('var(--space-2)');
   });
 
   it('should render with custom className', () => {
@@ -165,16 +166,16 @@ describe('Popover', () => {
     );
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.backgroundColor).toBe('red');
-    expect(dialog.style.padding).toBe('10px');
+    expect(styleOf(dialog).backgroundColor).toBe('red');
+    expect(styleOf(dialog).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<TestPopover defaultOpen css={{ padding: '$4', margin: '$2' }} />);
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.padding).toBe('var(--space-4)');
-    expect(dialog.style.margin).toBe('var(--space-2)');
+    expect(styleOf(dialog).padding).toBe('var(--space-4)');
+    expect(styleOf(dialog).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -187,9 +188,9 @@ describe('Popover', () => {
     );
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.padding).toBe('30px');
-    expect(dialog.style.margin).toBe('var(--space-2)');
-    expect(dialog.style.backgroundColor).toBe('blue');
+    expect(styleOf(dialog).padding).toBe('30px');
+    expect(styleOf(dialog).margin).toBe('var(--space-2)');
+    expect(styleOf(dialog).backgroundColor).toBe('blue');
   });
 
   it('should forward refs', () => {

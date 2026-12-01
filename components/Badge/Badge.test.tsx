@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Badge, COLORS } from './Badge';
@@ -103,8 +104,8 @@ describe('Badge', () => {
     );
     const badge = container.firstChild as HTMLElement;
 
-    expect(badge.style.backgroundColor).toBe('red');
-    expect(badge.style.padding).toBe('10px');
+    expect(styleOf(badge).backgroundColor).toBe('red');
+    expect(styleOf(badge).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -113,8 +114,8 @@ describe('Badge', () => {
     );
     const badge = container.firstChild as HTMLElement;
 
-    expect(badge.style.padding).toBe('var(--space-4)');
-    expect(badge.style.margin).toBe('var(--space-2)');
+    expect(styleOf(badge).padding).toBe('var(--space-4)');
+    expect(styleOf(badge).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -128,9 +129,9 @@ describe('Badge', () => {
     );
     const badge = container.firstChild as HTMLElement;
 
-    expect(badge.style.backgroundColor).toBe('blue');
-    expect(badge.style.padding).toBe('30px');
-    expect(badge.style.margin).toBe('var(--space-2)');
+    expect(styleOf(badge).backgroundColor).toBe('blue');
+    expect(styleOf(badge).padding).toBe('30px');
+    expect(styleOf(badge).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

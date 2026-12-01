@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Input, InputHandle } from './Input';
@@ -100,16 +101,16 @@ describe('Input', () => {
     );
     const wrapper = container.firstChild as HTMLElement;
 
-    expect(wrapper.style.backgroundColor).toBe('red');
-    expect(wrapper.style.padding).toBe('10px');
+    expect(styleOf(wrapper).backgroundColor).toBe('red');
+    expect(styleOf(wrapper).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Input css={{ padding: '$4', margin: '$2' }} />);
     const wrapper = container.firstChild as HTMLElement;
 
-    expect(wrapper.style.padding).toBe('var(--space-4)');
-    expect(wrapper.style.margin).toBe('var(--space-2)');
+    expect(styleOf(wrapper).padding).toBe('var(--space-4)');
+    expect(styleOf(wrapper).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -121,9 +122,9 @@ describe('Input', () => {
     );
     const wrapper = container.firstChild as HTMLElement;
 
-    expect(wrapper.style.backgroundColor).toBe('blue');
-    expect(wrapper.style.padding).toBe('30px');
-    expect(wrapper.style.margin).toBe('var(--space-2)');
+    expect(styleOf(wrapper).backgroundColor).toBe('blue');
+    expect(styleOf(wrapper).padding).toBe('30px');
+    expect(styleOf(wrapper).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

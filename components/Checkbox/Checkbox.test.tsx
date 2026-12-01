@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Field } from '@/components/Field';
@@ -64,13 +65,13 @@ describe('Checkbox', () => {
   it('should apply custom styles via style prop', () => {
     renderWithTheme(<Checkbox aria-label="Accept" style={{ margin: '10px' }} />);
 
-    expect(screen.getByRole('checkbox').style.margin).toBe('10px');
+    expect(styleOf(screen.getByRole('checkbox')).margin).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<Checkbox aria-label="Accept" css={{ m: '$2' }} />);
 
-    expect(screen.getByRole('checkbox').style.margin).toBe('var(--space-2)');
+    expect(styleOf(screen.getByRole('checkbox')).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -83,8 +84,8 @@ describe('Checkbox', () => {
     );
     const checkbox = screen.getByRole('checkbox');
 
-    expect(checkbox.style.margin).toBe('30px');
-    expect(checkbox.style.padding).toBe('var(--space-1)');
+    expect(styleOf(checkbox).margin).toBe('30px');
+    expect(styleOf(checkbox).padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {

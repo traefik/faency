@@ -2,7 +2,7 @@ import { createVar, style } from '@vanilla-extract/css';
 
 import { tokens } from '@/styles/tokens.css';
 
-import { navigationItem, navigationItemFullWidth } from '@/components/Navigation/Navigation.css';
+import { navigationItemFullWidth } from '@/components/Navigation/Navigation.css';
 
 export const navigationTreeNested = style({
   paddingLeft: tokens.space['4'],
@@ -24,7 +24,8 @@ export const navigationTreeItemFullWidth = style([
   navigationItemFullWidth,
   {
     selectors: {
-      [`&${navigationItem}`]: {
+      // Beats the navigationItem base in any order, but not `css` props.
+      '&:not(_)': {
         paddingLeft: `calc(${tokens.space['3']} + ${navigationTreeDepth} * ${tokens.space['4']})`,
       },
     },

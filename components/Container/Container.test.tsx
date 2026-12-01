@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Container } from './Container';
@@ -39,8 +40,8 @@ describe('Container', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.backgroundColor).toBe('red');
-    expect(element.style.padding).toBe('10px');
+    expect(styleOf(element).backgroundColor).toBe('red');
+    expect(styleOf(element).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -49,8 +50,8 @@ describe('Container', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('var(--space-4)');
-    expect(element.style.margin).toBe('var(--space-2)');
+    expect(styleOf(element).padding).toBe('var(--space-4)');
+    expect(styleOf(element).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -64,9 +65,9 @@ describe('Container', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.backgroundColor).toBe('blue');
-    expect(element.style.padding).toBe('30px');
-    expect(element.style.margin).toBe('var(--space-2)');
+    expect(styleOf(element).backgroundColor).toBe('blue');
+    expect(styleOf(element).padding).toBe('30px');
+    expect(styleOf(element).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

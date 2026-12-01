@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { createVar, style } from '@vanilla-extract/css';
 
 import { breakpoints } from '@/styles/breakpoints.css';
 import { tokens } from '@/styles/tokens.css';
@@ -19,7 +19,10 @@ export const main = style({
   minWidth: 0,
 });
 
+export const asideWidth = createVar();
+
 export const aside = style({
+  width: asideWidth,
   flexShrink: 0,
   minWidth: 0,
   selectors: {

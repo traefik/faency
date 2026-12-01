@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 import { resetWarnings } from '@/utils/warnOnce';
 
@@ -119,15 +120,15 @@ describe('Table', () => {
     const td = screen.getByRole('cell');
 
     expect(table.className).toContain('t');
-    expect(table.style.marginTop).toBe('var(--space-2)');
-    expect(table.style.marginLeft).toBe('4px');
+    expect(styleOf(table).marginTop).toBe('var(--space-2)');
+    expect(styleOf(table).marginLeft).toBe('4px');
     expect(table.querySelector('thead')?.className).toContain('h');
     expect(table.querySelector('tbody')?.className).toContain('b');
     expect(th.className).toContain('th');
-    expect(th.style.padding).toBe('var(--space-3)');
-    expect(th.style.width).toBe('50%');
+    expect(styleOf(th).padding).toBe('var(--space-3)');
+    expect(styleOf(th).width).toBe('50%');
     expect(td.className).toContain('td');
-    expect(td.style.padding).toBe('var(--space-2)');
+    expect(styleOf(td).padding).toBe('var(--space-2)');
   });
 
   it('forwards refs to the native elements', () => {
@@ -330,8 +331,8 @@ describe('Table', () => {
       );
       const [row] = screen.getAllByRole('row');
 
-      expect(row.style.padding).toBe('var(--space-2)');
-      expect(row.style.color).toBe('red');
+      expect(styleOf(row).padding).toBe('var(--space-2)');
+      expect(styleOf(row).color).toBe('red');
     });
 
     describe('with href', () => {

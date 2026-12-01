@@ -4,6 +4,7 @@ import { addDays, addMonths, addYears, startOfDay } from 'date-fns';
 import { axe } from 'jest-axe';
 import React, { createRef, useState } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { DateTimePicker, DateTimePickerProps } from './DateTimePicker';
@@ -95,16 +96,16 @@ describe('DateTimePicker', () => {
     const ref = createRef<HTMLDivElement>();
     renderWithTheme(<Picker ref={ref} style={{ backgroundColor: 'red', padding: '10px' }} />);
 
-    expect(ref.current?.style.backgroundColor).toBe('red');
-    expect(ref.current?.style.padding).toBe('10px');
+    expect(styleOf(ref.current).backgroundColor).toBe('red');
+    expect(styleOf(ref.current).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const ref = createRef<HTMLDivElement>();
     renderWithTheme(<Picker ref={ref} css={{ padding: '$4', margin: '$2' }} />);
 
-    expect(ref.current?.style.padding).toBe('var(--space-4)');
-    expect(ref.current?.style.margin).toBe('var(--space-2)');
+    expect(styleOf(ref.current).padding).toBe('var(--space-4)');
+    expect(styleOf(ref.current).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -117,9 +118,9 @@ describe('DateTimePicker', () => {
       />,
     );
 
-    expect(ref.current?.style.backgroundColor).toBe('blue');
-    expect(ref.current?.style.padding).toBe('30px');
-    expect(ref.current?.style.margin).toBe('var(--space-2)');
+    expect(styleOf(ref.current).backgroundColor).toBe('blue');
+    expect(styleOf(ref.current).padding).toBe('30px');
+    expect(styleOf(ref.current).margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the root div', () => {

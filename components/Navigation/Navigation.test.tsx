@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import {
@@ -48,8 +49,8 @@ describe('NavigationContainer', () => {
     const element = container.firstChild as HTMLElement;
 
     expect(element).toHaveClass('custom');
-    expect(element.style.padding).toBe('30px');
-    expect(element.style.margin).toBe('var(--space-2)');
+    expect(styleOf(element).padding).toBe('30px');
+    expect(styleOf(element).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref', () => {
@@ -108,8 +109,8 @@ describe('NavigationDrawer', () => {
     const element = container.firstChild as HTMLElement;
 
     expect(element).toHaveClass('custom');
-    expect(element.style.height).toBe('200px');
-    expect(element.style.width).toBe('100px');
+    expect(styleOf(element).height).toBe('200px');
+    expect(styleOf(element).width).toBe('100px');
   });
 
   it('should forward ref', () => {
@@ -236,8 +237,8 @@ describe('NavigationItem', () => {
     const button = screen.getByRole('button');
 
     expect(button).toHaveClass('custom');
-    expect(button.style.padding).toBe('30px');
-    expect(button.style.margin).toBe('var(--space-2)');
+    expect(styleOf(button).padding).toBe('30px');
+    expect(styleOf(button).margin).toBe('var(--space-2)');
   });
 
   it('should pass HTML attributes through', () => {

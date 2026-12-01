@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Text } from './Text';
@@ -82,16 +83,16 @@ describe('Text', () => {
     );
     const span = container.querySelector('span') as HTMLElement;
 
-    expect(span.style.color).toBe('red');
-    expect(span.style.fontSize).toBe('16px');
+    expect(styleOf(span).color).toBe('red');
+    expect(styleOf(span).fontSize).toBe('16px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Text css={{ padding: '$4', margin: '$2' }}>Text</Text>);
     const span = container.querySelector('span') as HTMLElement;
 
-    expect(span.style.padding).toBe('var(--space-4)');
-    expect(span.style.margin).toBe('var(--space-2)');
+    expect(styleOf(span).padding).toBe('var(--space-4)');
+    expect(styleOf(span).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -102,9 +103,9 @@ describe('Text', () => {
     );
     const span = container.querySelector('span') as HTMLElement;
 
-    expect(span.style.color).toBe('blue');
-    expect(span.style.padding).toBe('30px');
-    expect(span.style.margin).toBe('var(--space-2)');
+    expect(styleOf(span).color).toBe('blue');
+    expect(styleOf(span).padding).toBe('30px');
+    expect(styleOf(span).margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

@@ -297,7 +297,7 @@ export const tdRecipe = recipe({
 
 export const toggleCell = style({
   selectors: {
-    '&&': {
+    '&:not(_)': {
       padding: `0 0 0 ${tokens.space['3']}`,
     },
   },

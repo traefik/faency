@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Bubble } from './Bubble';
@@ -62,16 +63,16 @@ describe('Bubble', () => {
     );
     const bubble = container.firstChild as HTMLElement;
 
-    expect(bubble.style.backgroundColor).toBe('red');
-    expect(bubble.style.padding).toBe('10px');
+    expect(styleOf(bubble).backgroundColor).toBe('red');
+    expect(styleOf(bubble).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Bubble css={{ padding: '$4', margin: '$2' }} />);
     const bubble = container.firstChild as HTMLElement;
 
-    expect(bubble.style.padding).toBe('var(--space-4)');
-    expect(bubble.style.margin).toBe('var(--space-2)');
+    expect(styleOf(bubble).padding).toBe('var(--space-4)');
+    expect(styleOf(bubble).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -83,9 +84,9 @@ describe('Bubble', () => {
     );
     const bubble = container.firstChild as HTMLElement;
 
-    expect(bubble.style.backgroundColor).toBe('blue');
-    expect(bubble.style.padding).toBe('30px');
-    expect(bubble.style.margin).toBe('var(--space-2)');
+    expect(styleOf(bubble).backgroundColor).toBe('blue');
+    expect(styleOf(bubble).padding).toBe('30px');
+    expect(styleOf(bubble).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

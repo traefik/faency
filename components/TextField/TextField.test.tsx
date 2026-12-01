@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { TextField } from './TextField';
@@ -146,8 +147,8 @@ describe('TextField', () => {
     );
 
     const wrapper = container.firstChild as HTMLElement;
-    expect(wrapper.style.padding).toBe('var(--space-4)');
-    expect(wrapper.style.margin).toBe('var(--space-2)');
+    expect(styleOf(wrapper).padding).toBe('var(--space-4)');
+    expect(styleOf(wrapper).margin).toBe('var(--space-2)');
   });
 
   it('should pass through HTML attributes', () => {

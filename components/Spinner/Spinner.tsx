@@ -22,15 +22,17 @@ export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(
   ({ color, label = 'Loading', className, css, style, ...rest }, ref) => {
     const [variants, props] = splitVariants(spinnerRecipe, rest);
     const { colors } = useFaencyTheme();
-    const inlineStyle = useInlineStyle(css, style);
-    const colorStyle = color ? { color: resolveColor(color, colors) } : undefined;
+    const inlineStyle = useInlineStyle(
+      color ? { color: resolveColor(color, colors), ...css } : css,
+      style,
+    );
 
     return (
       <span
         ref={ref}
         role="status"
         className={cx(spinnerRecipe(variants), className)}
-        style={{ ...colorStyle, ...inlineStyle }}
+        style={inlineStyle}
         {...props}
       >
         <svg

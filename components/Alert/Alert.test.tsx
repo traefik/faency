@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Card } from '@/components/Card/Card';
@@ -68,8 +69,8 @@ describe('Alert', () => {
     );
     const alert = container.firstChild as HTMLElement;
 
-    expect(alert.style.padding).toBe('30px');
-    expect(alert.style.margin).toBe('var(--space-2)');
+    expect(styleOf(alert).padding).toBe('30px');
+    expect(styleOf(alert).margin).toBe('var(--space-2)');
   });
 
   it('forwards the ref', () => {

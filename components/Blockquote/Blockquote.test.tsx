@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Blockquote } from './Blockquote';
@@ -90,8 +91,8 @@ describe('Blockquote', () => {
     );
     const blockquote = container.querySelector('blockquote') as HTMLElement;
 
-    expect(blockquote.style.backgroundColor).toBe('red');
-    expect(blockquote.style.padding).toBe('10px');
+    expect(styleOf(blockquote).backgroundColor).toBe('red');
+    expect(styleOf(blockquote).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -100,8 +101,8 @@ describe('Blockquote', () => {
     );
     const blockquote = container.querySelector('blockquote') as HTMLElement;
 
-    expect(blockquote.style.padding).toBe('var(--space-4)');
-    expect(blockquote.style.margin).toBe('var(--space-2)');
+    expect(styleOf(blockquote).padding).toBe('var(--space-4)');
+    expect(styleOf(blockquote).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -115,9 +116,9 @@ describe('Blockquote', () => {
     );
     const blockquote = container.querySelector('blockquote') as HTMLElement;
 
-    expect(blockquote.style.backgroundColor).toBe('blue');
-    expect(blockquote.style.padding).toBe('30px');
-    expect(blockquote.style.margin).toBe('var(--space-2)');
+    expect(styleOf(blockquote).backgroundColor).toBe('blue');
+    expect(styleOf(blockquote).padding).toBe('30px');
+    expect(styleOf(blockquote).margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

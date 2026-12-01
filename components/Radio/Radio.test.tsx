@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Field } from '@/components/Field';
@@ -64,10 +65,10 @@ describe('Radio', () => {
     const group = screen.getByRole('radiogroup');
     const radio = screen.getByRole('radio', { name: 'Small' });
 
-    expect(group.style.gap).toBe('var(--space-3)');
-    expect(group.style.padding).toBe('2px');
-    expect(radio.style.marginRight).toBe('var(--space-5)');
-    expect(radio.style.marginLeft).toBe('3px');
+    expect(styleOf(group).gap).toBe('var(--space-3)');
+    expect(styleOf(group).padding).toBe('2px');
+    expect(styleOf(radio).marginRight).toBe('var(--space-5)');
+    expect(styleOf(radio).marginLeft).toBe('3px');
   });
 
   it('should forward refs', () => {

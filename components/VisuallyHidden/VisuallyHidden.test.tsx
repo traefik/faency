@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { VisuallyHidden } from './VisuallyHidden';
@@ -20,10 +21,10 @@ describe('VisuallyHidden', () => {
     renderWithTheme(<VisuallyHidden>Hidden text</VisuallyHidden>);
     const element = screen.getByText('Hidden text');
 
-    expect(element.style.position).toBe('absolute');
-    expect(element.style.width).toBe('1px');
-    expect(element.style.height).toBe('1px');
-    expect(element.style.overflow).toBe('hidden');
+    expect(styleOf(element).position).toBe('absolute');
+    expect(styleOf(element).width).toBe('1px');
+    expect(styleOf(element).height).toBe('1px');
+    expect(styleOf(element).overflow).toBe('hidden');
   });
 
   it('should keep its content in the accessible name', () => {
@@ -51,15 +52,15 @@ describe('VisuallyHidden', () => {
     const caption = screen.getByText('Hidden caption');
 
     expect(caption.tagName).toBe('CAPTION');
-    expect(caption.style.position).toBe('absolute');
+    expect(styleOf(caption).position).toBe('absolute');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<VisuallyHidden css={{ color: '$hiContrast' }}>Hidden</VisuallyHidden>);
     const element = screen.getByText('Hidden');
 
-    expect(element.style.color).not.toBe('');
-    expect(element.style.position).toBe('absolute');
+    expect(styleOf(element).color).not.toBe('');
+    expect(styleOf(element).position).toBe('absolute');
   });
 
   it('should render with custom className', () => {
@@ -72,8 +73,8 @@ describe('VisuallyHidden', () => {
     renderWithTheme(<VisuallyHidden style={{ color: 'red' }}>Hidden</VisuallyHidden>);
     const element = screen.getByText('Hidden');
 
-    expect(element.style.color).toBe('red');
-    expect(element.style.position).toBe('absolute');
+    expect(styleOf(element).color).toBe('red');
+    expect(styleOf(element).position).toBe('absolute');
   });
 
   it('should forward ref correctly', () => {

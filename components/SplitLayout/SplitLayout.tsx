@@ -1,3 +1,4 @@
+import { assignInlineVars } from '@vanilla-extract/dynamic';
 import React, {
   createContext,
   forwardRef,
@@ -19,7 +20,7 @@ import { useInlineStyle } from '@/styles/useInlineStyle';
 import { Flex } from '@/components/Flex/Flex';
 
 import { HANDLE_WIDTH } from './SplitLayout.constants';
-import { aside, handle, handleLine, main, root } from './SplitLayout.css';
+import { aside, asideWidth, handle, handleLine, main, root } from './SplitLayout.css';
 
 /** Pixels, or a share of the layout such as `'25%'`. */
 export type SplitLayoutWidth = number | `${number}%`;
@@ -195,6 +196,7 @@ export const SplitLayoutAside = forwardRef<HTMLDivElement, SplitLayoutAsideProps
       stickyTop,
       className,
       css,
+      style,
       id,
       ...props
     },
@@ -312,7 +314,11 @@ export const SplitLayoutAside = forwardRef<HTMLDivElement, SplitLayoutAsideProps
           id={paneId}
           direction="column"
           className={cx(aside, className)}
-          css={{ ...(stacked ? {} : { width }), ...stickyCss(stacked, stickyTop), ...css }}
+          css={{ ...stickyCss(stacked, stickyTop), ...css }}
+          // A variable, so dragging adds no `css` rules and `css` can still set the width.
+          style={
+            stacked ? style : { ...assignInlineVars({ [asideWidth]: `${width}px` }), ...style }
+          }
           {...props}
         />
       </>

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { H1, H2, H3, H4, H5, H6 } from './Heading';
@@ -43,16 +44,16 @@ describe('Heading', () => {
       );
       const h1 = container.querySelector('h1') as HTMLElement;
 
-      expect(h1.style.color).toBe('red');
-      expect(h1.style.fontSize).toBe('48px');
+      expect(styleOf(h1).color).toBe('red');
+      expect(styleOf(h1).fontSize).toBe('48px');
     });
 
     it('should apply CSS prop styles', () => {
       const { container } = renderWithTheme(<H1 css={{ padding: '$4', margin: '$2' }}>Heading</H1>);
       const h1 = container.querySelector('h1') as HTMLElement;
 
-      expect(h1.style.padding).toBe('var(--space-4)');
-      expect(h1.style.margin).toBe('var(--space-2)');
+      expect(styleOf(h1).padding).toBe('var(--space-4)');
+      expect(styleOf(h1).margin).toBe('var(--space-2)');
     });
 
     it('should render polymorphically as different element', () => {
@@ -158,7 +159,7 @@ describe('Heading', () => {
       const { container } = renderWithTheme(<H5 css={{ padding: '$2' }}>Heading</H5>);
       const h5 = container.querySelector('h5') as HTMLElement;
 
-      expect(h5.style.padding).toBe('var(--space-2)');
+      expect(styleOf(h5).padding).toBe('var(--space-2)');
     });
 
     it('should forward ref correctly', () => {
@@ -182,7 +183,7 @@ describe('Heading', () => {
       const { container } = renderWithTheme(<H6 css={{ margin: '$1' }}>Heading</H6>);
       const h6 = container.querySelector('h6') as HTMLElement;
 
-      expect(h6.style.margin).toBe('var(--space-1)');
+      expect(styleOf(h6).margin).toBe('var(--space-1)');
     });
 
     it('should forward ref correctly', () => {

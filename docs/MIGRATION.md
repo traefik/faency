@@ -18,15 +18,16 @@ Every app:
 3. [Update the CSS import and the Vitest config](#css-imports)
 4. [Replace the `bp1`–`bp4` breakpoints](#breakpoints)
 5. [Check the visual changes](#visual-changes): line heights and state backgrounds changed for every app
+6. [Check `css` props on interactive components](#the-css-prop): plain properties no longer override hover, focus and other states
 
 Apps on the Stitches components, in addition:
 
-6. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
-7. [Check the `css` prop changes](#the-css-prop)
-8. [Replace the Stitches variable names](#token-variables) (`var(--colors-primary)`, `--radii-button`…) and the [removed component tokens](#removed-exports)
-9. [Replace `asChild` with `as`](#aschild-becomes-as)
-10. [Rewrite `Select`](#select) for the Radix-based version
-11. Apply the [component changes](#component-changes) for the components you use, and the [type changes](#type-changes)
+7. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
+8. [Check the other `css` prop changes](#the-css-prop)
+9. [Replace the Stitches variable names](#token-variables) (`var(--colors-primary)`, `--radii-button`…) and the [removed component tokens](#removed-exports)
+10. [Replace `asChild` with `as`](#aschild-becomes-as)
+11. [Rewrite `Select`](#select) for the Radix-based version
+12. Apply the [component changes](#component-changes) for the components you use, and the [type changes](#type-changes)
 
 The component changes compare v14 to the Stitches components. The `*Vanilla` components already had most of these APIs in v13, but check the sections for the components you use.
 
@@ -229,12 +230,23 @@ The `css` prop takes the same keys as before: properties, shorthands, tokens, se
 <Box css={{ px: '$4', bc: '$blue6', '&:hover': { bc: '$blue8' }, '@tablet': { px: '$6' } }} />
 ```
 
-It is now applied in one of two ways:
+It now becomes a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). Tokens become CSS variables, also inside longer values such as `'1px solid $gray6'`, so token overrides apply.
 
-- **Plain properties only:** inline styles, so a stylesheet class can't override them without `!important`.
-- **With a selector, breakpoint, nested object or `!important`:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties. The rule beats the component's base styles, but its plain properties can lose to the component's state styles, such as `:hover` or `:focus-visible`, as they did with Stitches. Set those through the matching selector, such as `'&:focus-visible': { bs: 'none' }`.
+Plain properties beat the component's base styles, but never its states, such as `:hover`, `:focus-visible`, `:disabled` or `[data-state=open]`. To change a state, write its selector: the selectors you write beat the component's own.
 
-Both resolve tokens the same way: to CSS variables, also inside longer values such as `'1px solid $gray6'`, so token overrides apply.
+```tsx
+// Blue at rest, the Button's own hover color on hover
+<Button ghost variant="red" css={{ c: '$blue9' }} />
+
+// Blue on hover too
+<Button ghost variant="red" css={{ c: '$blue9', '&:hover': { c: '$blue9' } }} />
+```
+
+Most hover and pressed states are drawn as a `background-image` layer, so a `bc` set in `css` stays visible under them.
+
+From the `*Vanilla` components, this changes `css` objects with plain properties only. They were inline styles, which also overrode the states: `css={{ bs: 'none' }}` removed the focus ring, and a `c` or `bc` kept its value on hover. Check `css` props on buttons, inputs and other interactive components, and add the state selectors where the old result was wanted.
+
+The `style` prop stays inline: it beats `css` and every state. Pass values that change often, such as a measured width, through `style`, as each distinct `css` object adds a rule.
 
 Other changes:
 

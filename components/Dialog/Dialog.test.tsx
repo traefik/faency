@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Button } from '@/components/Button/Button';
@@ -180,15 +181,15 @@ describe('Dialog', () => {
   it('should apply custom styles via style prop', () => {
     renderWithTheme(<TestDialog defaultOpen style={{ width: '500px' }} />);
 
-    expect(screen.getByRole('dialog').style.width).toBe('500px');
+    expect(styleOf(screen.getByRole('dialog')).width).toBe('500px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<TestDialog defaultOpen css={{ p: '$2', maxWidth: 600 }} />);
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.padding).toBe('var(--space-2)');
-    expect(dialog.style.maxWidth).toBe('600px');
+    expect(styleOf(dialog).padding).toBe('var(--space-2)');
+    expect(styleOf(dialog).maxWidth).toBe('600px');
   });
 
   it('should merge style and css props correctly', () => {
@@ -197,8 +198,8 @@ describe('Dialog', () => {
     );
     const dialog = screen.getByRole('dialog');
 
-    expect(dialog.style.margin).toBe('30px');
-    expect(dialog.style.padding).toBe('var(--space-1)');
+    expect(styleOf(dialog).margin).toBe('30px');
+    expect(styleOf(dialog).padding).toBe('var(--space-1)');
   });
 
   it('should apply css to the parts', () => {
@@ -212,9 +213,9 @@ describe('Dialog', () => {
       </Dialog>,
     );
 
-    expect(screen.getByTestId('overlay').style.zIndex).toBe('10');
-    expect(screen.getByText('Details').style.marginBottom).toBe('var(--space-3)');
-    expect(screen.getAllByRole('button', { name: 'Close' })[0].style.top).toBe('var(--space-3)');
+    expect(styleOf(screen.getByTestId('overlay')).zIndex).toBe('10');
+    expect(styleOf(screen.getByText('Details')).marginBottom).toBe('var(--space-3)');
+    expect(styleOf(screen.getAllByRole('button', { name: 'Close' })[0]).top).toBe('var(--space-3)');
   });
 
   it('should forward ref correctly', () => {

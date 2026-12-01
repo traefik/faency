@@ -13,6 +13,8 @@ jest.mock('./NavigationTree.css', () => ({
   navigationTreeDepth: 'var(--tree-depth)',
 }));
 
+import { styleOf } from '@/styles/styleOf';
+
 import {
   NavigationTreeContainer,
   NavigationTreeDrawer,
@@ -205,7 +207,7 @@ describe('NavigationTree', () => {
     );
     const child = screen.getByRole('button', { name: /Child/ });
 
-    expect(child.style.paddingLeft).toBe('');
+    expect(styleOf(child).paddingLeft).toBe('');
     expect(child.parentElement?.parentElement).toHaveClass('navigationTreeNested');
   });
 
@@ -244,7 +246,7 @@ describe('NavigationTree', () => {
       </NavigationTreeDrawer>,
     );
 
-    expect(screen.getByRole('button', { name: /Item/ }).style.paddingLeft).toBe('4px');
+    expect(styleOf(screen.getByRole('button', { name: /Item/ })).paddingLeft).toBe('4px');
   });
 
   it('lets an item opt out of full width', () => {
@@ -255,7 +257,7 @@ describe('NavigationTree', () => {
     );
 
     const item = screen.getByRole('button', { name: /Item/ });
-    expect(item.style.paddingLeft).toBe('');
+    expect(styleOf(item).paddingLeft).toBe('');
     expect(item).not.toHaveClass('navigationTreeItemFullWidth');
   });
 
@@ -306,8 +308,8 @@ describe('NavigationTree', () => {
       </NavigationTreeDrawer>,
     );
 
-    expect(screen.getByTestId('drawer').style.height).toBe('200px');
-    expect(screen.getByTestId('container').style.margin).toBe('4px');
+    expect(styleOf(screen.getByTestId('drawer')).height).toBe('200px');
+    expect(styleOf(screen.getByTestId('container')).margin).toBe('4px');
   });
 
   it('has no accessibility violations', async () => {

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { ButtonSwitchContainer, ButtonSwitchItem } from './ButtonSwitch';
@@ -41,8 +42,8 @@ describe('ButtonSwitch', () => {
       );
       const containerElement = container.firstChild as HTMLElement;
 
-      expect(containerElement.style.backgroundColor).toBe('red');
-      expect(containerElement.style.padding).toBe('10px');
+      expect(styleOf(containerElement).backgroundColor).toBe('red');
+      expect(styleOf(containerElement).padding).toBe('10px');
     });
 
     it('should apply CSS prop styles', () => {
@@ -53,8 +54,8 @@ describe('ButtonSwitch', () => {
       );
       const containerElement = container.firstChild as HTMLElement;
 
-      expect(containerElement.style.padding).toBe('var(--space-4)');
-      expect(containerElement.style.margin).toBe('var(--space-2)');
+      expect(styleOf(containerElement).padding).toBe('var(--space-4)');
+      expect(styleOf(containerElement).margin).toBe('var(--space-2)');
     });
 
     it('should merge style and css props correctly', () => {
@@ -69,9 +70,9 @@ describe('ButtonSwitch', () => {
       );
       const containerElement = container.firstChild as HTMLElement;
 
-      expect(containerElement.style.backgroundColor).toBe('blue');
-      expect(containerElement.style.padding).toBe('30px');
-      expect(containerElement.style.margin).toBe('var(--space-2)');
+      expect(styleOf(containerElement).backgroundColor).toBe('blue');
+      expect(styleOf(containerElement).padding).toBe('30px');
+      expect(styleOf(containerElement).margin).toBe('var(--space-2)');
     });
 
     it('should handle single type', () => {
@@ -198,8 +199,8 @@ describe('ButtonSwitch', () => {
       );
       const item = getByRole('radio');
 
-      expect(item.style.backgroundColor).toBe('red');
-      expect(item.style.padding).toBe('10px');
+      expect(styleOf(item).backgroundColor).toBe('red');
+      expect(styleOf(item).padding).toBe('10px');
     });
 
     it('should apply CSS prop styles', () => {
@@ -212,8 +213,8 @@ describe('ButtonSwitch', () => {
       );
       const item = getByRole('radio');
 
-      expect(item.style.padding).toBe('var(--space-4)');
-      expect(item.style.margin).toBe('var(--space-2)');
+      expect(styleOf(item).padding).toBe('var(--space-4)');
+      expect(styleOf(item).margin).toBe('var(--space-2)');
     });
 
     it('should merge style and css props correctly', () => {
@@ -230,9 +231,9 @@ describe('ButtonSwitch', () => {
       );
       const item = getByRole('radio');
 
-      expect(item.style.backgroundColor).toBe('blue');
-      expect(item.style.padding).toBe('30px');
-      expect(item.style.margin).toBe('var(--space-2)');
+      expect(styleOf(item).backgroundColor).toBe('blue');
+      expect(styleOf(item).padding).toBe('30px');
+      expect(styleOf(item).margin).toBe('var(--space-2)');
     });
 
     it('should handle disabled state', () => {
@@ -379,7 +380,7 @@ describe('ButtonSwitch', () => {
 
       expect(containerElement.nodeName).toBe('SECTION');
       expect(containerElement.className).toContain('custom');
-      expect(containerElement.style.color).toBe('red');
+      expect(styleOf(containerElement).color).toBe('red');
     });
 
     it('should render item as custom element when as prop is provided', () => {
@@ -423,7 +424,7 @@ describe('ButtonSwitch', () => {
 
       expect(item.nodeName).toBe('SPAN');
       expect(item.className).toContain('custom');
-      expect(item.style.color).toBe('blue');
+      expect(styleOf(item).color).toBe('blue');
     });
   });
 });

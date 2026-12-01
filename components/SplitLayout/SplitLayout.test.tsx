@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import {
@@ -38,7 +39,7 @@ const renderSplit = ({
 const separator = () => screen.getByRole('separator', { name: 'Resize' });
 const mainPane = () => screen.getByTestId('main');
 const asidePane = () => screen.getByTestId('aside');
-const asideWidth = () => asidePane().style.width;
+const asideWidth = () => asidePane().style.getPropertyValue('--asideWidth');
 
 const pointer = (target: EventTarget, type: string, clientX: number) =>
   act(() => {
@@ -144,7 +145,7 @@ describe('SplitLayout', () => {
     renderSplit({ aside: { defaultWidth: 400 } });
 
     pointer(separator(), 'pointerdown', 500);
-    expect(document.body.style.cursor).toBe('col-resize');
+    expect(styleOf(document.body).cursor).toBe('col-resize');
 
     pointer(window, 'pointermove', 400);
     expect(asideWidth()).toBe('500px');
@@ -153,7 +154,7 @@ describe('SplitLayout', () => {
     expect(asideWidth()).toBe('250px');
 
     pointer(window, 'pointerup', 1000);
-    expect(document.body.style.cursor).toBe('');
+    expect(styleOf(document.body).cursor).toBe('');
 
     pointer(window, 'pointermove', 0);
     expect(asideWidth()).toBe('250px');
@@ -215,15 +216,15 @@ describe('SplitLayout', () => {
 
   it('makes either pane sticky with stickyTop', () => {
     const { unmount } = renderSplit();
-    expect(mainPane().style.position).toBe('');
-    expect(asidePane().style.position).toBe('');
+    expect(styleOf(mainPane()).position).toBe('');
+    expect(styleOf(asidePane()).position).toBe('');
     unmount();
 
     renderSplit({ main: { stickyTop: 16 }, aside: { stickyTop: '$6' } });
-    expect(mainPane().style.position).toBe('sticky');
-    expect(mainPane().style.top).toBe('16px');
-    expect(asidePane().style.position).toBe('sticky');
-    expect(asidePane().style.top).toBe('var(--space-6)');
+    expect(styleOf(mainPane()).position).toBe('sticky');
+    expect(styleOf(mainPane()).top).toBe('16px');
+    expect(styleOf(asidePane()).position).toBe('sticky');
+    expect(styleOf(asidePane()).top).toBe('var(--space-6)');
   });
 
   it('stacks below the breakpoint: no separator, no fixed width, no sticky', () => {
@@ -233,8 +234,8 @@ describe('SplitLayout', () => {
     expect(matchMedia).toHaveBeenCalledWith('(max-width: 800px)');
     expect(screen.queryByRole('separator')).not.toBeInTheDocument();
     expect(asideWidth()).toBe('');
-    expect(mainPane().style.position).toBe('');
-    expect(asidePane().style.position).toBe('');
+    expect(styleOf(mainPane()).position).toBe('');
+    expect(styleOf(asidePane()).position).toBe('');
   });
 
   it('uses a custom resizeLabel', () => {
@@ -292,12 +293,12 @@ describe('SplitLayout', () => {
     const rootEl = screen.getByTestId('root');
 
     expect(rootEl.className).toContain('custom-root');
-    expect(rootEl.style.marginTop).toBe('var(--space-2)');
-    expect(rootEl.style.marginLeft).toBe('4px');
+    expect(styleOf(rootEl).marginTop).toBe('var(--space-2)');
+    expect(styleOf(rootEl).marginLeft).toBe('4px');
     expect(mainPane().className).toContain('custom-main');
-    expect(mainPane().style.padding).toBe('var(--space-3)');
+    expect(styleOf(mainPane()).padding).toBe('var(--space-3)');
     expect(asidePane().className).toContain('custom-aside');
-    expect(asideWidth()).toBe('200px');
+    expect(styleOf(asidePane()).width).toBe('200px');
     expect(asidePane()).toHaveAttribute('aria-label', 'Preview');
   });
 

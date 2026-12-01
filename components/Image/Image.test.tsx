@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Image } from './Image';
@@ -40,8 +41,8 @@ describe('Image', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.border).toBe('1px solid red');
-    expect(element.style.padding).toBe('10px');
+    expect(styleOf(element).border).toBe('1px solid red');
+    expect(styleOf(element).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -54,8 +55,8 @@ describe('Image', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('var(--space-4)');
-    expect(element.style.margin).toBe('var(--space-2)');
+    expect(styleOf(element).padding).toBe('var(--space-4)');
+    expect(styleOf(element).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -69,9 +70,9 @@ describe('Image', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.border).toBe('2px solid blue');
-    expect(element.style.padding).toBe('30px'); // style overrides css
-    expect(element.style.margin).toBe('var(--space-2)'); // from css
+    expect(styleOf(element).border).toBe('2px solid blue');
+    expect(styleOf(element).padding).toBe('30px'); // style overrides css
+    expect(styleOf(element).margin).toBe('var(--space-2)'); // from css
   });
 
   it('should forward ref correctly', () => {
@@ -143,7 +144,7 @@ describe('Image', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.width).toBe('200px');
+    expect(styleOf(element).width).toBe('200px');
   });
 
   it('should render as different element when using as prop', () => {
@@ -179,7 +180,7 @@ describe('Image', () => {
     const element = container.firstChild as HTMLElement;
 
     expect(element.nodeName).toBe('DIV');
-    expect(element.style.padding).toBe('var(--space-4)');
+    expect(styleOf(element).padding).toBe('var(--space-4)');
   });
 
   it('should maintain image attributes when rendered as img with polymorphic typing', () => {

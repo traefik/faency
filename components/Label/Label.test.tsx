@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Label } from './Label';
@@ -82,8 +83,8 @@ describe('Label', () => {
     );
     const label = container.querySelector('label') as HTMLElement;
 
-    expect(label.style.color).toBe('red');
-    expect(label.style.padding).toBe('10px');
+    expect(styleOf(label).color).toBe('red');
+    expect(styleOf(label).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -92,8 +93,8 @@ describe('Label', () => {
     );
     const label = container.querySelector('label') as HTMLElement;
 
-    expect(label.style.padding).toBe('var(--space-4)');
-    expect(label.style.margin).toBe('var(--space-2)');
+    expect(styleOf(label).padding).toBe('var(--space-4)');
+    expect(styleOf(label).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -104,9 +105,9 @@ describe('Label', () => {
     );
     const label = container.querySelector('label') as HTMLElement;
 
-    expect(label.style.color).toBe('blue');
-    expect(label.style.padding).toBe('30px');
-    expect(label.style.margin).toBe('var(--space-2)');
+    expect(styleOf(label).color).toBe('blue');
+    expect(styleOf(label).padding).toBe('30px');
+    expect(styleOf(label).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {
@@ -222,7 +223,7 @@ describe('Label', () => {
 
     expect(label.nodeName).toBe('SPAN');
     expect(label.className).toContain('custom');
-    expect(label.style.color).toBe('red');
+    expect(styleOf(label).color).toBe('red');
   });
 
   it('should forward ref correctly when using as prop', () => {

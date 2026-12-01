@@ -43,7 +43,7 @@ export const collapsedRow = style({
 // Visibility switches after the collapse animation, so closed content leaves the tab order.
 export const collapsedCell = style({
   selectors: {
-    '&&': {
+    '&:not(_)': {
       transition: 'all 0.2s ease-out, visibility 0s',
       paddingTop: 0,
       paddingBottom: 0,

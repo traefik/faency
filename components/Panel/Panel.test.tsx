@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Panel } from './Panel';
@@ -32,8 +33,8 @@ describe('Panel', () => {
     );
     const panel = container.firstChild as HTMLElement;
 
-    expect(panel.style.backgroundColor).toBe('red');
-    expect(panel.style.padding).toBe('10px');
+    expect(styleOf(panel).backgroundColor).toBe('red');
+    expect(styleOf(panel).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -42,8 +43,8 @@ describe('Panel', () => {
     );
     const panel = container.firstChild as HTMLElement;
 
-    expect(panel.style.padding).toBe('var(--space-4)');
-    expect(panel.style.margin).toBe('var(--space-2)');
+    expect(styleOf(panel).padding).toBe('var(--space-4)');
+    expect(styleOf(panel).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -57,9 +58,9 @@ describe('Panel', () => {
     );
     const panel = container.firstChild as HTMLElement;
 
-    expect(panel.style.backgroundColor).toBe('blue');
-    expect(panel.style.padding).toBe('30px');
-    expect(panel.style.margin).toBe('var(--space-2)');
+    expect(styleOf(panel).backgroundColor).toBe('blue');
+    expect(styleOf(panel).padding).toBe('30px');
+    expect(styleOf(panel).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {
@@ -140,7 +141,7 @@ describe('Panel', () => {
 
     expect(panel.nodeName).toBe('SECTION');
     expect(panel.className).toContain('custom');
-    expect(panel.style.color).toBe('red');
+    expect(styleOf(panel).color).toBe('red');
   });
 
   it('should forward ref correctly when using as prop', () => {

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import {
@@ -132,17 +133,17 @@ describe('RadioAccordion', () => {
     renderAccordion({ css: { px: '$3' }, style: { color: 'red' } }, { css: { m: '$2' } });
     const trigger = screen.getByRole('button', { name: 'One' });
 
-    expect(trigger.style.paddingLeft).toBe('var(--space-3)');
-    expect(trigger.style.color).toBe('red');
-    expect(screen.getByTestId('root').style.margin).toBe('var(--space-2)');
+    expect(styleOf(trigger).paddingLeft).toBe('var(--space-3)');
+    expect(styleOf(trigger).color).toBe('red');
+    expect(styleOf(screen.getByTestId('root')).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
     renderAccordion({ css: { px: '$3', py: '$1' }, style: { paddingLeft: '30px' } });
     const trigger = screen.getByRole('button', { name: 'One' });
 
-    expect(trigger.style.paddingLeft).toBe('30px');
-    expect(trigger.style.paddingTop).toBe('var(--space-1)');
+    expect(styleOf(trigger).paddingLeft).toBe('30px');
+    expect(styleOf(trigger).paddingTop).toBe('var(--space-1)');
   });
 
   it('should forward refs', () => {

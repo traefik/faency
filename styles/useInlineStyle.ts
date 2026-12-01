@@ -4,7 +4,7 @@ import { useInsertionEffect } from 'react';
 import { warnOnce } from '@/utils/warnOnce';
 
 import { CSSProps } from './cssProps';
-import { CssRule, insertCssRule, needsCssRule, toCssRule, toInlineStyle } from './cssRule';
+import { CssRule, insertCssRule, toCssRule, toInlineStyle } from './cssRule';
 import { FaencyStyle, UnknownTokenHandler } from './styleRule';
 
 const warnUnknownToken: UnknownTokenHandler = (token, property) =>
@@ -30,9 +30,9 @@ const toInline = (css: FaencyStyle): React.CSSProperties => {
 
 const resolveCss = (css: CSSProps['css']): { rule?: CssRule; inline?: React.CSSProperties } => {
   if (!css) return {};
-  if (!needsCssRule(css)) return { inline: toInline(css as FaencyStyle) };
   try {
-    return { rule: toCssRule(css as FaencyStyle, warnUnknownToken) };
+    const rule = toCssRule(css as FaencyStyle, warnUnknownToken);
+    return rule.cssText ? { rule } : {};
   } catch (error) {
     warnOnce(`css prop: ${(error as Error).message}`);
     return { inline: toInline(withoutNested(css as FaencyStyle)) };

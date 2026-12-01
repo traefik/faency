@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { NavigationLink } from '@/components/Navigation/Navigation';
@@ -145,7 +146,7 @@ describe('NavigationMenu', () => {
       </NavigationMenu>,
     );
 
-    expect(screen.getByTestId('viewport').style.margin).toBe('var(--space-2)');
+    expect(styleOf(screen.getByTestId('viewport')).margin).toBe('var(--space-2)');
     expect(screen.getByTestId('viewport')).toHaveTextContent('Guides');
   });
 
@@ -161,16 +162,16 @@ describe('NavigationMenu', () => {
     );
     const content = screen.getByTestId('content');
 
-    expect(content.style.backgroundColor).toBe('red');
-    expect(content.style.padding).toBe('10px');
+    expect(styleOf(content).backgroundColor).toBe('red');
+    expect(styleOf(content).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<TestMenu defaultValue="docs" css={{ padding: '$4', margin: '$2' }} />);
     const content = screen.getByTestId('content');
 
-    expect(content.style.padding).toBe('var(--space-4)');
-    expect(content.style.margin).toBe('var(--space-2)');
+    expect(styleOf(content).padding).toBe('var(--space-4)');
+    expect(styleOf(content).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -183,9 +184,9 @@ describe('NavigationMenu', () => {
     );
     const content = screen.getByTestId('content');
 
-    expect(content.style.padding).toBe('30px');
-    expect(content.style.margin).toBe('var(--space-2)');
-    expect(content.style.backgroundColor).toBe('blue');
+    expect(styleOf(content).padding).toBe('30px');
+    expect(styleOf(content).margin).toBe('var(--space-2)');
+    expect(styleOf(content).backgroundColor).toBe('blue');
   });
 
   it('should apply css to the root', () => {
@@ -196,8 +197,8 @@ describe('NavigationMenu', () => {
     );
     const root = screen.getByRole('navigation');
 
-    expect(root.style.padding).toBe('var(--space-2)');
-    expect(root.style.margin).toBe('4px');
+    expect(styleOf(root).padding).toBe('var(--space-2)');
+    expect(styleOf(root).margin).toBe('4px');
   });
 
   it('should forward refs', () => {

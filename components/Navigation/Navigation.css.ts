@@ -154,7 +154,7 @@ globalStyle(
   [
     `${navigationDrawerFullWidth} > *`,
     `${navigationDrawerFullWidth} > div > *`,
-    `${navigationItemFullWidth}${navigationItem}`,
+    `${navigationItemFullWidth}:not(_)`,
   ].join(', '),
   {
     borderRadius: 0,

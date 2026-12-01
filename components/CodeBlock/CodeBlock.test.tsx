@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { CodeBlock } from './CodeBlock';
@@ -259,7 +260,7 @@ describe('CodeBlock', () => {
       <CodeBlock lang="typescript" code={CODE_SNIPPET} />,
     );
     noWrap.querySelectorAll('pre > div > div').forEach((div) => {
-      expect((div as HTMLElement).style.whiteSpace).toBe('');
+      expect(styleOf(div as HTMLElement).whiteSpace).toBe('');
     });
 
     const { container: wrap } = renderWithTheme(
@@ -268,8 +269,8 @@ describe('CodeBlock', () => {
     const lineDivs = wrap.querySelectorAll('pre > div > div');
     expect(lineDivs.length).toBeGreaterThan(0);
     lineDivs.forEach((div) => {
-      expect((div as HTMLElement).style.whiteSpace).toBe('pre-wrap');
-      expect((div as HTMLElement).style.wordBreak).toBe('break-all');
+      expect(styleOf(div as HTMLElement).whiteSpace).toBe('pre-wrap');
+      expect(styleOf(div as HTMLElement).wordBreak).toBe('break-all');
     });
   });
 
@@ -329,7 +330,7 @@ describe('CodeBlock', () => {
       <CodeBlock lang="typescript" code={CODE_SNIPPET} style={{ maxHeight: '200px' }} />,
     );
     const pre = container.querySelector('pre') as HTMLElement;
-    expect(pre.style.maxHeight).toBe('200px');
+    expect(styleOf(pre).maxHeight).toBe('200px');
   });
 
   it('should forward ref to the pre element', () => {

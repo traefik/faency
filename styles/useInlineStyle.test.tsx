@@ -20,12 +20,20 @@ describe('useInlineStyle', () => {
   beforeEach(() => resetWarnings());
   afterEach(() => jest.restoreAllMocks());
 
-  it('keeps plain css as inline styles', () => {
+  it('moves plain css to a stylesheet rule, so component states still apply', () => {
     const box = renderBox(<Box css={{ color: 'red', p: '$2' }} />);
+    const marker = /--faency-[0-9a-z]{7}/.exec(box.getAttribute('style') ?? '')?.[0];
 
-    expect(box.style.color).toBe('red');
-    expect(box.getAttribute('style')).toContain('padding: var(--space-2)');
-    expect(box.getAttribute('style')).not.toContain('--faency-');
+    expect(box.style.color).toBe('');
+    expect(faencyStyles()).toContain(
+      `[style*="${marker}"]:not(_):not(_){color:red;padding:var(--space-2)}`,
+    );
+  });
+
+  it('adds nothing for an empty css object', () => {
+    const box = renderBox(<Box css={{}} />);
+
+    expect(box.getAttribute('style')).toBeNull();
   });
 
   it('warns about unknown tokens', () => {
@@ -72,7 +80,7 @@ describe('useInlineStyle', () => {
     expect(marker).toBeDefined();
     expect(box).toHaveStyle({ margin: '4px' });
     expect(box.style.color).toBe('');
-    expect(faencyStyles()).toContain(`[style*="${marker}"][style*="${marker}"]:hover{color:blue}`);
+    expect(faencyStyles()).toContain(`[style*="${marker}"]:not(#\\#):hover{color:blue}`);
   });
 
   it('inserts each rule once', () => {

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Paragraph } from './Paragraph';
@@ -44,8 +45,8 @@ describe('Paragraph', () => {
     );
     const paragraph = container.querySelector('p') as HTMLElement;
 
-    expect(paragraph.style.color).toBe('red');
-    expect(paragraph.style.padding).toBe('10px');
+    expect(styleOf(paragraph).color).toBe('red');
+    expect(styleOf(paragraph).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -54,8 +55,8 @@ describe('Paragraph', () => {
     );
     const paragraph = container.querySelector('p') as HTMLElement;
 
-    expect(paragraph.style.padding).toBe('var(--space-4)');
-    expect(paragraph.style.margin).toBe('var(--space-2)');
+    expect(styleOf(paragraph).padding).toBe('var(--space-4)');
+    expect(styleOf(paragraph).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -66,9 +67,9 @@ describe('Paragraph', () => {
     );
     const paragraph = container.querySelector('p') as HTMLElement;
 
-    expect(paragraph.style.color).toBe('blue');
-    expect(paragraph.style.padding).toBe('30px');
-    expect(paragraph.style.margin).toBe('var(--space-2)');
+    expect(styleOf(paragraph).color).toBe('blue');
+    expect(styleOf(paragraph).padding).toBe('30px');
+    expect(styleOf(paragraph).margin).toBe('var(--space-2)');
   });
 
   it('should render polymorphically as different element', () => {

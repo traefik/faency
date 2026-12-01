@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Link } from './Link';
@@ -80,8 +81,8 @@ describe('Link', () => {
     );
     const link = screen.getByRole('link');
 
-    expect(link.style.color).toBe('red');
-    expect(link.style.padding).toBe('10px');
+    expect(styleOf(link).color).toBe('red');
+    expect(styleOf(link).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -92,8 +93,8 @@ describe('Link', () => {
     );
     const link = screen.getByRole('link');
 
-    expect(link.style.padding).toBe('var(--space-4)');
-    expect(link.style.margin).toBe('var(--space-2)');
+    expect(styleOf(link).padding).toBe('var(--space-4)');
+    expect(styleOf(link).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -108,9 +109,9 @@ describe('Link', () => {
     );
     const link = screen.getByRole('link');
 
-    expect(link.style.padding).toBe('30px');
-    expect(link.style.margin).toBe('var(--space-2)');
-    expect(link.style.color).toBe('blue');
+    expect(styleOf(link).padding).toBe('30px');
+    expect(styleOf(link).margin).toBe('var(--space-2)');
+    expect(styleOf(link).color).toBe('blue');
   });
 
   it('should forward refs', () => {

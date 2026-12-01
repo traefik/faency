@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 import { resetWarnings } from '@/utils/warnOnce';
 
@@ -40,7 +41,7 @@ describe('Ul and Ol', () => {
     const list = screen.getByTestId('ul');
     expect(list).toHaveClass('ul', 'custom');
     expect(list).toHaveStyle({ opacity: '0.5' });
-    expect(list.style.padding).not.toBe('');
+    expect(styleOf(list).padding).not.toBe('');
     expect(screen.getByTestId('ol')).toHaveClass('ol', 'custom');
   });
 
@@ -328,7 +329,7 @@ describe('Li', () => {
     const item = screen.getByTestId('li');
     expect(item).toHaveClass('custom');
     expect(item).toHaveStyle({ opacity: '0.5' });
-    expect(item.style.margin).not.toBe('');
+    expect(styleOf(item).margin).not.toBe('');
   });
 
   it('should forward its ref to the li', () => {

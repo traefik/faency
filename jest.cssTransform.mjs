@@ -152,6 +152,10 @@ export default {
     }
 
     const recipeVariants = readRecipeVariants(sourceText, sourcePath);
+    const vars = Array.from(
+      sourceText.matchAll(/export const (\w+) = createVar\(/g),
+      ([, name]) => name,
+    );
 
     return {
       code: `
@@ -177,10 +181,13 @@ export default {
         );
         const fallbackRecipe = createMockRecipe([]);
 
-        // Other exports become their own name, used as a class.
+        const vars = ${JSON.stringify(vars)};
+
+        // Other exports become their own name, used as a class; variables become var(--<name>).
         module.exports = new Proxy({}, {
           get: (target, prop) => {
             if (typeof prop !== 'string') return target[prop];
+            if (vars.includes(prop)) return 'var(--' + prop + ')';
             if (prop in recipes) return recipes[prop];
             if (prop.toLowerCase().includes('recipe')) return fallbackRecipe;
             return prop;

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import {
@@ -63,7 +64,7 @@ describe('Tooltip', () => {
 
     const paragraph = ref.current?.querySelector('p');
     expect(paragraph).toHaveTextContent('Tip');
-    expect(paragraph?.style.color).toBe('currentcolor');
+    expect(styleOf(paragraph).color).toBe('currentcolor');
   });
 
   it('renders node content as is', () => {
@@ -85,7 +86,7 @@ describe('Tooltip', () => {
     renderWithTheme(<TestTooltip defaultOpen multiline contentRef={ref} />);
 
     expect(ref.current?.className).not.toBe(singleLineClass);
-    expect(ref.current?.querySelector('p')?.style.lineHeight).toBe('20px');
+    expect(styleOf(ref.current?.querySelector('p')).lineHeight).toBe('20px');
   });
 
   it('renders the arrow', () => {
@@ -108,8 +109,8 @@ describe('Tooltip', () => {
     );
 
     expect(ref.current).toHaveClass('custom-tooltip');
-    expect(ref.current?.style.padding).toBe('30px');
-    expect(ref.current?.style.margin).toBe('var(--space-2)');
+    expect(styleOf(ref.current).padding).toBe('30px');
+    expect(styleOf(ref.current).margin).toBe('var(--space-2)');
   });
 
   it('passes HTML attributes to the content', () => {
@@ -169,7 +170,7 @@ describe('Tooltip parts', () => {
     const link = screen.getByRole('link', { name: 'Docs' });
     expect(ref.current).toBe(link);
     expect(link).toHaveAttribute('data-state', 'closed');
-    expect(link.style.margin).toBe('var(--space-2)');
+    expect(styleOf(link).margin).toBe('var(--space-2)');
 
     await userEvent.tab();
     expect(screen.getByRole('tooltip')).toHaveTextContent('Tip');

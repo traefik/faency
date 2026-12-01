@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Overlay } from './Overlay';
@@ -34,15 +35,15 @@ describe('Overlay', () => {
   it('should apply custom styles via style prop', () => {
     const { container } = renderWithTheme(<Overlay style={{ position: 'fixed' }} />);
 
-    expect((container.firstChild as HTMLElement).style.position).toBe('fixed');
+    expect(styleOf(container.firstChild as HTMLElement).position).toBe('fixed');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Overlay css={{ p: '$4', m: '$2' }} />);
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.padding).toBe('var(--space-4)');
-    expect(element.style.margin).toBe('var(--space-2)');
+    expect(styleOf(element).padding).toBe('var(--space-4)');
+    expect(styleOf(element).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -51,8 +52,8 @@ describe('Overlay', () => {
     );
     const element = container.firstChild as HTMLElement;
 
-    expect(element.style.margin).toBe('30px');
-    expect(element.style.padding).toBe('var(--space-1)');
+    expect(styleOf(element).margin).toBe('30px');
+    expect(styleOf(element).padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {

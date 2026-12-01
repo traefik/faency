@@ -44,10 +44,10 @@ export const dialogContentRecipe = recipe({
   },
 });
 
-// Doubled class to win over the IconButton base `position: relative`
+// `&:not(_)` beats the IconButton base `position: relative` in any stylesheet order.
 export const dialogCloseButton = style({
   selectors: {
-    '&&': {
+    '&:not(_)': {
       position: 'absolute',
       top: tokens.space['2'],
       right: tokens.space['2'],

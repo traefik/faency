@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Card } from './Card';
@@ -72,16 +73,16 @@ describe('Card', () => {
     );
     const card = container.firstChild as HTMLElement;
 
-    expect(card.style.backgroundColor).toBe('red');
-    expect(card.style.padding).toBe('10px');
+    expect(styleOf(card).backgroundColor).toBe('red');
+    expect(styleOf(card).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Card css={{ padding: '$4', margin: '$2' }}>Card</Card>);
     const card = container.firstChild as HTMLElement;
 
-    expect(card.style.padding).toBe('var(--space-4)');
-    expect(card.style.margin).toBe('var(--space-2)');
+    expect(styleOf(card).padding).toBe('var(--space-4)');
+    expect(styleOf(card).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -95,9 +96,9 @@ describe('Card', () => {
     );
     const card = container.firstChild as HTMLElement;
 
-    expect(card.style.backgroundColor).toBe('blue');
-    expect(card.style.padding).toBe('30px');
-    expect(card.style.margin).toBe('var(--space-2)');
+    expect(styleOf(card).backgroundColor).toBe('blue');
+    expect(styleOf(card).padding).toBe('30px');
+    expect(styleOf(card).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {
@@ -232,7 +233,7 @@ describe('Card', () => {
 
     expect(card.nodeName).toBe('SECTION');
     expect(card.className).toContain('custom');
-    expect(card.style.color).toBe('red');
+    expect(styleOf(card).color).toBe('red');
   });
 
   it('should forward ref correctly when using as prop', () => {

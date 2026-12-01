@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Skeleton } from './Skeleton';
@@ -70,24 +71,24 @@ describe('Skeleton', () => {
     const { container } = renderWithTheme(<Skeleton style={{ width: '100px', height: '50px' }} />);
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.width).toBe('100px');
-    expect(skeleton.style.height).toBe('50px');
+    expect(styleOf(skeleton).width).toBe('100px');
+    expect(styleOf(skeleton).height).toBe('50px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Skeleton css={{ width: '$6', height: '$5' }} />);
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.width).toBe('var(--sizes-6)');
-    expect(skeleton.style.height).toBe('var(--sizes-5)');
+    expect(styleOf(skeleton).width).toBe('var(--sizes-6)');
+    expect(styleOf(skeleton).height).toBe('var(--sizes-5)');
   });
 
   it('should apply CSS prop with size shorthand', () => {
     const { container } = renderWithTheme(<Skeleton css={{ size: '$6' }} />);
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.width).toBe('var(--sizes-6)');
-    expect(skeleton.style.height).toBe('var(--sizes-6)');
+    expect(styleOf(skeleton).width).toBe('var(--sizes-6)');
+    expect(styleOf(skeleton).height).toBe('var(--sizes-6)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -99,9 +100,9 @@ describe('Skeleton', () => {
     );
     const skeleton = container.firstChild as HTMLElement;
 
-    expect(skeleton.style.backgroundColor).toBe('red');
-    expect(skeleton.style.width).toBe('100px');
-    expect(skeleton.style.height).toBe('var(--sizes-5)');
+    expect(styleOf(skeleton).backgroundColor).toBe('red');
+    expect(styleOf(skeleton).width).toBe('100px');
+    expect(styleOf(skeleton).height).toBe('var(--sizes-5)');
   });
 
   it('should forward ref correctly', () => {

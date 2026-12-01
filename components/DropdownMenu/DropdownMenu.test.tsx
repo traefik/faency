@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Button } from '@/components/Button/Button';
@@ -231,7 +232,7 @@ describe('DropdownMenu', () => {
     expect(ref.current).toBe(trigger);
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu');
     expect(trigger.className).toContain('custom-trigger');
-    expect(trigger.style.margin).toBe('var(--space-2)');
+    expect(styleOf(trigger).margin).toBe('var(--space-2)');
 
     await userEvent.click(trigger);
     expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -275,8 +276,8 @@ describe('DropdownMenu', () => {
     renderWithTheme(<Menu defaultOpen style={{ backgroundColor: 'red', padding: '10px' }} />);
     const menu = screen.getByRole('menu');
 
-    expect(menu.style.backgroundColor).toBe('red');
-    expect(menu.style.padding).toBe('10px');
+    expect(styleOf(menu).backgroundColor).toBe('red');
+    expect(styleOf(menu).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
@@ -288,10 +289,10 @@ describe('DropdownMenu', () => {
     );
     const menu = screen.getByRole('menu');
 
-    expect(menu.style.padding).toBe('var(--space-4)');
-    expect(menu.style.margin).toBe('var(--space-2)');
-    expect(screen.getByRole('menuitem').style.padding).toBe('var(--space-4)');
-    expect(screen.getByRole('separator').style.margin).toBe('var(--space-2)');
+    expect(styleOf(menu).padding).toBe('var(--space-4)');
+    expect(styleOf(menu).margin).toBe('var(--space-2)');
+    expect(styleOf(screen.getByRole('menuitem')).padding).toBe('var(--space-4)');
+    expect(styleOf(screen.getByRole('separator')).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -304,9 +305,9 @@ describe('DropdownMenu', () => {
     );
     const menu = screen.getByRole('menu');
 
-    expect(menu.style.padding).toBe('30px');
-    expect(menu.style.margin).toBe('var(--space-2)');
-    expect(menu.style.backgroundColor).toBe('blue');
+    expect(styleOf(menu).padding).toBe('30px');
+    expect(styleOf(menu).margin).toBe('var(--space-2)');
+    expect(styleOf(menu).backgroundColor).toBe('blue');
   });
 
   it('should forward refs', () => {

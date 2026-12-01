@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Spinner } from './Spinner';
@@ -43,27 +44,27 @@ describe('Spinner', () => {
 
   it('applies a color', () => {
     const { unmount } = renderWithTheme(<Spinner color="rgb(0, 128, 0)" />);
-    expect(screen.getByRole('status').style.color).toBe('rgb(0, 128, 0)');
+    expect(styleOf(screen.getByRole('status')).color).toBe('rgb(0, 128, 0)');
     unmount();
 
     renderWithTheme(<Spinner color="currentColor" />);
-    expect(screen.getByRole('status').style.color).toBe('currentcolor');
+    expect(styleOf(screen.getByRole('status')).color).toBe('currentcolor');
   });
 
   it('resolves a color token', () => {
     renderWithTheme(<Spinner color="$hiContrast" />);
 
-    expect(screen.getByRole('status').style.color).not.toBe('');
-    expect(screen.getByRole('status').style.color).not.toBe('$hiContrast');
+    expect(styleOf(screen.getByRole('status')).color).not.toBe('');
+    expect(styleOf(screen.getByRole('status')).color).not.toBe('$hiContrast');
   });
 
   it('leaves the default color to the stylesheet and lets css win over color', () => {
     const { unmount } = renderWithTheme(<Spinner />);
-    expect(screen.getByRole('status').style.color).toBe('');
+    expect(styleOf(screen.getByRole('status')).color).toBe('');
     unmount();
 
     renderWithTheme(<Spinner color="rgb(0, 128, 0)" css={{ c: 'rgb(255, 0, 0)' }} />);
-    expect(screen.getByRole('status').style.color).toBe('rgb(255, 0, 0)');
+    expect(styleOf(screen.getByRole('status')).color).toBe('rgb(255, 0, 0)');
   });
 
   it('forwards the ref', () => {
@@ -85,9 +86,9 @@ describe('Spinner', () => {
     const spinner = screen.getByTestId('spinner');
 
     expect(spinner.className).toContain('custom');
-    expect(spinner.style.marginTop).toBe('var(--space-2)');
-    expect(spinner.style.color).toBe('rgb(255, 0, 0)');
-    expect(spinner.style.marginLeft).toBe('4px');
+    expect(styleOf(spinner).marginTop).toBe('var(--space-2)');
+    expect(styleOf(spinner).color).toBe('rgb(255, 0, 0)');
+    expect(styleOf(spinner).marginLeft).toBe('4px');
   });
 
   it('works in light and dark themes', () => {

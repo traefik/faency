@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { axe } from 'jest-axe';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Textarea } from './Textarea';
@@ -97,16 +98,16 @@ describe('Textarea', () => {
     );
     const textarea = container.querySelector('textarea') as HTMLElement;
 
-    expect(textarea.style.backgroundColor).toBe('red');
-    expect(textarea.style.padding).toBe('10px');
+    expect(styleOf(textarea).backgroundColor).toBe('red');
+    expect(styleOf(textarea).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     const { container } = renderWithTheme(<Textarea css={{ padding: '$4', margin: '$2' }} />);
     const textarea = container.querySelector('textarea') as HTMLElement;
 
-    expect(textarea.style.padding).toBe('var(--space-4)');
-    expect(textarea.style.margin).toBe('var(--space-2)');
+    expect(styleOf(textarea).padding).toBe('var(--space-4)');
+    expect(styleOf(textarea).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -118,17 +119,17 @@ describe('Textarea', () => {
     );
     const textarea = container.querySelector('textarea') as HTMLElement;
 
-    expect(textarea.style.backgroundColor).toBe('blue');
-    expect(textarea.style.padding).toBe('30px');
-    expect(textarea.style.margin).toBe('var(--space-2)');
+    expect(styleOf(textarea).backgroundColor).toBe('blue');
+    expect(styleOf(textarea).padding).toBe('30px');
+    expect(styleOf(textarea).margin).toBe('var(--space-2)');
   });
 
   it('should apply rootCss prop styles to root wrapper', () => {
     const { container } = renderWithTheme(<Textarea rootCss={{ p: '$4', m: '$2' }} />);
     const root = container.firstChild as HTMLElement;
 
-    expect(root.style.padding).toBe('var(--space-4)');
-    expect(root.style.margin).toBe('var(--space-2)');
+    expect(styleOf(root).padding).toBe('var(--space-4)');
+    expect(styleOf(root).margin).toBe('var(--space-2)');
   });
 
   it('should forward ref correctly', () => {

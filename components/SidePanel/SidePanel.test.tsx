@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { DialogTitle } from '@/components/Dialog/Dialog';
@@ -65,7 +66,7 @@ describe('SidePanel', () => {
     const description = screen.getByText('The details of the item');
 
     expect(description.tagName).toBe('P');
-    expect(description.style.position).toBe('absolute');
+    expect(styleOf(description).position).toBe('absolute');
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription('The details of the item');
   });
 
@@ -132,23 +133,23 @@ describe('SidePanel', () => {
   it('should apply custom styles via style prop', () => {
     renderPanel({ style: { width: '500px' } });
 
-    expect(screen.getByRole('dialog').style.width).toBe('500px');
+    expect(styleOf(screen.getByRole('dialog')).width).toBe('500px');
   });
 
   it('should apply CSS prop styles', () => {
     renderPanel({ css: { p: '$2', maxWidth: 600 } });
     const panel = screen.getByRole('dialog');
 
-    expect(panel.style.padding).toBe('var(--space-2)');
-    expect(panel.style.maxWidth).toBe('600px');
+    expect(styleOf(panel).padding).toBe('var(--space-2)');
+    expect(styleOf(panel).maxWidth).toBe('600px');
   });
 
   it('should merge style and css props correctly', () => {
     renderPanel({ css: { margin: '$2', padding: '$1' }, style: { margin: '30px' } });
     const panel = screen.getByRole('dialog');
 
-    expect(panel.style.margin).toBe('30px');
-    expect(panel.style.padding).toBe('var(--space-1)');
+    expect(styleOf(panel).margin).toBe('30px');
+    expect(styleOf(panel).padding).toBe('var(--space-1)');
   });
 
   it('should forward ref correctly', () => {

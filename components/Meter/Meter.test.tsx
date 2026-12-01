@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Meter } from './Meter';
@@ -205,8 +206,8 @@ describe('Meter', () => {
       );
       const [first, second] = segmentsOf(container);
 
-      expect(first.style.backgroundColor).toBe('rgb(255, 0, 0)');
-      expect(second.style.backgroundColor).toBe('');
+      expect(styleOf(first).backgroundColor).toBe('rgb(255, 0, 0)');
+      expect(styleOf(second).backgroundColor).toBe('');
     });
   });
 
@@ -231,8 +232,8 @@ describe('Meter', () => {
     const meter = container.firstChild as HTMLElement;
 
     expect(meter.className).toContain('custom');
-    expect(meter.style.marginTop).toBe('var(--space-2)');
-    expect(meter.style.width).toBe('200px');
+    expect(styleOf(meter).marginTop).toBe('var(--space-2)');
+    expect(styleOf(meter).width).toBe('200px');
     expect(meter).toHaveAttribute('data-testid', 'meter');
   });
 

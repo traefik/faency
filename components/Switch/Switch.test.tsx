@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Field } from '@/components/Field/Field';
@@ -42,16 +43,16 @@ describe('Switch', () => {
     );
 
     const control = screen.getByRole('switch');
-    expect(control.style.backgroundColor).toBe('red');
-    expect(control.style.padding).toBe('10px');
+    expect(styleOf(control).backgroundColor).toBe('red');
+    expect(styleOf(control).padding).toBe('10px');
   });
 
   it('should apply CSS prop styles', () => {
     renderWithTheme(<Switch aria-label="Styled" css={{ padding: '$4', margin: '$2' }} />);
 
     const control = screen.getByRole('switch');
-    expect(control.style.padding).toBe('var(--space-4)');
-    expect(control.style.margin).toBe('var(--space-2)');
+    expect(styleOf(control).padding).toBe('var(--space-4)');
+    expect(styleOf(control).margin).toBe('var(--space-2)');
   });
 
   it('should merge style and css props correctly', () => {
@@ -64,9 +65,9 @@ describe('Switch', () => {
     );
 
     const control = screen.getByRole('switch');
-    expect(control.style.backgroundColor).toBe('blue');
-    expect(control.style.padding).toBe('30px');
-    expect(control.style.margin).toBe('var(--space-2)');
+    expect(styleOf(control).backgroundColor).toBe('blue');
+    expect(styleOf(control).padding).toBe('30px');
+    expect(styleOf(control).margin).toBe('var(--space-2)');
   });
 
   it('should forward its ref to the button', () => {

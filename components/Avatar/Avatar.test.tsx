@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import { axe } from 'jest-axe';
 import React from 'react';
 
+import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 
 import { Avatar } from './Avatar';
@@ -99,18 +100,18 @@ describe('Avatar', () => {
     );
     const avatarRoot = container.firstChild as HTMLElement;
 
-    expect(avatarRoot.style.margin).toBe('var(--space-2)');
-    expect(avatarRoot.style.alignSelf).toBe('center');
-    expect(avatarRoot.style.border).toBe('1px solid blue');
-    expect(avatarRoot.style.padding).toBe('30px');
+    expect(styleOf(avatarRoot).margin).toBe('var(--space-2)');
+    expect(styleOf(avatarRoot).alignSelf).toBe('center');
+    expect(styleOf(avatarRoot).border).toBe('1px solid blue');
+    expect(styleOf(avatarRoot).padding).toBe('30px');
   });
 
   it('should honour width and height passed through css', () => {
     const { container } = renderWithTheme(<Avatar css={{ width: '50px', height: '50px' }} />);
     const avatarRoot = container.firstChild as HTMLElement;
 
-    expect(avatarRoot.style.width).toBe('50px');
-    expect(avatarRoot.style.height).toBe('50px');
+    expect(styleOf(avatarRoot).width).toBe('50px');
+    expect(styleOf(avatarRoot).height).toBe('50px');
   });
 
   it('should forward ref to the avatar root', () => {
