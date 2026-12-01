@@ -178,7 +178,13 @@ Every component takes a `css` prop for one-off styles. It takes CSS properties i
 <Box css={{ p: '$4', bc: '$contentBg', c: '$hiContrast', br: '$2' }}>Content</Box>
 ```
 
-The `css` prop becomes inline styles, so it can't hold selectors (`&:hover`), media queries or nested objects: TypeScript rejects them, and outside production a warning is logged. For those, [write a class](#writing-your-own-styles) and pass it as `className`.
+It also takes selectors, `@media …` queries and these breakpoints: `@bp1` (520–899px), `@bp2` (900–1199px), `@bp3` (1200–1799px), `@bp4` (1800px and up), `@hover`, `@motion`, `@dark` and `@light`.
+
+```tsx
+<Box css={{ p: '$4', '&:hover': { bc: '$contentBg' }, '& > p': { m: 0 }, '@bp1': { p: '$2' } }} />
+```
+
+With plain properties only, the `css` prop becomes inline styles. With a selector or breakpoint, the whole object becomes a rule in a `<style>` tag, written the first time the component renders. With server rendering, that rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
 
 ### Shorthands
 
@@ -370,7 +376,7 @@ The [Token Overrides story](https://traefik.github.io/faency/?path=/docs/theme-s
 
 ## Writing Your Own Styles
 
-For hover states, media queries, variants or anything else the `css` prop can't hold, write [vanilla-extract](https://vanilla-extract.style) styles in your app's `.css.ts` files. They are turned into a static stylesheet at build time.
+For variants, styles shared across components, or styles that must be in the page before it loads, write [vanilla-extract](https://vanilla-extract.style) styles in your app's `.css.ts` files. They are turned into a static stylesheet at build time.
 
 1. Install `@vanilla-extract/css` (and `@vanilla-extract/recipes` for variants) plus the bundler plugin for your app: `@vanilla-extract/vite-plugin`, `@vanilla-extract/next-plugin`, `@vanilla-extract/webpack-plugin`…
 2. In `.css.ts` files, import from `@traefik-labs/faency/vanilla`, not from `@traefik-labs/faency`. It holds only the design system values and helpers, so your build does not load React or the components.
@@ -388,11 +394,7 @@ For hover states, media queries, variants or anything else the `css` prop can't 
 
 ### `styleRule`
 
-`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style. On top of what the `css` prop accepts, it handles:
-
-- tokens inside longer values, such as `'1px solid $gray6'` or `'-$2'`;
-- nested `&` selectors, such as `'&:hover'` or `'.parent &'`;
-- breakpoints, such as `'@bp2'`.
+`styleRule()` takes a style object written like the `css` prop and returns a vanilla-extract style, with tokens (also inside longer values, such as `'1px solid $gray6'` or `'-$2'`), nested `&` selectors such as `'&:hover'` or `'.parent &'`, and breakpoints such as `'@bp2'`.
 
 A nested selector must target the element being styled: vanilla-extract does not allow styling children from a `style()`, so give those their own `globalStyle()`.
 

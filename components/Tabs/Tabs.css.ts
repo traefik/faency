@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { tokens } from '@/styles/tokens.css';
 
 export const tabsContainer = style({
@@ -51,7 +52,7 @@ export const tabsTrigger = style({
         },
       },
     },
-    '(any-hover: hover)': {
+    [breakpoints.hover]: {
       selectors: {
         '&:not([data-disabled]):hover': {
           cursor: 'pointer',

@@ -1,0 +1,59 @@
+import { render } from '@testing-library/react';
+
+import { resetWarnings } from '@/utils/warnOnce';
+
+import { Box } from '@/components/Box';
+
+import { FaencyProvider } from './themeContext';
+
+jest.mock('./breakpoints.css', () => ({ breakpoints: { bp1: '(min-width: 520px)' } }));
+
+const renderBox = (ui: React.ReactElement) =>
+  render(<FaencyProvider>{ui}</FaencyProvider>).container.firstChild as HTMLElement;
+
+const faencyStyles = () => document.head.querySelector('style[data-faency]')?.textContent ?? '';
+
+describe('useInlineStyle', () => {
+  beforeEach(() => resetWarnings());
+  afterEach(() => jest.restoreAllMocks());
+
+  it('keeps plain css as inline styles', () => {
+    const box = renderBox(<Box css={{ color: 'red', p: '$2' }} />);
+
+    expect(box.style.color).toBe('red');
+    expect(box.style.padding).toBe('8px');
+    expect(box.getAttribute('style')).not.toContain('--faency-');
+  });
+
+  it('moves css with selectors to a stylesheet rule matched by a marker', () => {
+    const box = renderBox(
+      <Box css={{ color: 'red', '&:hover': { color: 'blue' } }} style={{ margin: '4px' }} />,
+    );
+    const marker = /--faency-[0-9a-z]{7}/.exec(box.getAttribute('style') ?? '')?.[0];
+
+    expect(marker).toBeDefined();
+    expect(box).toHaveStyle({ margin: '4px' });
+    expect(box.style.color).toBe('');
+    expect(faencyStyles()).toContain(`[style*="${marker}"][style*="${marker}"]:hover{color:blue}`);
+  });
+
+  it('inserts each rule once', () => {
+    const css = { '&:focus': { color: 'green' } };
+    renderBox(
+      <>
+        <Box css={css} />
+        <Box css={{ ...css }} />
+      </>,
+    );
+
+    expect(faencyStyles().match(/:focus\{color:green\}/g)).toHaveLength(1);
+  });
+
+  it('falls back to inline styles and warns when the rule is invalid', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const box = renderBox(<Box css={{ color: 'red', '@supports (gap: 1px)': { gap: 1 } }} />);
+
+    expect(box.style.color).toBe('red');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('unsupported at-rule'));
+  });
+});

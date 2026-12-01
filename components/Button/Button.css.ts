@@ -1,6 +1,7 @@
 import { keyframes, style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
@@ -63,7 +64,7 @@ const baseButton = style({
   },
 
   '@media': {
-    '(hover: hover)': {
+    [breakpoints.hover]: {
       selectors: {
         '&:hover': {
           cursor: 'pointer',
@@ -114,7 +115,7 @@ export const buttonRecipe = recipe({
           },
         },
         '@media': {
-          '(hover: hover)': {
+          [breakpoints.hover]: {
             selectors: {
               '&:hover': {
                 backgroundImage: stateLayers(tokens.colors.primaryTint, HOVER_LAYER),
@@ -136,7 +137,7 @@ export const buttonRecipe = recipe({
           },
         },
         '@media': {
-          '(hover: hover)': {
+          [breakpoints.hover]: {
             selectors: {
               '&:hover': {
                 backgroundImage: stateLayers(tokens.colors.primaryTint, HOVER_LAYER),
@@ -196,7 +197,7 @@ export const buttonRecipe = recipe({
       true: {
         boxShadow: 'none',
         '@media': {
-          '(hover: hover)': {
+          [breakpoints.hover]: {
             selectors: {
               '&:hover': {
                 boxShadow: 'none',
@@ -220,7 +221,7 @@ export const buttonRecipe = recipe({
         color: tokens.colors.primary,
         backgroundColor: 'transparent',
         '@media': {
-          '(hover: hover)': {
+          [breakpoints.hover]: {
             selectors: {
               '&:hover': {
                 color: tokens.colors.buttonPrimaryGhostHoverText,
@@ -275,7 +276,7 @@ export const buttonRecipe = recipe({
         color: tokens.colors.buttonRedBg,
         backgroundColor: 'transparent',
         '@media': {
-          '(hover: hover)': {
+          [breakpoints.hover]: {
             selectors: {
               '&:hover': {
                 color: tokens.colors.buttonRedHoverText,

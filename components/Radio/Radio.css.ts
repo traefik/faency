@@ -1,6 +1,7 @@
 import { globalStyle, style, StyleRule } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { tokens } from '@/styles/tokens.css';
 
 export const radioGroup = style({
@@ -79,7 +80,7 @@ const radioItem = style([
     },
 
     '@media': {
-      '(any-hover: hover)': {
+      [breakpoints.hover]: {
         selectors: {
           '&:hover': {
             cursor: 'pointer',

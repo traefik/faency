@@ -1,5 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
@@ -37,7 +38,7 @@ export const buttonSwitchItem = style({
   },
 
   '@media': {
-    '(hover: hover)': {
+    [breakpoints.hover]: {
       selectors: {
         '&:hover': {
           cursor: 'pointer',

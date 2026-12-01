@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
@@ -48,7 +49,7 @@ const baseIconButton = style({
   },
 
   '@media': {
-    '(hover: hover)': {
+    [breakpoints.hover]: {
       selectors: {
         '&:hover': {
           cursor: 'pointer',

@@ -21,7 +21,7 @@ Every app:
 Apps on the Stitches components, in addition:
 
 5. [Replace `styled`, `css` and the other Stitches exports](#stitches-exports)
-6. [Move selectors and media queries out of the `css` prop](#the-css-prop)
+6. [Check the `css` prop changes](#the-css-prop)
 7. [Replace `asChild` with `as`](#aschild-becomes-as)
 8. [Rewrite `Select`](#select) for the Radix-based version
 9. Apply the [component changes](#component-changes) for the components you use
@@ -128,7 +128,19 @@ Jest loads the CommonJS build by default and needs no change.
 
 `styled`, `css`, `keyframes`, `createTheme`, `globalCss`, `getCssText`, `config`, and the `CSS` and `VariantProps` types are removed.
 
-Their replacements are the vanilla-extract functions, used in your app's `.css.ts` files with the values and helpers from `@traefik-labs/faency/vanilla`. Your app needs the vanilla-extract bundler plugin. See [Writing Your Own Styles](./USER_GUIDE.md#writing-your-own-styles).
+Most `styled()` calls can become the [`css` prop](#the-css-prop), which still takes selectors, breakpoints and tokens:
+
+```tsx
+// Before
+const Container = styled(Flex, { px: '$2', '&:hover': { c: '$primary' } });
+
+// After
+const Container = (props: ComponentProps<typeof Flex>) => (
+  <Flex css={{ px: '$2', '&:hover': { c: '$primary' } }} {...props} />
+);
+```
+
+For variants, shared classes or styles without a component, use the vanilla-extract functions in your app's `.css.ts` files with the values and helpers from `@traefik-labs/faency/vanilla`. Your app needs the vanilla-extract bundler plugin. See [Writing Your Own Styles](./USER_GUIDE.md#writing-your-own-styles).
 
 | Stitches export                              | Replacement                                                                                                                                                                       |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -178,29 +190,23 @@ Breakpoints now always override the plain declarations of the same selector, as 
 
 #### The `css` Prop
 
-The `css` prop is now converted to inline styles at runtime instead of a generated class. Plain properties and whole-value tokens keep working:
+The `css` prop takes the same keys as before: properties, shorthands, tokens, selectors and breakpoints.
 
 ```tsx
-<Badge css={{ px: '$4', py: '$6', bc: '$blue6' }} />
-<Badge css={{ padding: '$4', backgroundColor: '$blue6' }} />
+<Box css={{ px: '$4', bc: '$blue6', '&:hover': { bc: '$blue8' }, '@bp1': { px: '$2' } }} />
 ```
 
-No longer supported in `css`:
+It is now applied in one of two ways:
 
-- Nested selectors and pseudo-classes/elements (`'&:hover'`, `'& > *'`, `'&::before'`)
-- Media keys (`@bp1`–`@bp4`, `@hover`, `@motion`, `@dark`, `@light`)
+- **Plain properties only:** inline styles, so a stylesheet class can't override them without `!important`.
+- **With a selector, breakpoint or nested object:** a rule in a `<style>` tag, written when the component first renders and matched through a custom property in the element's inline style (`--faency-…`). The whole object goes into the rule, so breakpoints can override its plain properties.
 
-TypeScript rejects keys starting with `&`, `@` or `:`, and outside production the `css` prop logs a warning for each one it ignores, and for any other nested object.
+Other changes:
 
-These are not flagged and are left as written:
-
-- Tokens inside a longer value (`'1px solid $gray6'`, `'$2 $3'`, `'calc($2 + 4px)'`, `'-$2'`)
-- Scale-prefixed tokens (`'$colors$primary'`) and locals (`$$var`)
-- Vendor prefixes added by Stitches utils (`userSelect`, `appearance`, `backgroundClip`)
-
-`css` values are inline styles, so a stylesheet class can't override them without `!important`.
-
-To migrate, move selectors, media queries and compound values into a `className` backed by your own stylesheet (or vanilla-extract `style()`).
+- Breakpoints always override the plain declarations of the same selector, as in vanilla-extract. With Stitches, `{ '@bp1': { color: 'red' }, color: 'blue' }` was blue everywhere; it is now red at bp1.
+- Only `@bp1`–`@bp4`, `@hover`, `@motion`, `@dark`, `@light` and `@media …` are supported. Other at-rules, such as `@supports`, log a warning outside production and the object falls back to inline styles.
+- In inline styles, tokens inside a longer value (`'1px solid $gray6'`, `'$2 $3'`) are left as written. Add a selector or use separate properties (`py`, `px`) where you need them resolved.
+- With server rendering, the rule is written in the browser, so a breakpoint style applies only after the page loads. Use a `className` for layout that must be right on the first paint.
 
 #### Responsive Variants
 
@@ -359,32 +365,10 @@ No code change is needed. Where an app styled the indeterminate state itself, fo
 
 #### DateTimePicker and DateTimePickerInput
 
-|                                | v13                                      | v14                                                         |
-| ------------------------------ | ---------------------------------------- | ----------------------------------------------------------- |
-| `css`, `inputCSS`, `pickerCSS` | Stitches CSS, including nested selectors | inline styles only, no nested selectors such as `& input`   |
-| `inputProps` type              | not checked                              | `InputProps`, without `css`, `onChange`, `type` and `value` |
-| HTML attributes on the root    | not passed through                       | passed to the root `div`                                    |
-
-Move nested selectors from `css`, `inputCSS` and `pickerCSS` into a class name passed through `className` or `inputProps.className`:
-
-```tsx
-// Before
-<DateTimePickerInput inputCSS={{ '& input': { fontFamily: '$mono' } }} />
-```
-
-```ts
-// After: DateTimePickerInput.css.ts
-import { globalStyle, style } from '@vanilla-extract/css';
-
-export const monoInput = style({});
-
-// inputProps.className lands on the input's wrapper, so target the <input> inside it.
-globalStyle(`${monoInput} input`, { fontFamily: 'monospace' });
-```
-
-```tsx
-<DateTimePickerInput inputProps={{ className: monoInput }} />
-```
+|                             | v13                | v14                                                         |
+| --------------------------- | ------------------ | ----------------------------------------------------------- |
+| `inputProps` type           | not checked        | `InputProps`, without `css`, `onChange`, `type` and `value` |
+| HTML attributes on the root | not passed through | passed to the root `div`                                    |
 
 #### Flex
 
@@ -449,7 +433,7 @@ To migrate:
 2. Target active items with `[data-active]` instead of the Stitches variant class
 3. Wrapping a router link in `NavigationItem` is no longer needed: pass it to `as`
 4. Change the base color with `background-color`, through `css` or `className`: the hover, focus and active layers stay on top of it. Avoid the `background` shorthand in `css`, which would remove them
-5. Change a state color with a `className` that targets `:hover`, `:focus-visible` or `[data-active]`, since `css` cannot target states. Retarget `:focus` rules to `:focus-visible`. A `:hover` or `:focus-visible` rule ties with the library's, so load it after Faency or make it more specific, e.g. `.sidebar .myItem:hover`
+5. Change a state color with `'&:hover'`, `'&:focus-visible'` or `'&[data-active]'` in `css`, or with a `className`. Retarget `:focus` rules to `:focus-visible`. A `className` rule for `:hover` or `:focus-visible` ties with the library's, so load it after Faency or make it more specific, e.g. `.sidebar .myItem:hover`
 
 #### NavigationTree
 
@@ -568,7 +552,7 @@ To migrate:
 
 1. Move overrides that target `::before` or `::after` of these components to the element itself
 2. Change the base color with `background-color`, through `css` or `className`: the state layers stay on top of it. Avoid the `background` shorthand in `css`, which would remove them
-3. Change a state color with a `className` that sets `background-image` on `:hover` or `:active`, since `css` cannot target states
+3. Change a state color by setting `background-image` on `'&:hover'` or `'&:active'` in `css`, or with a `className`
 
 #### Other Visual Changes
 
@@ -576,3 +560,4 @@ To migrate:
 - **Badge** `alphaBg` uses the `A3` color step instead of `A6`
 - **Badge** interactive hover and active backgrounds are stronger (8% and 15% instead of 5% and 10%), and lighten instead of darken in dark mode
 - **Alert** `gray` variant ring uses `gray9` (the neutral tone) instead of `slate9`
+- **Button**, **ButtonSwitch** and **IconButton** show their hover state when any input can hover (`any-hover`), like the other components, instead of only when the primary input can. On a touchscreen laptop, hovering with the trackpad now shows it

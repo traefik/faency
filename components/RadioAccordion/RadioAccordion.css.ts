@@ -1,5 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { tokens } from '@/styles/tokens.css';
 
 import { radioBase } from '@/components/Radio/Radio.css';
@@ -27,7 +28,7 @@ export const radioAccordionRadio = style([
 
 globalStyle(`${radioAccordionTrigger}:not([disabled]):hover ${radioAccordionRadio}`, {
   '@media': {
-    '(any-hover: hover)': {
+    [breakpoints.hover]: {
       boxShadow: `inset 0 0 0 1px ${tokens.colors.radioHoverBorder}`,
     },
   },

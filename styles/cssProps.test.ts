@@ -72,7 +72,7 @@ describe('processCSSProp selectors', () => {
   beforeEach(() => resetWarnings());
   afterEach(() => jest.restoreAllMocks());
 
-  it('drops selectors, at-rules and nested objects, and warns once per key', () => {
+  it('drops selectors, at-rules and nested objects from inline styles, and warns once per key', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
     const css = {
       color: 'red',
@@ -82,9 +82,7 @@ describe('processCSSProp selectors', () => {
       nested: { color: 'pink' },
     };
 
-    // @ts-expect-error - selector keys are rejected by the type
     expect(processCSSProp(css).style).toEqual({ color: 'red' });
-    // @ts-expect-error - selector keys are rejected by the type
     processCSSProp(css);
 
     expect(warn).toHaveBeenCalledTimes(4);

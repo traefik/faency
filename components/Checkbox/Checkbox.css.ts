@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
@@ -72,7 +73,7 @@ export const checkboxRecipe = recipe({
     },
 
     '@media': {
-      '(any-hover: hover)': {
+      [breakpoints.hover]: {
         selectors: {
           '&[data-state=checked]:hover, &[data-state=indeterminate]:hover': {
             backgroundImage: stateLayers(tokens.colors.checkboxCheckedHoverBg),

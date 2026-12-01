@@ -1,6 +1,7 @@
 import { keyframes, style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
+import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
@@ -89,7 +90,7 @@ export const accordionTriggerRecipe = recipe({
     },
 
     '@media': {
-      '(any-hover: hover)': {
+      [breakpoints.hover]: {
         selectors: {
           '&:not([disabled]):hover': {
             cursor: 'pointer',

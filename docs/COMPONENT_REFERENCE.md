@@ -21,8 +21,9 @@ styles/
 ├── tokens.css.ts             # Theme contract (design token definitions)
 ├── themes.css.ts             # Light/dark theme classes, one per theme × primary color
 ├── themeContext.tsx          # FaencyProvider and useFaencyTheme
-├── cssProps.ts               # `css` prop processor (token and shorthand support)
-├── useInlineStyle.ts         # Turns `css` + `style` into the inline style object
+├── cssProps.ts               # `css` prop to inline styles (tokens and shorthands)
+├── cssRule.ts                # `css` prop with selectors or breakpoints to a <style> rule
+├── useInlineStyle.ts         # Turns `css` + `style` into the element's style object
 ├── cx.ts                     # Class name joiner
 ├── resolveColor.ts           # Resolves `$token` color strings to tokens
 ├── breakpoints.css.ts        # Media queries (bp1–bp4, motion, hover, dark)
@@ -52,6 +53,7 @@ return <Component className={cx(recipeClass, className)} style={mergedStyles} {.
 ```
 
 - `useInlineStyle` resolves the `css` prop's tokens, merges `style` over it and assigns the inline vars. Don't repeat that by hand with `processCSSProp` and `assignInlineVars`.
+- When `css` has a selector, breakpoint or nested object, `useInlineStyle` inserts a rule into a `<style data-faency>` tag instead, and returns a `--faency-<hash>` custom property that the rule's `[style*="…"]` selector matches. So the returned style must reach the element as is: don't rebuild it or pick properties out of it.
 - `cx` joins class names and skips empty ones. Use it rather than template strings or `.join(' ')`.
 - `CSSProps` accepts both shorthands (`p`, `m`) and full names (`padding`, `margin`).
 - A prop that takes a `css` object itself, such as `rootCss`, is typed `CSSProps['css']`, not `CSSProps` (see [Textarea.tsx](../components/Textarea/Textarea.tsx)). An `as any` in a test usually points to this mistake.
@@ -162,11 +164,13 @@ selectors: {
   '&:active, &:hover:active': { backgroundImage: stateLayers(PRESSED_LAYER) },
 },
 '@media': {
-  '(hover: hover)': {
+  [breakpoints.hover]: {
     selectors: { '&:hover': { backgroundImage: stateLayers(HOVER_LAYER) } },
   },
 },
 ```
+
+Wrap `:hover` in `breakpoints.hover` from [breakpoints.css.ts](../styles/breakpoints.css.ts), so touch screens don't keep the hover after a tap. Use the `breakpoints` values rather than writing media queries by hand.
 
 ### Child Selectors
 

@@ -11,7 +11,7 @@ export interface FaencyStyle {
   [property: string]: string | number | FaencyStyle | null | undefined;
 }
 
-type Declarations = Record<string, string | number | Record<string, string>>;
+export type Declarations = Record<string, string | number | Record<string, string>>;
 type Keyframes = Parameters<typeof keyframes>[0];
 
 type Scale = Exclude<keyof typeof tokens, 'colors'> | 'colors';
@@ -283,7 +283,7 @@ const nestSelector = (parent: string, child: string): string =>
     )
     .join(', ');
 
-interface Block {
+export interface Block {
   selector: string;
   media: string[];
   declarations: Declarations;
@@ -313,7 +313,7 @@ const flatten = (input: FaencyStyle, selector: string, media: string[], blocks: 
   });
 };
 
-const toBlocks = (input: FaencyStyle, root: string): Block[] => {
+export const toBlocks = (input: FaencyStyle, root: string): Block[] => {
   const blocks: Block[] = [];
   flatten(input, root, [], blocks);
   return blocks.filter((block) => Object.keys(block.declarations).length > 0);
@@ -321,19 +321,23 @@ const toBlocks = (input: FaencyStyle, root: string): Block[] => {
 
 type QueryTarget = Record<string, any> & { '@media'?: Record<string, Record<string, any>> };
 
-const target = (rule: QueryTarget, media: string[]): Record<string, any> => {
-  if (media.length === 0) return rule;
+export const combineMedia = (media: string[]): string => {
   const queries = media.map(splitList);
   if (queries.length > 1 && queries.flat().some((query) => /^not\s/i.test(query))) {
     throw new Error(
       `Faency: cannot nest the negated media query in "${media.join('" and "')}". Write the combined query in one "@media" key.`,
     );
   }
-  const query = queries
+  return queries
     .reduce((combined, queries) =>
       combined.flatMap((left) => queries.map((right) => `${left} and ${right}`)),
     )
     .join(', ');
+};
+
+const target = (rule: QueryTarget, media: string[]): Record<string, any> => {
+  if (media.length === 0) return rule;
+  const query = combineMedia(media);
   rule['@media'] ??= {};
   rule['@media'][query] ??= {};
   return rule['@media'][query];

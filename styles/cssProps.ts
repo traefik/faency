@@ -55,11 +55,6 @@ export interface CSSProps {
     fontWeight?: string | number;
     lh?: string | number;
 
-    // Selectors and at-rules can't be inline styles: use a `className` instead.
-    [selector: `&${string}`]: never;
-    [selector: `@${string}`]: never;
-    [selector: `:${string}`]: never;
-
     [key: string]: any;
   };
 }
@@ -378,9 +373,7 @@ export function processCSSProp(
 
       default:
         if (/^[&@:]/.test(key) || (value !== null && typeof value === 'object')) {
-          warnOnce(
-            `css prop: "${key}" is ignored. The css prop only takes CSS properties; use a className for selectors, media queries and nested rules.`,
-          );
+          warnOnce(`css prop: "${key}" is ignored.`);
           break;
         }
         // Handle token syntax for any property that falls through to default
