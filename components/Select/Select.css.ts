@@ -154,7 +154,8 @@ export const selectIcon = style({
 export const selectContent = style({
   zIndex: tokens.zIndices.max,
   boxSizing: 'border-box',
-  width: 'var(--radix-select-trigger-width)',
+  minWidth: 'var(--radix-select-trigger-width)',
+  maxWidth: 'var(--radix-select-content-available-width)',
   maxHeight: 'min(320px, var(--radix-select-content-available-height))',
   overflow: 'hidden',
   backgroundColor: tokens.colors.cardBackground,
