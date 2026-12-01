@@ -127,7 +127,7 @@ Jest loads the CommonJS build by default and needs no change.
 
 #### Stitches Exports
 
-`styled`, `css`, `keyframes`, `createTheme`, `globalCss`, `getCssText`, `config`, and the `CSS` and `VariantProps` types are removed.
+`styled`, `css`, `keyframes`, `createTheme`, `globalCss`, `getCssText`, `config` and the `VariantProps` type are removed. The `CSS` type is kept and now types the `css` prop.
 
 Most `styled()` calls can become the [`css` prop](#the-css-prop), which still takes selectors, breakpoints and tokens:
 
@@ -156,7 +156,6 @@ For variants, shared classes or styles without a component, use the vanilla-extr
 | `config.theme.<scale>`                       | `tokens.<scale>`, such as `tokens.space[2]`                                                                                                                                       |
 | `config.media`                               | `breakpoints`                                                                                                                                                                     |
 | `config.utils`                               | Applied by `styleRule()`, `globalStyleRules()` and `keyframesRule()`                                                                                                              |
-| `CSS` type                                   | `FaencyStyle` for `styleRule()` input; `CSSProps['css']` for the `css` prop                                                                                                       |
 | `VariantProps<typeof Component>`             | `RecipeVariants<typeof recipe>` from `@vanilla-extract/recipes`, or `ComponentProps<typeof Component>`                                                                            |
 
 ```tsx

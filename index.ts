@@ -303,7 +303,7 @@ export {
 } from './components/Tooltip';
 export type { VisuallyHiddenProps } from './components/VisuallyHidden';
 export { VisuallyHidden } from './components/VisuallyHidden';
-export type { CSSProps } from './styles/cssProps';
+export type { CSS, CSSProps } from './styles/cssProps';
 export type { PrimaryColor, ThemeMode } from './styles/themeContext';
 export { FaencyProvider, useFaencyTheme } from './styles/themeContext';
 export { darkTheme, lightTheme, themes } from './styles/themes.css';

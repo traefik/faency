@@ -59,6 +59,8 @@ export interface CSSProps {
   };
 }
 
+export type CSS = NonNullable<CSSProps['css']>;
+
 // HELPERS
 function processToken(value: string): string {
   return value.startsWith('$') ? value.slice(1) : value;

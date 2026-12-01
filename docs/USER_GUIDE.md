@@ -504,6 +504,16 @@ interface TagProps extends CSSProps {
 const Tag = ({ label, css }: TagProps) => <Box css={css}>{label}</Box>;
 ```
 
+To type a `css` object kept in a variable, use `CSS`:
+
+```tsx
+import { Box, type CSS } from '@traefik-labs/faency';
+
+const card: CSS = { p: '$4', br: '$3', '&:hover': { bc: '$deepBlue2' } };
+
+<Box css={card} />;
+```
+
 Theme types:
 
 ```tsx
