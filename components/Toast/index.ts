@@ -6,5 +6,10 @@ export type {
   ToastVariant,
 } from './Toast';
 export { Toast, ToastAction, ToastDescription, ToastTitle } from './Toast';
-export type { ToastOptions, ToastPosition, ToastProviderProps } from './ToastProvider';
+export type {
+  ToastContextValue,
+  ToastOptions,
+  ToastPosition,
+  ToastProviderProps,
+} from './ToastProvider';
 export { ToastProvider, useToast } from './ToastProvider';

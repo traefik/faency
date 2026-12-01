@@ -45,7 +45,7 @@ interface ToastEntry extends ToastOptions {
   open: boolean;
 }
 
-interface ToastContextValue {
+export interface ToastContextValue {
   toast: (options: ToastOptions) => string;
   dismiss: (id?: string) => void;
 }

@@ -9,7 +9,7 @@ import { PrimaryColor, themes } from './themes.css';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type { PrimaryColor };
 
-interface ThemeContextValue {
+export interface ThemeContextValue {
   mode: ThemeMode;
   resolvedTheme: 'light' | 'dark';
   primaryColor: PrimaryColor;
@@ -20,7 +20,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-interface FaencyProviderProps {
+export interface FaencyProviderProps {
   children: React.ReactNode;
   defaultTheme?: ThemeMode;
   primaryColor?: PrimaryColor;

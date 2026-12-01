@@ -45,11 +45,14 @@ export type { BubbleProps } from './components/Bubble';
 export { Bubble } from './components/Bubble';
 export type { ButtonProps } from './components/Button';
 export { Button } from './components/Button';
+export type { ButtonSwitchContainerProps, ButtonSwitchItemProps } from './components/ButtonSwitch';
 export { ButtonSwitchContainer, ButtonSwitchItem } from './components/ButtonSwitch';
+export type { CardProps } from './components/Card';
 export { Card } from './components/Card';
 export type { CheckboxProps } from './components/Checkbox';
 export { Checkbox } from './components/Checkbox';
 export type {
+  CodeBlockCopyButtonAlign,
   CodeBlockCopyErrorHandler,
   CodeBlockLanguage,
   CodeBlockProps,
@@ -111,6 +114,7 @@ export {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './components/DropdownMenu';
+export type { ElevationProps } from './components/Elevation';
 export { Elevation } from './components/Elevation';
 export type { FieldControlOptions, FieldLabelProps, FieldProps } from './components/Field';
 export { Field, useFieldControl } from './components/Field';
@@ -178,6 +182,7 @@ export {
 } from './components/NavigationTree';
 export type { OverlayProps } from './components/Overlay';
 export { Overlay } from './components/Overlay';
+export type { PanelProps } from './components/Panel';
 export { Panel } from './components/Panel';
 export type { ParagraphProps } from './components/Paragraph';
 export { Paragraph } from './components/Paragraph';
@@ -277,6 +282,7 @@ export type { TextFieldProps } from './components/TextField';
 export { TextField } from './components/TextField';
 export type {
   ToastActionProps,
+  ToastContextValue,
   ToastDescriptionProps,
   ToastOptions,
   ToastPosition,
@@ -304,7 +310,12 @@ export {
 export type { VisuallyHiddenProps } from './components/VisuallyHidden';
 export { VisuallyHidden } from './components/VisuallyHidden';
 export type { CSS, CSSProps } from './styles/cssProps';
-export type { PrimaryColor, ThemeMode } from './styles/themeContext';
+export type {
+  FaencyProviderProps,
+  PrimaryColor,
+  ThemeContextValue,
+  ThemeMode,
+} from './styles/themeContext';
 export { FaencyProvider, useFaencyTheme } from './styles/themeContext';
 export { darkTheme, lightTheme, themes } from './styles/themes.css';
 export { tokens } from './styles/tokens.css';
