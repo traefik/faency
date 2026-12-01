@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { axe } from 'jest-axe';
 import React, { createRef } from 'react';
@@ -303,6 +303,342 @@ describe('Select', () => {
     expect(
       await axe(document.body, { rules: { region: { enabled: false } } }),
     ).toHaveNoViolations();
+  });
+
+  it('should mark the list as scrollable only when it overflows', async () => {
+    const viewport = () => document.querySelector('[data-radix-select-viewport]');
+    const { unmount } = renderWithTheme(<Types />);
+    await open();
+    expect(viewport()).not.toHaveAttribute('data-scrollable');
+    unmount();
+
+    const scrollHeight = jest
+      .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.hasAttribute('data-radix-select-viewport') ? 500 : 0;
+      });
+    const clientHeight = jest
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockImplementation(() => 300);
+    renderWithTheme(<Types />);
+    await open();
+    expect(viewport()).toHaveAttribute('data-scrollable');
+    scrollHeight.mockRestore();
+    clientHeight.mockRestore();
+  });
+
+  describe('searchable', () => {
+    const Searchable = (props: Partial<SelectProps>) => <Types searchable {...props} />;
+    const optionNames = () =>
+      within(screen.getByRole('listbox'))
+        .queryAllByRole('option')
+        .map((option) => option.textContent);
+    const search = () => screen.getByRole('textbox', { name: 'Search' });
+
+    it('should focus a search field above the listbox when it opens', async () => {
+      renderWithTheme(<Searchable />);
+
+      const listbox = await open();
+      expect(search()).toHaveFocus();
+      expect(listbox.querySelector('[data-highlighted]')).toBeNull();
+      expect(listbox).not.toContainElement(search());
+      expect(search()).toHaveAttribute('aria-controls', listbox.id);
+      expect(within(listbox).getAllByRole('option')).toHaveLength(4);
+    });
+
+    it('should filter the items by their text, ignoring case', async () => {
+      renderWithTheme(<Searchable />);
+
+      await open();
+      await userEvent.keyboard('BETA');
+
+      expect(optionNames()).toEqual(['gRPC betaOver HTTP/2']);
+    });
+
+    it('should match on textValue when given', async () => {
+      renderWithTheme(
+        <Select aria-label="Type" searchable>
+          <SelectItem value="http" textValue="web">
+            HTTP
+          </SelectItem>
+          <SelectItem value="tcp">TCP</SelectItem>
+        </Select>,
+      );
+
+      await open();
+      await userEvent.keyboard('web');
+
+      expect(optionNames()).toEqual(['HTTP']);
+    });
+
+    it('should choose the first enabled match with Enter', async () => {
+      const onValueChange = jest.fn();
+      renderWithTheme(<Searchable onValueChange={onValueChange} />);
+
+      await open();
+      await userEvent.keyboard('p{Enter}');
+
+      expect(onValueChange).toHaveBeenCalledWith('http');
+      expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+      expect(screen.getByRole('combobox')).toHaveTextContent('HTTP');
+      expect(screen.getByRole('combobox')).toHaveFocus();
+    });
+
+    it('should start the search when typing on the closed trigger', async () => {
+      renderWithTheme(<Searchable />);
+
+      screen.getByRole('combobox').focus();
+      await userEvent.keyboard('c');
+
+      expect(search()).toHaveValue('c');
+      expect(search()).toHaveFocus();
+      expect(optionNames()).toEqual(['gRPC betaOver HTTP/2', 'TCP']);
+    });
+
+    it('should move between the search and the items with the arrow keys', async () => {
+      const onValueChange = jest.fn();
+      renderWithTheme(<Searchable onValueChange={onValueChange} />);
+
+      await open();
+      await userEvent.keyboard('tc{ArrowDown}');
+      expect(screen.getByRole('option', { name: 'TCP' })).toHaveFocus();
+
+      await userEvent.keyboard('{ArrowUp}');
+      expect(search()).toHaveFocus();
+
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      expect(onValueChange).toHaveBeenCalledWith('tcp');
+    });
+
+    it('should send the keys typed on an item to the search', async () => {
+      renderWithTheme(<Searchable />);
+
+      await open();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getByRole('option', { name: 'HTTP' })).toHaveFocus();
+
+      await userEvent.keyboard('tc');
+      expect(search()).toHaveFocus();
+      expect(search()).toHaveValue('tc');
+
+      await userEvent.keyboard('{ArrowDown}{Backspace}');
+      expect(search()).toHaveValue('t');
+    });
+
+    it('should report the search, and clear it when the list closes', async () => {
+      const onSearchChange = jest.fn();
+      renderWithTheme(<Searchable onSearchChange={onSearchChange} searchDelay={0} />);
+
+      await open();
+      await userEvent.keyboard('ud');
+      expect(onSearchChange.mock.calls).toEqual([['u'], ['ud']]);
+
+      await userEvent.keyboard('{Escape}');
+      expect(onSearchChange).toHaveBeenLastCalledWith('');
+
+      await open();
+      expect(search()).toHaveValue('');
+      expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(4);
+    });
+
+    it('should clear the search with its button', async () => {
+      const onSearchChange = jest.fn();
+      renderWithTheme(
+        <Searchable onSearchChange={onSearchChange} searchDelay={0} clearSearchLabel="Reset" />,
+      );
+
+      await open();
+      expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+
+      await userEvent.keyboard('tc');
+      expect(optionNames()).toEqual(['TCP']);
+      await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+      expect(search()).toHaveValue('');
+      expect(search()).toHaveFocus();
+      expect(onSearchChange).toHaveBeenLastCalledWith('');
+      expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(4);
+      expect(screen.queryByRole('button', { name: 'Reset' })).not.toBeInTheDocument();
+    });
+
+    it('should reach and use the clear button with the keyboard', async () => {
+      renderWithTheme(<Searchable />);
+      const clear = () => screen.getByRole('button', { name: 'Clear search' });
+
+      const tab = (target: Element, shiftKey = false) =>
+        fireEvent.keyDown(target, { key: 'Tab', shiftKey });
+
+      await open();
+      await userEvent.keyboard('tc');
+      tab(search());
+      expect(clear()).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      expect(search()).toHaveValue('');
+      expect(search()).toHaveFocus();
+
+      await userEvent.keyboard('tc');
+      tab(search());
+      await userEvent.keyboard(' ');
+      expect(search()).toHaveValue('');
+      expect(search()).toHaveFocus();
+
+      await userEvent.keyboard('tc');
+      tab(search());
+      tab(clear(), true);
+      expect(search()).toHaveFocus();
+      expect(search()).toHaveValue('tc');
+    });
+
+    it('should wait for a pause in typing before reporting the search', async () => {
+      const onSearchChange = jest.fn();
+      renderWithTheme(
+        <Searchable onSearchChange={onSearchChange} searchDelay={50} filter={false} />,
+      );
+
+      const listbox = await open();
+      await userEvent.keyboard('ud');
+      expect(search()).toHaveValue('ud');
+      expect(onSearchChange).not.toHaveBeenCalled();
+      expect(listbox).toHaveAttribute('aria-busy', 'true');
+
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+      await waitFor(() => expect(onSearchChange).toHaveBeenCalledWith('ud'));
+      expect(onSearchChange).toHaveBeenCalledTimes(1);
+      expect(listbox).not.toHaveAttribute('aria-busy');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+      expect(onSearchChange).toHaveBeenLastCalledWith('');
+    });
+
+    it('should filter at once, without waiting for the search to be reported', async () => {
+      const onValueChange = jest.fn();
+      renderWithTheme(
+        <Searchable onSearchChange={jest.fn()} searchDelay={1000} onValueChange={onValueChange} />,
+      );
+
+      await open();
+      await userEvent.keyboard('tc');
+      expect(optionNames()).toEqual(['TCP']);
+      await userEvent.keyboard('{Enter}');
+
+      expect(onValueChange).toHaveBeenCalledWith('tcp');
+    });
+
+    it('should tell when nothing matches', async () => {
+      const { unmount } = renderWithTheme(<Searchable />);
+      await open();
+      await userEvent.keyboard('zzz');
+      expect(screen.getByRole('status')).toHaveTextContent('No results');
+      expect(optionNames()).toEqual([]);
+      unmount();
+
+      renderWithTheme(<Searchable emptyText="No type found" />);
+      await open();
+      await userEvent.keyboard('zzz');
+      expect(screen.getByRole('status')).toHaveTextContent('No type found');
+    });
+
+    it('should show the loading text instead of the items', async () => {
+      renderWithTheme(<Searchable loading loadingText="Fetching types" />);
+
+      const listbox = await open();
+
+      expect(screen.getByRole('status')).toHaveTextContent('Fetching types');
+      expect(listbox).toHaveAttribute('aria-busy', 'true');
+      expect(optionNames()).toEqual([]);
+    });
+
+    it('should show every item with filter={false}, and accept a custom filter', async () => {
+      const { unmount } = renderWithTheme(<Searchable filter={false} />);
+      await open();
+      await userEvent.keyboard('zzz');
+      expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(4);
+      unmount();
+
+      renderWithTheme(<Searchable filter={(text, query) => text.startsWith(query)} />);
+      await open();
+      await userEvent.keyboard('T');
+      expect(optionNames()).toEqual(['TCP']);
+    });
+
+    it('should hide the groups without a match and the separators while searching', async () => {
+      renderWithTheme(
+        <Select aria-label="Entry point" searchable>
+          <SelectGroup>
+            <SelectLabel>Public</SelectLabel>
+            <SelectItem value="web">web</SelectItem>
+          </SelectGroup>
+          <SelectSeparator data-testid="separator" />
+          <SelectGroup>
+            <SelectLabel>Internal</SelectLabel>
+            <SelectItem value="metrics">metrics</SelectItem>
+          </SelectGroup>
+        </Select>,
+      );
+
+      const listbox = await open();
+      expect(within(listbox).getAllByRole('group')).toHaveLength(2);
+      expect(within(listbox).getByTestId('separator')).toBeInTheDocument();
+
+      await userEvent.keyboard('met');
+      expect(within(listbox).getAllByRole('group')).toHaveLength(1);
+      expect(within(listbox).getByRole('group', { name: 'Internal' })).toBeInTheDocument();
+      expect(within(listbox).queryByTestId('separator')).not.toBeInTheDocument();
+    });
+
+    it('should keep showing and submitting a selected item that the search hides', async () => {
+      const { container } = renderWithTheme(
+        <form>
+          <Searchable name="type" defaultValue="tcp" />
+        </form>,
+      );
+
+      await open();
+      await userEvent.keyboard('http');
+
+      expect(optionNames()).toEqual(['HTTP']);
+      expect(container.querySelector('button')).toHaveTextContent('TCP');
+      const formData = new FormData(container.querySelector('form') as HTMLFormElement);
+      expect(formData.get('type')).toBe('tcp');
+    });
+
+    it('should keep its label from Field, without labelling the search field', () => {
+      renderWithTheme(
+        <Field label="Type">
+          <Searchable aria-label={undefined} />
+        </Field>,
+      );
+
+      expect(screen.getByRole('combobox', { name: 'Type' })).toBeInTheDocument();
+    });
+
+    it('should name the search field with searchPlaceholder', async () => {
+      renderWithTheme(<Searchable searchPlaceholder="Find a type" />);
+
+      await open();
+
+      expect(screen.getByRole('textbox', { name: 'Find a type' })).toHaveAttribute(
+        'placeholder',
+        'Find a type',
+      );
+    });
+
+    it('should have no accessibility violations while searching', async () => {
+      renderWithTheme(
+        <Field label="Type">
+          <Searchable aria-label={undefined} />
+        </Field>,
+      );
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+      await open();
+      await userEvent.keyboard('t');
+      expect(
+        await axe(document.body, { rules: { region: { enabled: false } } }),
+      ).toHaveNoViolations();
+    });
   });
 
   it('should render in the light and dark themes and with other primary colors', () => {

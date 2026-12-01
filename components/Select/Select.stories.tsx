@@ -27,6 +27,7 @@ const Component: Meta<typeof Select> = {
     variant: { control: 'inline-radio', options: [undefined, 'ghost'] },
     state: { control: 'inline-radio', options: [undefined, 'invalid'] },
     disabled: { control: 'boolean' },
+    searchable: { control: 'boolean' },
   },
 };
 
@@ -287,7 +288,7 @@ export const ListOverflow: StoryFn = () => (
 
       <OverflowCase
         title="Long list"
-        hint="Scrolls with the wheel, the keyboard and the arrow buttons."
+        hint="Scrolls with the wheel, the keyboard and the scrollbar."
       >
         <Box css={caseBox}>
           <Select aria-label="Service" defaultValue="Service 20">
@@ -318,5 +319,129 @@ export const ListOverflow: StoryFn = () => (
     </OverflowCase>
   </Flex>
 );
+
+export const Searchable: StoryFn<SelectProps> = (args) => (
+  <Select
+    aria-label="Service"
+    placeholder="Pick a service"
+    searchable
+    css={{ maxWidth: 280 }}
+    {...args}
+  >
+    <ManyOptions />
+  </Select>
+);
+Searchable.parameters = {
+  docs: {
+    description: {
+      story:
+        'With `searchable`, the open list starts with a search field that filters the items by their text, or by `textValue` when given, with a button to clear it. Typing on the closed select starts a search, Enter picks the first match, and the arrow keys move between the search and the items.',
+    },
+  },
+};
+
+export const SearchableGroups: StoryFn<SelectProps> = (args) => (
+  <Select aria-label="Entry point" searchable css={{ maxWidth: 280 }} {...args}>
+    <SelectGroup>
+      <SelectLabel>Public</SelectLabel>
+      <SelectItem value="web">web</SelectItem>
+      <SelectItem value="websecure">websecure</SelectItem>
+    </SelectGroup>
+    <SelectSeparator />
+    <SelectGroup>
+      <SelectLabel>Internal</SelectLabel>
+      <SelectItem value="metrics">metrics</SelectItem>
+      <SelectItem value="traefik">traefik</SelectItem>
+    </SelectGroup>
+  </Select>
+);
+SearchableGroups.parameters = {
+  docs: {
+    description: { story: 'While searching, groups without a match and separators are hidden.' },
+  },
+};
+
+const APPLICATIONS = [
+  'Billing',
+  'Catalog',
+  'Checkout',
+  'Inventory',
+  'Notifications',
+  'Orders',
+  'Payments',
+  'Search',
+  'Shipping',
+  'Users',
+].map((name, index) => ({ id: `app-${index + 1}`, name }));
+
+type Application = (typeof APPLICATIONS)[number];
+
+const fetchApplications = (search: string) =>
+  new Promise<Application[]>((resolve) =>
+    setTimeout(
+      () =>
+        resolve(
+          APPLICATIONS.filter((app) => app.name.toLowerCase().includes(search.toLowerCase())),
+        ),
+      500,
+    ),
+  );
+
+export const ServerSearch: StoryFn<SelectProps> = (args) => {
+  const [value, setValue] = React.useState('');
+  const [search, setSearch] = React.useState('');
+  const [results, setResults] = React.useState<Application[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const selectedRef = React.useRef<Application | undefined>(undefined);
+
+  React.useEffect(() => {
+    let current = true;
+    fetchApplications(search).then((applications) => {
+      if (!current) return;
+      setResults(applications);
+      setLoading(false);
+    });
+    return () => {
+      current = false;
+    };
+  }, [search]);
+
+  const selected = results.find((app) => app.id === value) ?? selectedRef.current;
+  selectedRef.current = selected;
+  const items =
+    selected && !results.some((app) => app.id === selected.id) ? [selected, ...results] : results;
+
+  return (
+    <Select
+      aria-label="Application"
+      placeholder="Pick an application"
+      searchable
+      filter={false}
+      loading={loading}
+      value={value}
+      onValueChange={setValue}
+      onSearchChange={(next) => {
+        setSearch(next);
+        setLoading(true);
+      }}
+      css={{ maxWidth: 280 }}
+      {...args}
+    >
+      {items.map((app) => (
+        <SelectItem key={app.id} value={app.id}>
+          {app.name}
+        </SelectItem>
+      ))}
+    </Select>
+  );
+};
+ServerSearch.parameters = {
+  docs: {
+    description: {
+      story:
+        'With `filter={false}`, the app searches: `onSearchChange` gives the typed text once typing pauses for `searchDelay` (300ms by default), and the app renders the results and sets `loading`. Keep the selected item among the items, so the select can show and submit it.',
+    },
+  },
+};
 
 export default Component;

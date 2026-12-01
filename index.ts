@@ -221,6 +221,7 @@ export type {
 } from './components/SegmentedControl';
 export { SegmentedControl, SegmentedControlItem } from './components/SegmentedControl';
 export type {
+  SelectFilter,
   SelectGroupProps,
   SelectItemProps,
   SelectLabelProps,

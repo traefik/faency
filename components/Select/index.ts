@@ -1,4 +1,5 @@
 export type {
+  SelectFilter,
   SelectGroupProps,
   SelectItemProps,
   SelectLabelProps,

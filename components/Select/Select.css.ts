@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
 import { breakpoints } from '@/styles/breakpoints.css';
@@ -167,15 +167,31 @@ export const selectContent = style({
 
 export const selectViewport = style({
   padding: tokens.space['1'],
+
+  selectors: {
+    '&[data-scrollable]': {
+      paddingInlineEnd: 0,
+    },
+  },
 });
 
-export const selectScrollButton = style({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  height: tokens.sizes['5'],
-  color: tokens.colors.textSubtle,
-  cursor: 'default',
+// Radix hides the scrollbar of the viewport: the extra attribute outranks its rule.
+const viewportScrollbar = `${selectViewport}[data-radix-select-viewport]`;
+
+globalStyle(viewportScrollbar, {
+  scrollbarWidth: 'thin',
+  scrollbarColor: `${tokens.colors.selectScrollbarThumb} transparent`,
+});
+
+// For browsers without scrollbar-width, which ignore these when it is supported.
+globalStyle(`${viewportScrollbar}::-webkit-scrollbar`, {
+  display: 'block',
+  width: 8,
+});
+
+globalStyle(`${viewportScrollbar}::-webkit-scrollbar-thumb`, {
+  backgroundColor: tokens.colors.selectScrollbarThumb,
+  borderRadius: tokens.radii.pill,
 });
 
 const textSizeVariants = {
@@ -207,6 +223,9 @@ export const selectItemRecipe = recipe({
         color: tokens.colors.textSubtle,
         opacity: 0.7,
         cursor: 'default',
+      },
+      '&[hidden]': {
+        display: 'none',
       },
     },
   },
@@ -282,4 +301,69 @@ export const selectSeparator = style({
   height: 1,
   marginBlock: tokens.space['1'],
   backgroundColor: tokens.colors.divider,
+});
+
+// Same inline padding as the trigger, so the icons line up with its text and caret.
+const searchSize = (height: string, fontSize: string, space: string) => ({
+  height,
+  fontSize,
+  paddingInlineStart: space,
+  paddingInlineEnd: `calc(${space} / 2)`,
+});
+
+export const selectSearchRecipe = recipe({
+  base: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.space['2'],
+    flexShrink: 0,
+    borderBottom: `1px solid ${tokens.colors.divider}`,
+    color: tokens.colors.textSubtle,
+  },
+
+  variants: {
+    size: {
+      small: searchSize(tokens.sizes['5'], tokens.fontSizes['1'], tokens.space['2']),
+      medium: searchSize(tokens.sizes['6'], tokens.fontSizes['3'], tokens.space['3']),
+      large: searchSize(tokens.sizes['7'], tokens.fontSizes['3'], tokens.space['3']),
+    },
+  },
+
+  defaultVariants: {
+    size: 'medium',
+  },
+});
+
+export const selectSearchInput = style({
+  flex: 1,
+  minWidth: 0,
+  height: '100%',
+  padding: 0,
+  border: 'none',
+  outline: 'none',
+  backgroundColor: 'transparent',
+  color: tokens.colors.inputText,
+  fontFamily: 'inherit',
+  fontSize: 'inherit',
+
+  '::placeholder': {
+    color: tokens.colors.inputPlaceholder,
+  },
+});
+
+export const selectStatusRecipe = recipe({
+  base: {
+    paddingBlock: tokens.space['2'],
+    paddingInline: tokens.space['3'],
+    color: tokens.colors.textSubtle,
+    lineHeight: 1.3,
+  },
+
+  variants: {
+    size: textSizeVariants,
+  },
+
+  defaultVariants: {
+    size: 'medium',
+  },
 });

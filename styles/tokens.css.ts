@@ -116,6 +116,7 @@ export const tokens = createThemeContract({
     selectDisabledText: null,
     selectInvalidBorder: null,
     selectInvalidHoverTint: null,
+    selectScrollbarThumb: null,
 
     textareaBg: null,
     textareaBorder: null,

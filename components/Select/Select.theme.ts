@@ -12,5 +12,12 @@ const fromInputTheme = (input: typeof inputLightTheme) => ({
   selectInvalidHoverTint: input.inputInvalidHoverTint,
 });
 
-export const selectLightTheme = fromInputTheme(inputLightTheme);
-export const selectDarkTheme = fromInputTheme(inputDarkTheme);
+export const selectLightTheme = {
+  ...fromInputTheme(inputLightTheme),
+  selectScrollbarThumb: 'hsla(0, 0%, 0%, 0.25)',
+};
+
+export const selectDarkTheme = {
+  ...fromInputTheme(inputDarkTheme),
+  selectScrollbarThumb: 'hsla(0, 0%, 100%, 0.25)',
+};

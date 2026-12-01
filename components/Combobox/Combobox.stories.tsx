@@ -28,7 +28,7 @@ const Component: Meta<typeof Combobox> = {
     docs: {
       description: {
         component:
-          'A text input that suggests known values as you type. Any text is accepted, so use it when the value may name something not in the list. Use Select when the value must be one of the options.',
+          'A text input that suggests known values as you type. Any text is accepted, so use it when the value may name something not in the list. Use Select when the value must be one of the options, with `searchable` to filter them as you type.',
       },
     },
   },
