@@ -22,7 +22,9 @@ const toInline = (css: FaencyStyle): React.CSSProperties => {
     return toInlineStyle(css, warnUnknownToken);
   } catch (error) {
     warnOnce(`css prop: ${(error as Error).message}`);
-    return {};
+    if (!('vars' in css)) return {};
+    // Only `vars` can throw here: keep the other properties.
+    return toInline(Object.fromEntries(Object.entries(css).filter(([key]) => key !== 'vars')));
   }
 };
 

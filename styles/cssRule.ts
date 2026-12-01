@@ -5,19 +5,31 @@ import { Block, combineMedia, FaencyStyle, toBlocks, UnknownTokenHandler } from 
 const UNITLESS = new Set([
   'animationIterationCount',
   'aspectRatio',
+  'borderImageOutset',
+  'borderImageSlice',
+  'borderImageWidth',
+  'boxFlex',
+  'boxFlexGroup',
+  'boxOrdinalGroup',
   'columnCount',
   'columns',
   'fillOpacity',
   'flex',
   'flexGrow',
+  'flexNegative',
+  'flexOrder',
+  'flexPositive',
   'flexShrink',
+  'floodOpacity',
   'fontWeight',
   'gridArea',
   'gridColumn',
   'gridColumnEnd',
+  'gridColumnSpan',
   'gridColumnStart',
   'gridRow',
   'gridRowEnd',
+  'gridRowSpan',
   'gridRowStart',
   'lineClamp',
   'lineHeight',
@@ -25,10 +37,13 @@ const UNITLESS = new Set([
   'order',
   'orphans',
   'scale',
+  'stopOpacity',
+  'strokeDasharray',
+  'strokeDashoffset',
+  'strokeMiterlimit',
   'strokeOpacity',
   'strokeWidth',
   'tabSize',
-  'WebkitLineClamp',
   'widows',
   'zIndex',
   'zoom',
@@ -72,15 +87,19 @@ export const toInlineStyle = (
 };
 
 const toProperty = (name: string): string => {
+  if (name.startsWith('--')) return name;
   const kebab = name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
   return name.startsWith('ms') ? `-${kebab}` : kebab;
 };
 
-// Custom properties stay unitless, as React does inline.
+const withoutVendorPrefix = (property: string): string =>
+  property.replace(/^(?:Webkit|Moz|ms|O)([A-Z])/, (_, char: string) => char.toLowerCase());
+
+// Same unitless properties as React inline styles, prefixed or not; custom properties stay unitless too.
 const toValue = (property: string, value: string | number): string =>
   typeof value === 'number' &&
   value !== 0 &&
-  !UNITLESS.has(property) &&
+  !UNITLESS.has(withoutVendorPrefix(property)) &&
   !property.startsWith('--')
     ? `${value}px`
     : `${value}`;

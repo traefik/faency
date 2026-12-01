@@ -69,6 +69,32 @@ describe('toCssRule', () => {
     );
   });
 
+  it('keeps the unitless properties React keeps, prefixed or not', () => {
+    const { marker, cssText } = toCssRule({
+      stopOpacity: 0.5,
+      borderImageWidth: 2,
+      WebkitLineClamp: 3,
+      WebkitFlexGrow: 1,
+      '&:hover': { strokeDashoffset: 4 },
+    });
+
+    expect(cssText).toBe(
+      `${rootOf(marker)}{stop-opacity:0.5;border-image-width:2;-webkit-line-clamp:3;-webkit-flex-grow:1}` +
+        `${rootOf(marker)}:hover{stroke-dashoffset:4}`,
+    );
+  });
+
+  it('keeps the case of custom property names', () => {
+    const { marker, cssText } = toCssRule({
+      '--gapSize': '8px',
+      '@tablet': { '--gapSize': '16px' },
+    });
+
+    expect(cssText).toBe(
+      `${rootOf(marker)}{--gapSize:8px}@media (min-width: 768px){${rootOf(marker)}{--gapSize:16px}}`,
+    );
+  });
+
   it('writes vendor prefixes and custom properties', () => {
     const { marker, cssText } = toCssRule({
       us: 'none',

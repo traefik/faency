@@ -7,6 +7,9 @@ import { Box } from '@/components/Box';
 import { FaencyProvider } from './themeContext';
 
 jest.mock('./breakpoints.css', () => ({ breakpoints: { tablet: '(min-width: 768px)' } }));
+jest.mock('./tokens.css', () => ({
+  tokens: { colors: { primary: 'var(--primary)' }, space: { '2': 'var(--space-2)' } },
+}));
 
 const renderBox = (ui: React.ReactElement) =>
   render(<FaencyProvider>{ui}</FaencyProvider>).container.firstChild as HTMLElement;
@@ -30,6 +33,27 @@ describe('useInlineStyle', () => {
     renderBox(<Box css={{ p: '$nope$2' }} />);
 
     expect(warn).toHaveBeenCalledWith('css prop: unknown token "$nope$2" in "p".');
+  });
+
+  it('keeps the other inline styles when vars are invalid', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const box = renderBox(<Box css={{ color: 'red', p: '$2', vars: { '--x': '$2' } }} />);
+
+    expect(box.style.color).toBe('red');
+    expect(box.getAttribute('style')).toContain('padding: var(--space-2)');
+    expect(box.getAttribute('style')).not.toContain('--x');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('is ambiguous'));
+  });
+
+  it('keeps the other inline styles when vars make the rule fail', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const box = renderBox(
+      <Box css={{ color: 'red', vars: { '--x': '$2' }, '&:hover': { p: 0 } }} />,
+    );
+
+    expect(box.style.color).toBe('red');
+    expect(box.getAttribute('style')).not.toContain('--x');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('is ambiguous'));
   });
 
   it('moves !important to a stylesheet rule, as inline styles drop it', () => {
