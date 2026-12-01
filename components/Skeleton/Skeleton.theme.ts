@@ -1,9 +1,11 @@
+import { darkColors, lightColors } from '@/colors';
+
 export const skeletonLightTheme = {
-  skeletonBackground: 'var(--colors-slate4)',
-  skeletonAnimation: 'var(--colors-slate6)',
+  skeletonBackground: lightColors.slate4,
+  skeletonAnimation: lightColors.slate6,
 };
 
 export const skeletonDarkTheme = {
-  skeletonBackground: 'var(--colors-deepBlue3)',
-  skeletonAnimation: 'var(--colors-deepBlue4)',
+  skeletonBackground: darkColors.deepBlue3,
+  skeletonAnimation: darkColors.deepBlue4,
 };
