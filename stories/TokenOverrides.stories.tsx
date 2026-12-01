@@ -17,7 +17,7 @@ const meta: Meta<Args> = {
     docs: {
       description: {
         component:
-          'Apps read and override tokens through the exported `tokens`. This story overrides `buttonRedBg` on a wrapper so it stays inside the story; in an app, set overrides on `<body>` so popups get them too. See "Using and Overriding Tokens in Your App" in the user guide.',
+          'Apps read and override tokens through the exported `tokens`. This story overrides `buttonRedBg` on a wrapper so it stays inside the story; in an app, set overrides on `<body>` so popups get them too. See "Overriding Tokens" in the user guide.',
       },
     },
   },
