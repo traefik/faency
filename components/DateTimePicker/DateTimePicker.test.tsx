@@ -10,6 +10,28 @@ import { DateTimePicker, DateTimePickerProps } from './DateTimePicker';
 
 const FOCUS_DATE = new Date(2026, 10, 19, 10, 0);
 
+// The calendar opens on today's month, so the tests pin `Date` (and only `Date`) to FOCUS_DATE.
+const fakeToday = () =>
+  jest.useFakeTimers({
+    now: FOCUS_DATE,
+    doNotFake: [
+      'hrtime',
+      'nextTick',
+      'performance',
+      'queueMicrotask',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'requestIdleCallback',
+      'cancelIdleCallback',
+      'setImmediate',
+      'clearImmediate',
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+    ],
+  });
+
 type PickerProps = Omit<DateTimePickerProps, 'onDatesChange' | 'selectedDates'> & {
   onDatesChange?: (d: Date[]) => void;
   selectedDates?: Date[];
@@ -47,6 +69,8 @@ const visiblePage = () => {
 const sameMinute = (a: Date, b: Date) => Math.abs(a.getTime() - b.getTime()) < 60_000;
 
 describe('DateTimePicker', () => {
+  beforeEach(fakeToday);
+
   afterEach(() => {
     jest.useRealTimers();
   });

@@ -17,12 +17,40 @@ jest.mock('@floating-ui/react', () => ({
 
 const FOCUS_DATE = new Date(2026, 10, 19, 10, 0);
 
+// The calendar opens on today's month, so the tests pin `Date` (and only `Date`) to FOCUS_DATE.
+const fakeToday = () =>
+  jest.useFakeTimers({
+    now: FOCUS_DATE,
+    doNotFake: [
+      'hrtime',
+      'nextTick',
+      'performance',
+      'queueMicrotask',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'requestIdleCallback',
+      'cancelIdleCallback',
+      'setImmediate',
+      'clearImmediate',
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+    ],
+  });
+
 const renderWithTheme = (ui: React.ReactElement) => render(<FaencyProvider>{ui}</FaencyProvider>);
 
 const getInput = (container: HTMLElement) =>
   container.querySelector('input[type="datetime-local"]') as HTMLInputElement;
 
 describe('DateTimePickerInput', () => {
+  beforeEach(fakeToday);
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should render a datetime-local input with a calendar adornment', () => {
     const { container } = renderWithTheme(<DateTimePickerInput />);
 
