@@ -24,6 +24,14 @@ const getInput = (container: HTMLElement) =>
   container.querySelector('input[type="datetime-local"]') as HTMLInputElement;
 
 describe('DateTimePickerInputVanilla', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: FOCUS_DATE, advanceTimers: true });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should render a datetime-local input with a calendar adornment', () => {
     const { container } = renderWithTheme(<DateTimePickerInputVanilla />);
 

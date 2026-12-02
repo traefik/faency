@@ -9,6 +9,14 @@ import { DateTimePicker } from './DateTimePicker';
 const FOCUS_DATE = new Date(2026, 10, 19, 10, 0);
 
 describe('DateTimePicker', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: FOCUS_DATE, advanceTimers: true });
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('should mark the selected cell as pressed', () => {
     render(
       <DateTimePicker
