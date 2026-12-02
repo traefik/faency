@@ -48,6 +48,10 @@ const visiblePage = () => {
 const sameMinute = (a: Date, b: Date) => Math.abs(a.getTime() - b.getTime()) < 60_000;
 
 describe('DateTimePickerVanilla', () => {
+  beforeEach(() => {
+    jest.useFakeTimers({ now: FOCUS_DATE, advanceTimers: true });
+  });
+
   afterEach(() => {
     jest.useRealTimers();
   });
