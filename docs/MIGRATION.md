@@ -75,7 +75,7 @@ export default defineConfig({
 To migrate:
 
 1. With Vitest, inline `@traefik-labs/faency` as shown above
-2. With server-side rendering, make sure your framework bundles `@traefik-labs/faency` instead of loading it as an external Node module
+2. With server-side rendering, make sure your framework bundles `@traefik-labs/faency` instead of loading it as an external Node module, and replace `getCssText()` with a [`FaencyStyleSheet`](./USER_GUIDE.md#server-side-rendering)
 3. Remove `import '@traefik-labs/faency/style.css'` from ESM apps, or keep it only if you need every style in one file; importing both loads the styles twice
 
 Jest loads the CommonJS build by default and needs no change.
@@ -172,7 +172,7 @@ For variants, shared classes or styles without a component, use the vanilla-extr
 | `keyframes(frames)`                          | `keyframes(keyframesRule(frames))`                                                                                                                                                |
 | `createTheme(…)`                             | `globalStyle` with `vars` on the theme class, see [Overriding Tokens](./USER_GUIDE.md#overriding-tokens) (vanilla-extract `createTheme(tokens, …)` needs a value for every token) |
 | `lightTheme(primary)` / `darkTheme(primary)` | `FaencyProvider`, or the classes in `themes.light[primary]` / `themes.dark[primary]`                                                                                              |
-| `getCssText()`                               | Nothing: Faency's CSS ships with the components (or in `style.css` for CommonJS); no `<style>` tag for SSR                                                                        |
+| `getCssText()`                               | A [`FaencyStyleSheet`](./USER_GUIDE.md#server-side-rendering) for the `css` prop rules; the components' CSS ships with them (or in `style.css` for CommonJS)                      |
 | `config.theme.colors.orange11`               | `tokens.colors.orange[11]` (CSS variable) or `lightColors.orange11` / `darkColors.orange11` (raw value)                                                                           |
 | `config.theme.<scale>`                       | `tokens.<scale>`, such as `tokens.space[2]`                                                                                                                                       |
 | `config.media`                               | `breakpoints`                                                                                                                                                                     |
@@ -258,7 +258,7 @@ Other changes:
 - An unknown token, such as one removed in v14, is left as written and logs a warning outside production.
 - In v13, the `*Vanilla` components' inline styles used fixed pixel values for `$space`, `$sizes` and `$radii`. They are now CSS variables, so token overrides such as `radii.button` apply to them.
 - Each distinct object adds a rule that stays until the page unloads. Pass values that change often, such as a measured width, through `style`.
-- With server rendering, the rule is written in the browser, so a breakpoint style applies only after the page loads. Use a `className` for layout that must be right on the first paint.
+- With server rendering, every `css` prop style is missing until the page hydrates, unless you collect the rules with a [`FaencyStyleSheet`](./USER_GUIDE.md#server-side-rendering), as `getCssText()` did.
 
 #### Token Variables
 

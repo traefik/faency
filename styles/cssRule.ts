@@ -114,6 +114,8 @@ const hash = (text: string): string => {
   return (value >>> 0).toString(36).padStart(7, '0');
 };
 
+// Bounded, as a server keeps it for every request.
+const CACHE_SIZE = 1000;
 const cache = new Map<string, CssRule>();
 
 // Plain declarations (0,1,2) beat a component's base classes but not its states, such as `.x:hover` (0,2,0).
@@ -141,19 +143,35 @@ export const toCssRule = (css: FaencyStyle, onUnknownToken?: UnknownTokenHandler
     )
     .join('');
   const rule = { marker, cssText };
+  if (cache.size >= CACHE_SIZE) cache.clear();
   cache.set(key, rule);
   return rule;
 };
 
 const inserted = new Set<string>();
 let styleElement: HTMLStyleElement | undefined;
+const ADOPTED = 'data-faency-adopted';
+
+// Takes over the rules a server render wrote with `FaencyStyleSheet`, also those streamed in later.
+const adoptServerRules = () => {
+  document
+    .querySelectorAll<HTMLStyleElement>(`style[data-faency]:not([${ADOPTED}])`)
+    .forEach((element) => {
+      element.setAttribute(ADOPTED, '');
+      element.dataset.faency?.split(' ').forEach((marker) => marker && inserted.add(marker));
+      document.head.appendChild(element);
+    });
+};
 
 export const insertCssRule = ({ marker, cssText }: CssRule) => {
-  if (inserted.has(marker) || typeof document === 'undefined') return;
+  if (typeof document === 'undefined') return;
+  if (!inserted.has(marker)) adoptServerRules();
+  if (inserted.has(marker)) return;
   inserted.add(marker);
   if (!styleElement) {
     styleElement = document.createElement('style');
     styleElement.setAttribute('data-faency', '');
+    styleElement.setAttribute(ADOPTED, '');
   }
   styleElement.appendChild(document.createTextNode(cssText));
   // Moved last so it follows stylesheets loaded after it.

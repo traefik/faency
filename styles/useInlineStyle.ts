@@ -1,11 +1,12 @@
 import type React from 'react';
-import { useInsertionEffect } from 'react';
+import { useContext, useInsertionEffect } from 'react';
 
 import { warnOnce } from '@/utils/warnOnce';
 
 import { CSSProps } from './cssProps';
 import { CssRule, insertCssRule, toCssRule, toInlineStyle } from './cssRule';
 import { FaencyStyle, UnknownTokenHandler } from './styleRule';
+import { StyleSheetContext } from './styleSheet';
 
 const warnUnknownToken: UnknownTokenHandler = (token, property) =>
   warnOnce(`css prop: unknown token "${token}" in "${property}".`);
@@ -41,6 +42,9 @@ const resolveCss = (css: CSSProps['css']): { rule?: CssRule; inline?: React.CSSP
 
 export const useInlineStyle = (css: CSSProps['css'], style?: React.CSSProperties) => {
   const { rule, inline } = resolveCss(css);
+  const sheet = useContext(StyleSheetContext);
+  // Effects don't run on the server, so a server render collects its rules while rendering.
+  if (rule && sheet) sheet.add(rule);
 
   useInsertionEffect(() => {
     if (rule) insertCssRule(rule);

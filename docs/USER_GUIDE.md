@@ -66,9 +66,49 @@ Use one or the other: importing `style.css` alongside the ES module build loads 
 Node can't load `.css` imports, so tools that run the ES module build in Node without a bundler need to hand Faency to their bundler:
 
 - **Vitest**: inline the package with `test.server.deps.inline: ['@traefik-labs/faency']`.
-- **Server-side rendering**: make sure your framework bundles `@traefik-labs/faency` rather than loading it as an external Node module.
+- **Server-side rendering**: make sure your framework bundles `@traefik-labs/faency` rather than loading it as an external Node module, and [collect the `css` prop rules](#server-side-rendering).
 
 Jest loads the CommonJS build by default, which has no CSS imports, so it needs no change.
+
+### Server-Side Rendering
+
+The `css` prop writes its rules in the browser. With server rendering, collect them during the render with a `FaencyStyleSheet`, so the HTML holds them before the page hydrates. Create one sheet per request: a shared one would mix the CSS of different pages and keep growing.
+
+Next.js Pages Router, in `pages/_document.tsx`:
+
+```tsx
+import { FaencyStyleSheet } from '@traefik-labs/faency';
+import Document, { DocumentContext } from 'next/document';
+
+export default class MyDocument extends Document {
+  static async getInitialProps(ctx: DocumentContext) {
+    const sheet = new FaencyStyleSheet();
+    const renderPage = ctx.renderPage;
+    ctx.renderPage = () =>
+      renderPage({ enhanceApp: (App) => (props) => sheet.collect(<App {...props} />) });
+    const initialProps = await Document.getInitialProps(ctx);
+    return { ...initialProps, styles: [initialProps.styles, sheet.getStyleElement()] };
+  }
+}
+```
+
+Next.js App Router, in a client component that wraps the root layout's children:
+
+```tsx
+'use client';
+
+import { FaencyStyleSheet } from '@traefik-labs/faency';
+import { useServerInsertedHTML } from 'next/navigation';
+import { ReactNode, useState } from 'react';
+
+export const FaencyStyleRegistry = ({ children }: { children: ReactNode }) => {
+  const [sheet] = useState(() => new FaencyStyleSheet());
+  useServerInsertedHTML(() => sheet.flush());
+  return typeof window === 'undefined' ? sheet.collect(children) : children;
+};
+```
+
+`getStyleElement()` returns every rule collected so far, and `flush()` only the new ones, for streaming. In the browser, Faency reads the rules already in the page and doesn't add them again.
 
 ---
 
@@ -208,7 +248,7 @@ A few things to know:
 - Every distinct object adds a rule, kept until the page unloads. Pass values that change often, such as a measured width or an animation step, through `style` instead.
 - The `style` prop stays inline, so it beats `css` and every state.
 - `css` can't declare `@keyframes`. Without the vanilla-extract plugin, render a `<style>` with the `@keyframes` rule once and use its name in `animation`.
-- With server rendering, the rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
+- With server rendering, the rules are written in the browser unless you [collect them](#server-side-rendering): without that, every `css` prop style is missing until the page hydrates.
 
 ### Shorthands
 

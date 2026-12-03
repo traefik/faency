@@ -312,6 +312,7 @@ export {
 export type { VisuallyHiddenProps } from './components/VisuallyHidden';
 export { VisuallyHidden } from './components/VisuallyHidden';
 export type { CSS, CSSProps } from './styles/cssProps';
+export { FaencyStyleSheet } from './styles/styleSheet';
 export type {
   FaencyProviderProps,
   PrimaryColor,
