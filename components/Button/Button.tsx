@@ -36,7 +36,13 @@ const ButtonComponentImpl = forwardRef(
     const recipeClass = buttonRecipe(variants);
 
     return (
-      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+      <Component
+        ref={ref}
+        className={cx(recipeClass, className)}
+        style={mergedStyles}
+        aria-busy={variants.state === 'waiting' || undefined}
+        {...props}
+      />
     );
   },
 );

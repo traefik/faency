@@ -77,7 +77,10 @@ const ROW_CLICK_CONTROLS =
 
 let replayedLink: HTMLAnchorElement | null = null;
 
-/** Opens the `RowLink` without overlay of the row on a click or a middle click outside its controls. */
+/**
+ * Opens the row's `RowLink` on a click or a middle click outside its controls: anywhere without
+ * overlay, and on elements raised above the overlay, such as tooltip triggers.
+ */
 export const openRowLink = <T extends HTMLElement>(event: React.MouseEvent<T>) => {
   const isAuxClick = event.type === 'auxclick';
   if (event.defaultPrevented || (isAuxClick && event.button !== 1)) {
@@ -93,7 +96,7 @@ export const openRowLink = <T extends HTMLElement>(event: React.MouseEvent<T>) =
   if (control && row.contains(control)) {
     return;
   }
-  const link = row.querySelector<HTMLAnchorElement>(`[${ROW_LINK_ATTRIBUTE}="click"]`);
+  const link = row.querySelector<HTMLAnchorElement>(`[${ROW_LINK_ATTRIBUTE}]`);
   if (!link) {
     return;
   }

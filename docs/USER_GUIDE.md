@@ -207,6 +207,7 @@ A few things to know:
 - A key that starts with `:` applies to the element itself: `':hover'` is the same as `'&:hover'`. A key that contains `&`, such as `':focus-within > &'`, is used as written.
 - Every distinct object adds a rule, kept until the page unloads. Pass values that change often, such as a measured width or an animation step, through `style` instead.
 - The `style` prop stays inline, so it beats `css` and every state.
+- `css` can't declare `@keyframes`. Without the vanilla-extract plugin, render a `<style>` with the `@keyframes` rule once and use its name in `animation`.
 - With server rendering, the rule is only written in the browser: for layout that must be right on the first paint, [write a class](#writing-your-own-styles).
 
 ### Shorthands
@@ -411,6 +412,7 @@ For variants, styles shared across components, or styles that must be in the pag
 | `breakpoints`, `breakpointWidths`                | Media queries, such as `breakpoints.laptop`, and their widths in pixels             |
 | `lightColors`, `darkColors`                      | Raw color values, such as `lightColors.orange11`                                    |
 | `elevationVariants`                              | Background and shadow per elevation level, such as `elevationVariants[4]`           |
+| `cardRing`                                       | Variable for a ring on a `Card`, drawn with its elevation shadow                    |
 | `styleRule`, `globalStyleRules`, `keyframesRule` | Write `style()`, `globalStyle()` and `keyframes()` rules with Faency shorthands     |
 | `resolveTokens`                                  | Replaces `$token` references in a single CSS value                                  |
 

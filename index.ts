@@ -49,6 +49,7 @@ export type { ButtonSwitchContainerProps, ButtonSwitchItemProps } from './compon
 export { ButtonSwitchContainer, ButtonSwitchItem } from './components/ButtonSwitch';
 export type { CardProps } from './components/Card';
 export { Card } from './components/Card';
+export { cardRing } from './components/Card/Card.css';
 export type { CheckboxProps } from './components/Checkbox';
 export { Checkbox } from './components/Checkbox';
 export type {

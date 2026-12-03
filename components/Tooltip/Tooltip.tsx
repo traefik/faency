@@ -10,6 +10,7 @@ import { useInlineStyle } from '@/styles/useInlineStyle';
 
 import { Text } from '@/components/Text/Text';
 
+import { TOOLTIP_TRIGGER_ATTRIBUTE } from './Tooltip.constants';
 import { tooltipArrow, tooltipContentRecipe } from './Tooltip.css';
 
 export const TooltipRoot = TooltipPrimitive.Root;
@@ -20,7 +21,16 @@ export type TooltipTriggerProps<C extends ElementType = 'button'> = PolymorphicC
   CSSProps
 >;
 
-export const TooltipTrigger = createPolymorphicPart<'button'>(TooltipPrimitive.Trigger, {
+// Marked so a linked table row raises it above its link overlay.
+const MarkedTrigger = forwardRef<HTMLButtonElement, TooltipPrimitive.TooltipTriggerProps>(
+  (props, ref) => (
+    <TooltipPrimitive.Trigger ref={ref} {...{ [TOOLTIP_TRIGGER_ATTRIBUTE]: '' }} {...props} />
+  ),
+);
+
+MarkedTrigger.displayName = 'MarkedTrigger';
+
+export const TooltipTrigger = createPolymorphicPart<'button'>(MarkedTrigger, {
   displayName: 'TooltipTrigger',
 });
 
@@ -94,7 +104,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
       delayDuration={delayDuration}
       disableHoverableContent={disableHoverableContent}
     >
-      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <MarkedTrigger asChild>{children}</MarkedTrigger>
       <TooltipPrimitive.Portal>
         <TooltipContent ref={ref} {...props}>
           {content}

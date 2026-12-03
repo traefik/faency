@@ -57,6 +57,19 @@ describe('Button', () => {
     });
   });
 
+  it('marks a waiting button as busy', () => {
+    const { getAllByRole } = renderWithTheme(
+      <>
+        <Button state="waiting">Saving</Button>
+        <Button state="active">Saved</Button>
+      </>,
+    );
+    const [waiting, active] = getAllByRole('button');
+
+    expect(waiting).toHaveAttribute('aria-busy', 'true');
+    expect(active).not.toHaveAttribute('aria-busy');
+  });
+
   it('should apply ghost prop', () => {
     const { getByRole } = renderWithTheme(<Button ghost>Button</Button>);
     expect(getByRole('button')).toBeInTheDocument();

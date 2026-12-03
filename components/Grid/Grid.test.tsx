@@ -194,6 +194,18 @@ describe('Grid', () => {
       });
     });
 
+    it('sets the column count through a class, so css can override it', () => {
+      const { container } = renderWithTheme(
+        <Grid columns="2" css={{ gridTemplateColumns: '20px 1fr 20px' }}>
+          Content
+        </Grid>,
+      );
+      const grid = container.firstChild as HTMLElement;
+
+      expect(grid.getAttribute('style')).toMatch(/--gridColumns[\w-]*: 2/);
+      expect(grid.style.gridTemplateColumns).toBe('');
+    });
+
     it('should render with all gap variants', () => {
       const gaps = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
       gaps.forEach((gap) => {

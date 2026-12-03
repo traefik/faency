@@ -1,6 +1,7 @@
 // Entry point for consumers' vanilla-extract `.css.ts` files: no React.
 export type { ColorMap } from './colors';
 export { darkColors, lightColors } from './colors';
+export { cardRing } from './components/Card/Card.css';
 export { elevationVariants } from './components/Elevation/elevationVariants';
 export { breakpoints, breakpointWidths } from './styles/breakpoints.css';
 export type { FaencyStyle } from './styles/styleRule';

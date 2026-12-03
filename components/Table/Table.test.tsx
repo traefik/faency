@@ -7,6 +7,8 @@ import { styleOf } from '@/styles/styleOf';
 import { FaencyProvider } from '@/styles/themeContext';
 import { resetWarnings } from '@/utils/warnOnce';
 
+import { Tooltip } from '@/components/Tooltip';
+
 import { Caption, Table, Tbody, Td, Tfoot, Th, Thead, Tr, TrProps } from './Table';
 
 const renderWithTheme = (ui: React.ReactElement) => render(<FaencyProvider>{ui}</FaencyProvider>);
@@ -403,6 +405,28 @@ describe('Table', () => {
         await userEvent.click(screen.getByText('Published'));
 
         expect(onRowClick).toHaveBeenCalledTimes(1);
+        expect(onLinkClick).toHaveBeenCalledTimes(1);
+      });
+
+      it('opens a link with overlay on a click on a tooltip trigger raised above it', async () => {
+        inTbody(
+          <Tr href="#api-1">
+            <Td>api-1</Td>
+            <Td>
+              <Tooltip content="Gateway is offline">
+                <span>Offline</span>
+              </Tooltip>
+            </Td>
+          </Tr>,
+        );
+        const link = screen.getByRole('link', { name: 'api-1' });
+        const onLinkClick = jest.fn((event: MouseEvent) => event.preventDefault());
+        link.addEventListener('click', onLinkClick);
+
+        expect(screen.getByText('Offline')).toHaveAttribute('data-faency-tooltip-trigger');
+
+        await userEvent.click(screen.getByText('Offline'));
+
         expect(onLinkClick).toHaveBeenCalledTimes(1);
       });
 

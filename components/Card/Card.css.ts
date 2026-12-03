@@ -5,7 +5,7 @@ import { breakpoints } from '@/styles/breakpoints.css';
 import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
 
-// Lets Alert add an inset ring without replacing the elevation shadow. Not inherited, so nested cards don't draw it.
+// Adds a ring without replacing the elevation shadow. Not inherited, so nested cards don't draw it.
 export const cardRing = createVar({ syntax: '*', inherits: false });
 const ring = fallbackVar(cardRing, '0 0 #0000');
 

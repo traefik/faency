@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { createVar, style } from '@vanilla-extract/css';
 import { recipe } from '@vanilla-extract/recipes';
 
 import { tokens } from '@/styles';
@@ -6,6 +6,13 @@ import { tokens } from '@/styles';
 const grid = style({
   boxSizing: 'border-box',
   display: 'grid',
+});
+
+export const gridColumns = createVar();
+
+// A class rather than an inline style, so `css` and other classes can override it.
+export const gridWithColumns = style({
+  gridTemplateColumns: `repeat(${gridColumns}, 1fr)`,
 });
 
 export const gridRecipe = recipe({

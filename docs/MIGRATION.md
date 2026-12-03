@@ -140,6 +140,8 @@ Jest loads the CommonJS build by default and needs no change.
   </AriaTr>;
   ```
 
+  With the overlay, the row's controls and Faency `Tooltip` triggers stay above the link, so tooltips open in a linked row. A click on a tooltip trigger that isn't a control, such as an icon, opens the row link. Raise other elements the pointer must reach with `position: relative` and `z-index: 2`.
+
 ---
 
 ### Styling
@@ -356,8 +358,11 @@ In v13, `Select` wrapped the native `<select>`. In v14, it is a custom select bu
 | Several values | `multiple`                                   | not supported                                                            |
 | On mobile      | the native picker of the device              | the Faency list                                                          |
 | `cursor` prop  | accepted, but has no visible effect          | removed                                                                  |
+| Width          | the wrapper `<div>` sized to its content     | `width: 100%`, also in a flex row                                        |
 
 `name`, `required`, `disabled`, `value` and `defaultValue` work the same, and the select still submits its value with a form.
+
+In a flex row, such as a toolbar or a page header, a select now fills the row and squeezes the items next to it. Add `css={{ width: 'auto' }}` to size it to its content again.
 
 ```tsx
 // Before
@@ -433,6 +438,11 @@ Avatar no longer renders a wrapper `<div>`. `css`, `style`, `className` and `ref
 
 Renders `<blockquote>` instead of `<span>`. Pass `as="span"` to keep the old element.
 
+#### Button
+
+- The button is `border-box`, whatever its `as` element. A v13 `Button` rendered `as` a non-button element, such as `as="div"`, was `content-box`, so its vertical padding added to its height. Add `css={{ boxSizing: 'content-box' }}` where that height was wanted.
+- `state="waiting"` sets `aria-busy="true"`. Its class name is hashed, so check `aria-busy` in tests instead of the class.
+
 #### Checkbox
 
 |                                 | v13 `Checkbox`                         | v14 `Checkbox`                            |
@@ -454,6 +464,10 @@ No code change is needed. Where an app styled the indeterminate state itself, fo
 #### Flex
 
 The `align` values `space-evenly`, `space-between` and `space-around` are removed. They were never valid for `align-items`, so only TypeScript is affected: delete them. The same applies to `Li`, which takes the Flex layout props.
+
+#### Grid
+
+`columns` takes a number or a numeric string, such as `columns={2}` or `columns="2"`. A `gridTemplateColumns` in `css` or in a class still overrides it, as with other variants.
 
 #### Input and TextField
 

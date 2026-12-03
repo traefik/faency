@@ -1,3 +1,4 @@
+import { assignInlineVars } from '@vanilla-extract/dynamic';
 import React, { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
@@ -11,13 +12,13 @@ import { splitVariants } from '@/styles/recipeVariants';
 import type { Gap, GridAlign, GridFlow, GridJustify } from '@/styles/types';
 import { useInlineStyle } from '@/styles/useInlineStyle';
 
-import { gridRecipe } from './Grid.css';
+import { gridColumns, gridRecipe, gridWithColumns } from './Grid.css';
 
 interface GridOwnProps extends CSSProps {
   align?: GridAlign;
   justify?: GridJustify;
   flow?: GridFlow;
-  columns?: number;
+  columns?: number | `${number}`;
   gap?: Gap;
   gapX?: Gap;
   gapY?: Gap;
@@ -34,18 +35,19 @@ export const GridComponent = React.forwardRef(
     const Component = as || 'div';
     const [variants, props] = splitVariants(gridRecipe, rest);
 
-    const dynamicStyles: React.CSSProperties = {};
-
-    if (columns !== undefined) {
-      dynamicStyles.gridTemplateColumns = `repeat(${columns}, 1fr)`;
-    }
-
-    const mergedStyles = useInlineStyle(css, { ...dynamicStyles, ...style });
-
-    const recipeClass = gridRecipe(variants);
+    const hasColumns = columns !== undefined;
+    const mergedStyles = useInlineStyle(
+      css,
+      hasColumns ? { ...assignInlineVars({ [gridColumns]: `${columns}` }), ...style } : style,
+    );
 
     return (
-      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+      <Component
+        ref={ref}
+        className={cx(gridRecipe(variants), hasColumns && gridWithColumns, className)}
+        style={mergedStyles}
+        {...props}
+      />
     );
   },
 );
