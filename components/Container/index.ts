@@ -1,2 +1,1 @@
-export { Container } from './Container';
-export * from './Container.vanilla';
+export * from './Container';

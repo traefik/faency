@@ -1,325 +1,182 @@
-import { ChevronRightIcon } from '@radix-ui/react-icons';
-import { Slot } from '@radix-ui/react-slot';
 import React, {
   Children,
-  cloneElement,
-  ComponentProps,
-  ElementRef,
   forwardRef,
   isValidElement,
   ReactNode,
   useCallback,
   useId,
-  useMemo,
   useRef,
   useState,
 } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { deepMerge } from '../../utils/deepMerge';
-import { useIsomorphicLayoutEffect } from '../../utils/useIsomorphicLayoutEffect';
-import { Box } from '../Box';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+import { useIsomorphicLayoutEffect } from '@/utils/useIsomorphicLayoutEffect';
+
+import { RowLink } from '@/components/RowLink/RowLink';
+import { rowLinkRow, rowLinkTable } from '@/components/RowLink/RowLink.css';
 import {
   handleRowClick,
+  mapRowLink,
   openRowLink,
-  ROW_LINK_CONTROL_Z_INDEX,
   RowLinkShortcutProps,
-  withRowLink,
-} from '../RowLink';
-import type { TableVariants } from '../Table';
+} from '@/components/RowLink/RowLink.utils';
+import { ExpandToggle, stopEvent } from '@/components/Table/ExpandToggle';
+import { ARIA_SORT, SortButton } from '@/components/Table/SortButton';
 import {
-  Caption as TableCaption,
-  StyledTr as TableTr,
-  Table as TableTable,
-  Tbody as TableTbody,
-  Td as TableTd,
-  Tfoot as TableTfoot,
-  Th as TableTh,
-  Thead as TableThead,
-} from '../Table';
-import { ExpandButton } from '../Table/ExpandButton';
+  captionRecipe,
+  emptyHeaderCell,
+  tableRecipe,
+  tbody,
+  tdRecipe,
+  tfoot,
+  thead,
+  thRecipe,
+  toggleCell,
+  trRecipe,
+} from '@/components/Table/Table.css';
+import { TableSortProps } from '@/components/Table/useTableSort';
+
 import { FULL_COL_SPAN_ATTRIBUTE } from './AriaTable.constants';
+import {
+  ariaCell,
+  ariaTable,
+  ariaTbody,
+  ariaTfoot,
+  ariaThead,
+  ariaTr,
+  collapsedCell,
+  collapsedContent as collapsedContentClass,
+  collapsedRow,
+  collapsibleTable,
+  fillerCell,
+  fullColSpanCell,
+} from './AriaTable.css';
 
-export const Caption = styled('div', TableCaption, {
-  display: 'table-caption',
-});
+type TableRecipeVariants = RecipeVariantProps<typeof tableRecipe>;
+type CaptionRecipeVariants = RecipeVariantProps<typeof captionRecipe>;
+type TrRecipeVariants = RecipeVariantProps<typeof trRecipe>;
+type ThRecipeVariants = RecipeVariantProps<typeof thRecipe>;
+type TdRecipeVariants = RecipeVariantProps<typeof tdRecipe>;
 
-const StyledTbody = styled('div', TableTbody, {
-  display: 'table-row-group',
-});
-export const Tbody = forwardRef<
-  ElementRef<typeof StyledTbody>,
-  ComponentProps<typeof StyledTbody> & VariantProps<typeof StyledTbody>
->((props, ref) => <StyledTbody ref={ref} role="rowgroup" {...props} />);
+export type AriaTableProps = React.HTMLAttributes<HTMLDivElement> &
+  CSSProps &
+  TableRecipeVariants & {
+    /** Collapses the borders, for a table with collapsible rows. */
+    hasCollapsibleChildren?: boolean;
+  };
 
-const StyledTfoot = styled('div', TableTfoot, {
-  display: 'table-footer-group',
-});
-export const Tfoot = forwardRef<
-  ElementRef<typeof StyledTfoot>,
-  ComponentProps<typeof StyledTfoot> & VariantProps<typeof StyledTfoot>
->((props, ref) => <StyledTfoot ref={ref} role="rowgroup" {...props} />);
-
-const StyledTr = styled('div', TableTr, {
-  display: 'table-row',
-  // Places the full-width cell against its own row.
-  [`&:has(> [${FULL_COL_SPAN_ATTRIBUTE}])`]: {
-    position: 'relative',
-  },
-});
-const StyledTrSlot = styled(Slot, StyledTr);
-
-const AnimatedContainer = ({
-  id,
-  isOpen,
-  children,
-}: {
-  id: string;
-  isOpen: boolean;
-  children: ReactNode;
-}) => {
-  const appliedStyle = useMemo(
-    () =>
-      isOpen
-        ? {
-            transition: 'all 0.2s ease-out, visibility 0s',
-            paddingBottom: 0,
-            paddingTop: 0,
-            border: 'none',
-          }
-        : {
-            transition: 'all 0.2s ease-out, visibility 0s 0.2s',
-            padding: '0px 16px',
-            pointerEvents: 'none',
-            border: 'none',
-            visibility: 'hidden',
-          },
-    [isOpen],
-  );
-
-  const containerStyle = useMemo(
-    () =>
-      isOpen
-        ? {
-            transition: 'all 0.2s ease-out',
-            padding: '$5 0',
-          }
-        : {
-            transition: 'all 0.2s ease-out',
-            height: 0,
-            overflow: 'hidden',
-            padding: 0,
-          },
-    [isOpen],
-  );
-
-  return (
-    <StyledTr
-      id={id}
-      css={isOpen ? { '&:not(:last-child)': { borderBottom: '1px solid $tableRowBorder' } } : {}}
-    >
-      <Td css={appliedStyle} fullColSpan>
-        <Box css={containerStyle}>{children}</Box>
-      </Td>
-    </StyledTr>
-  );
-};
-
-export type AriaTrProps = ComponentProps<typeof StyledTr> &
-  VariantProps<typeof StyledTr> & {
-    asChild?: boolean;
-    collapsedContent?: React.ReactNode;
-    expandLabel?: string;
-    emptyFirstColumn?: boolean;
-    tableHead?: boolean;
-    children?: React.ReactNode;
-  } & RowLinkShortcutProps;
-
-export const Tr = forwardRef<ElementRef<typeof StyledTr>, AriaTrProps>(
-  (
-    {
-      asChild,
-      children,
-      collapsedContent,
-      expandLabel = 'Expand row',
-      emptyFirstColumn,
-      tableHead,
-      css,
-      href,
-      linkAs,
-      linkCell,
-      linkProps,
-      linkOverlay,
-      interactive,
-      onClick,
-      onAuxClick,
-      ...props
-    },
-    ref,
-  ) => {
-    if (asChild && href !== undefined) {
-      throw new Error('Tr cannot use href with asChild. Use RowLink in a cell instead.');
-    }
-    const Component = asChild ? StyledTrSlot : StyledTr;
-    const [isCollapsed, setIsCollapsed] = useState(false);
-    const contentId = useId();
-
-    if (!asChild) {
-      // eslint-disable-next-line @eslint-react/no-children-to-array
-      const arrayChildren = Children.toArray(children);
-      const hasColSpanChildren = arrayChildren.some((child) => {
-        if (!isValidElement(child)) {
-          return false;
-        }
-        const { fullColSpan } = child.props as TdProps;
-        return !!fullColSpan;
-      });
-      if (hasColSpanChildren && arrayChildren.length > 1) {
-        throw new Error('Using fullColSpan is allowed only for a single full width Td.');
-      }
-    }
-
-    const TdEl = useMemo(
-      () =>
-        emptyFirstColumn ? (
-          tableHead ? (
-            <Th css={{ width: 24 }} />
-          ) : (
-            <Td key="empty-td" />
-          )
-        ) : collapsedContent ? (
-          <Td key="chevron-td">
-            <Box
-              css={{ position: 'relative', zIndex: ROW_LINK_CONTROL_Z_INDEX }}
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-              }}
-            >
-              {asChild ? (
-                <ChevronRightIcon
-                  onClick={() => setIsCollapsed(!isCollapsed)}
-                  style={{
-                    cursor: 'pointer',
-                    transition: 'transform 0.2s ease-out',
-                    transform: isCollapsed ? 'rotate(90deg)' : 'initial',
-                  }}
-                />
-              ) : (
-                <ExpandButton
-                  type="button"
-                  aria-label={expandLabel}
-                  aria-expanded={isCollapsed}
-                  aria-controls={contentId}
-                  onClick={() => setIsCollapsed(!isCollapsed)}
-                >
-                  <ChevronRightIcon
-                    aria-hidden
-                    style={{
-                      transition: 'transform 0.2s ease-out',
-                      transform: isCollapsed ? 'rotate(90deg)' : 'initial',
-                    }}
-                  />
-                </ExpandButton>
-              )}
-            </Box>
-          </Td>
-        ) : null,
-      // eslint-disable-next-line @eslint-react/exhaustive-deps
-      [isCollapsed, asChild, expandLabel],
-    );
-
-    const renderedChildren = useMemo(() => {
-      if (asChild) {
-        // eslint-disable-next-line @eslint-react/no-clone-element
-        return cloneElement(
-          children as any,
-          {
-            // @ts-ignore: Object is possibly 'null'.
-            ...children?.props,
-          },
-          // @ts-ignore: Object is possibly 'null'.
-          [TdEl, ...(children?.props?.children || [])],
-        );
-      }
-
-      return (
-        <>
-          {TdEl}
-          {withRowLink(children, { href, linkAs, linkCell, linkProps, linkOverlay }, Td)}
-        </>
-      );
-    }, [asChild, TdEl, children, href, linkAs, linkCell, linkProps, linkOverlay]);
+export const AriaTable = forwardRef<HTMLDivElement, AriaTableProps>(
+  ({ hasCollapsibleChildren = false, className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(tableRecipe, rest);
 
     return (
-      <>
-        <Component
-          ref={ref}
-          role="row"
-          css={
-            !!collapsedContent && !isCollapsed
-              ? {
-                  ...css,
-                  [`&:nth-last-child(2) > span`]: {
-                    borderBottom: 'none',
-                  },
-                }
-              : { ...css }
-          }
-          interactive={interactive ?? (href !== undefined || undefined)}
-          onClick={(event) => handleRowClick(event, onClick)}
-          onAuxClick={(event) => {
-            onAuxClick?.(event);
-            openRowLink(event);
-          }}
-          {...props}
-        >
-          {renderedChildren}
-        </Component>
-        {!!collapsedContent && (
-          <AnimatedContainer id={contentId} isOpen={isCollapsed}>
-            {collapsedContent}
-          </AnimatedContainer>
+      <div
+        ref={ref}
+        role="table"
+        className={cx(
+          tableRecipe(variants),
+          ariaTable,
+          hasCollapsibleChildren && collapsibleTable,
+          rowLinkTable,
+          className,
         )}
-      </>
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
     );
   },
 );
 
-const StyledTh = styled('span', TableTh, {
-  display: 'table-cell',
-});
+AriaTable.displayName = 'AriaTable';
 
-export interface ThProps extends ComponentProps<typeof StyledTh>, VariantProps<typeof StyledTh> {}
+export type AriaCaptionProps = React.HTMLAttributes<HTMLDivElement> &
+  CSSProps &
+  CaptionRecipeVariants;
 
-export const Th = forwardRef<ElementRef<typeof StyledTh>, ComponentProps<typeof StyledTh>>(
-  (props, ref) => <StyledTh ref={ref} role="columnheader" {...props} />,
+export const AriaCaption = forwardRef<HTMLDivElement, AriaCaptionProps>(
+  ({ className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(captionRecipe, rest);
+
+    return (
+      <div
+        ref={ref}
+        className={cx(captionRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
 );
 
-const StyledTd = styled('span', TableTd, {
-  display: 'table-cell',
-});
+AriaCaption.displayName = 'AriaCaption';
 
-const FillerTd = styled('span', {
-  display: 'table-cell',
-  visibility: 'hidden',
-});
+export type AriaTableSectionProps = React.HTMLAttributes<HTMLDivElement> & CSSProps;
 
-const fullColSpanCss = {
-  position: 'absolute',
-  left: 0,
-  width: '100%',
+const section = (sectionClass: string, displayName: string) => {
+  const Section = forwardRef<HTMLDivElement, AriaTableSectionProps>(
+    ({ className, css, style, ...props }, ref) => (
+      <div
+        ref={ref}
+        role="rowgroup"
+        className={cx(sectionClass, className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    ),
+  );
+  Section.displayName = displayName;
+  return Section;
 };
 
-export type TdProps = ComponentProps<typeof StyledTd> &
-  VariantProps<typeof StyledTd> &
-  VariantProps<typeof TableTd> & {
+export const AriaThead = section(cx(thead, ariaThead), 'AriaThead');
+export const AriaTbody = section(cx(tbody, ariaTbody), 'AriaTbody');
+export const AriaTfoot = section(cx(tfoot, ariaTfoot), 'AriaTfoot');
+
+export type AriaThProps = React.HTMLAttributes<HTMLSpanElement> &
+  CSSProps &
+  ThRecipeVariants &
+  TableSortProps;
+
+export const AriaTh = forwardRef<HTMLSpanElement, AriaThProps>(
+  ({ sort, onSort, className, css, style, children, ...rest }, ref) => {
+    const [variants, props] = splitVariants(thRecipe, rest);
+
+    return (
+      <span
+        ref={ref}
+        role="columnheader"
+        aria-sort={sort && ARIA_SORT[sort]}
+        className={cx(thRecipe(variants), ariaCell, className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      >
+        {onSort ? (
+          <SortButton sort={sort} onSort={onSort}>
+            {children}
+          </SortButton>
+        ) : (
+          children
+        )}
+      </span>
+    );
+  },
+);
+
+AriaTh.displayName = 'AriaTh';
+
+export type AriaTdProps = React.HTMLAttributes<HTMLSpanElement> &
+  CSSProps &
+  TdRecipeVariants & {
+    /** Spans the whole row. It must be the only cell of its row. */
     fullColSpan?: boolean;
   };
 
 // The cell is taken out of the row to span it, so an empty filler as tall as the cell holds the row open.
-const FullColSpanTd = forwardRef<ElementRef<typeof StyledTd>, Omit<TdProps, 'fullColSpan'>>(
-  ({ css, ...props }, forwardedRef) => {
+const FullColSpanCell = forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
+  ({ className, ...props }, forwardedRef) => {
     const cellRef = useRef<HTMLSpanElement | null>(null);
     const [height, setHeight] = useState(0);
 
@@ -349,12 +206,12 @@ const FullColSpanTd = forwardRef<ElementRef<typeof StyledTd>, Omit<TdProps, 'ful
 
     return (
       <>
-        <FillerTd aria-hidden style={{ height }} />
-        <StyledTd
+        <span aria-hidden className={cx(ariaCell, fillerCell)} style={{ height }} />
+        <span
           ref={setRefs}
           role="cell"
           {...{ [FULL_COL_SPAN_ATTRIBUTE]: '' }}
-          css={deepMerge(fullColSpanCss, css)}
+          className={cx(className, fullColSpanCell)}
           {...props}
         />
       </>
@@ -362,40 +219,144 @@ const FullColSpanTd = forwardRef<ElementRef<typeof StyledTd>, Omit<TdProps, 'ful
   },
 );
 
-FullColSpanTd.displayName = 'FullColSpanTd';
+FullColSpanCell.displayName = 'FullColSpanCell';
 
-export const Td = forwardRef<ElementRef<typeof StyledTd>, TdProps>(
-  ({ fullColSpan, ...props }, ref) =>
-    fullColSpan ? (
-      <FullColSpanTd ref={ref} {...props} />
-    ) : (
-      <StyledTd ref={ref} role="cell" {...props} />
-    ),
+export const AriaTd = forwardRef<HTMLSpanElement, AriaTdProps>(
+  ({ fullColSpan = false, className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(tdRecipe, rest);
+    const Cell = fullColSpan ? FullColSpanCell : 'span';
+
+    return (
+      <Cell
+        ref={ref}
+        role="cell"
+        className={cx(tdRecipe(variants), ariaCell, className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
 );
 
-const StyledThead = styled('div', TableThead, {
-  display: 'table-header-group',
-});
-export const Thead = forwardRef<
-  ElementRef<typeof StyledThead>,
-  ComponentProps<typeof StyledThead> & VariantProps<typeof StyledThead> & NonNullable<unknown>
->((props, ref) => <StyledThead ref={ref} role="rowgroup" {...props} />);
+AriaTd.displayName = 'AriaTd';
 
-const StyledTable = styled('div', TableTable, {
-  display: 'table',
-});
-export const Table = forwardRef<
-  ElementRef<typeof StyledTable>,
-  ComponentProps<typeof StyledTable> &
-    VariantProps<typeof StyledTable> & { hasCollapsibleChildren?: boolean }
->(({ hasCollapsibleChildren, css, ...props }, ref) => (
-  <StyledTable
-    ref={ref}
-    role="table"
-    css={hasCollapsibleChildren ? { borderCollapse: 'collapse', ...css } : css}
-    {...props}
-  />
-));
+const assertFullColSpanAlone = (children: ReactNode, addedCells: number) => {
+  // eslint-disable-next-line @eslint-react/no-children-to-array
+  const cells = Children.toArray(children);
+  const hasFullColSpan = cells.some(
+    (child) => isValidElement<AriaTdProps>(child) && !!child.props.fullColSpan,
+  );
+  if (hasFullColSpan && cells.length + addedCells > 1) {
+    throw new Error(
+      'AriaTr: a fullColSpan AriaTd must be the only cell of its row, without emptyFirstColumn or collapsedContent.',
+    );
+  }
+};
 
-export type AriaTableVariants = VariantProps<typeof Table>;
-export type AriaTableProps = TableVariants & { children?: React.ReactNode; css?: CSS };
+export type AriaTrProps = React.HTMLAttributes<HTMLDivElement> &
+  CSSProps &
+  TrRecipeVariants &
+  RowLinkShortcutProps & {
+    /** Content shown in a full-width row below, toggled by a button in a new first cell. */
+    collapsedContent?: ReactNode;
+    /** Accessible name of the expand button. */
+    expandLabel?: string;
+    /** Adds an empty first cell, to line up with rows that have an expand button. */
+    emptyFirstColumn?: boolean;
+    /** Styles the empty first cell as a header, for a row in `AriaThead`. */
+    tableHead?: boolean;
+  };
+
+export const AriaTr = forwardRef<HTMLDivElement, AriaTrProps>(
+  (
+    {
+      collapsedContent,
+      expandLabel = 'Expand row',
+      emptyFirstColumn = false,
+      tableHead = false,
+      href,
+      linkAs,
+      linkCell,
+      linkProps,
+      linkOverlay,
+      interactive,
+      active,
+      className,
+      css,
+      style,
+      children,
+      onClick,
+      onAuxClick,
+      ...props
+    },
+    ref,
+  ) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const contentId = useId();
+    const inlineStyle = useInlineStyle(css, style);
+    const collapsible = !!collapsedContent;
+
+    assertFullColSpanAlone(children, Number(emptyFirstColumn) + Number(collapsible));
+
+    return (
+      <>
+        <div
+          ref={ref}
+          role="row"
+          className={cx(
+            trRecipe({ interactive: interactive ?? (href !== undefined || undefined), active }),
+            ariaTr,
+            rowLinkRow,
+            className,
+          )}
+          data-collapsed={collapsible && !isOpen ? '' : undefined}
+          style={inlineStyle}
+          onClick={(event) => handleRowClick(event, onClick)}
+          onAuxClick={(event) => {
+            onAuxClick?.(event);
+            openRowLink(event);
+          }}
+          {...props}
+        >
+          {emptyFirstColumn &&
+            (tableHead ? (
+              <span role="cell" className={cx(thRecipe(), ariaCell, emptyHeaderCell)} />
+            ) : (
+              <AriaTd />
+            ))}
+          {collapsible && (
+            <AriaTd className={toggleCell} onClick={stopEvent}>
+              <ExpandToggle
+                label={expandLabel}
+                isOpen={isOpen}
+                controls={contentId}
+                onToggle={() => setIsOpen((open) => !open)}
+              />
+            </AriaTd>
+          )}
+          {mapRowLink(
+            children,
+            { href, linkAs, linkCell, linkProps, linkOverlay },
+            AriaTd,
+            RowLink,
+            { row: 'AriaTr', cell: 'AriaTd' },
+          )}
+        </div>
+        {collapsible && (
+          <AriaTr className={collapsedRow} data-open={isOpen ? '' : undefined}>
+            <AriaTd
+              id={contentId}
+              fullColSpan
+              className={collapsedCell}
+              data-closed={isOpen ? undefined : ''}
+            >
+              <div className={collapsedContentClass}>{collapsedContent}</div>
+            </AriaTd>
+          </AriaTr>
+        )}
+      </>
+    );
+  },
+);
+
+AriaTr.displayName = 'AriaTr';

@@ -3,74 +3,61 @@ import tinycolor from 'tinycolor2';
 
 import { darkColors, lightColors } from '@/colors';
 
-import {
-  accordionDarkTheme,
-  accordionLightTheme,
-} from '@/components/Accordion/Accordion.theme.css';
-import { badgeDarkTheme, badgeLightTheme } from '@/components/Badge/Badge.theme.css';
-import { buttonDarkTheme, buttonLightTheme } from '@/components/Button/Button.theme.css';
+import { accordionDarkTheme, accordionLightTheme } from '@/components/Accordion/Accordion.theme';
+import { badgeDarkTheme, badgeLightTheme } from '@/components/Badge/Badge.theme';
+import { buttonDarkTheme, buttonLightTheme } from '@/components/Button/Button.theme';
 import {
   buttonSwitchDarkTheme,
   buttonSwitchLightTheme,
-} from '@/components/ButtonSwitch/ButtonSwitch.theme.css';
-import { cardDarkTheme, cardLightTheme } from '@/components/Card/Card.theme.css';
+} from '@/components/ButtonSwitch/ButtonSwitch.theme';
+import { cardDarkTheme, cardLightTheme } from '@/components/Card/Card.theme';
 import {
   checkboxDarkTheme,
   checkboxLightTheme,
   getCheckboxDarkColors,
   getCheckboxLightColors,
-} from '@/components/Checkbox/Checkbox.theme.css';
-import {
-  codeBlockDarkTheme,
-  codeBlockLightTheme,
-} from '@/components/CodeBlock/CodeBlock.theme.css';
-import { comboboxDarkTheme, comboboxLightTheme } from '@/components/Combobox/Combobox.theme.css';
-import { dialogDarkTheme, dialogLightTheme } from '@/components/Dialog/Dialog.theme.css';
-import { headingDarkTheme, headingLightTheme } from '@/components/Heading/Heading.theme.css';
+} from '@/components/Checkbox/Checkbox.theme';
+import { codeBlockDarkTheme, codeBlockLightTheme } from '@/components/CodeBlock/CodeBlock.theme';
+import { comboboxDarkTheme, comboboxLightTheme } from '@/components/Combobox/Combobox.theme';
+import { dialogDarkTheme, dialogLightTheme } from '@/components/Dialog/Dialog.theme';
+import { headingDarkTheme, headingLightTheme } from '@/components/Heading/Heading.theme';
 import {
   iconButtonDarkTheme,
   iconButtonLightTheme,
-} from '@/components/IconButton/IconButton.theme.css';
-import { inputDarkTheme, inputLightTheme } from '@/components/Input/Input.theme.css';
+} from '@/components/IconButton/IconButton.theme';
+import { inputDarkTheme, inputLightTheme } from '@/components/Input/Input.theme';
 import {
   getLinkDarkColors,
   getLinkLightColors,
   linkDarkTheme,
   linkLightTheme,
-} from '@/components/Link/Link.theme.css';
-import { listDarkTheme, listLightTheme } from '@/components/List/List.theme.css';
+} from '@/components/Link/Link.theme';
+import { listDarkTheme, listLightTheme } from '@/components/List/List.theme';
 import {
   getNavigationDarkColors,
   getNavigationLightColors,
   navigationDarkTheme,
   navigationLightTheme,
-} from '@/components/Navigation/Navigation.theme.css';
-import { panelDarkTheme, panelLightTheme } from '@/components/Panel/Panel.theme.css';
-import {
-  getRadioColors,
-  radioDarkTheme,
-  radioLightTheme,
-} from '@/components/Radio/Radio.theme.css';
+} from '@/components/Navigation/Navigation.theme';
+import { panelDarkTheme, panelLightTheme } from '@/components/Panel/Panel.theme';
+import { getRadioColors, radioDarkTheme, radioLightTheme } from '@/components/Radio/Radio.theme';
 import {
   segmentedControlDarkTheme,
   segmentedControlLightTheme,
-} from '@/components/SegmentedControl/SegmentedControl.theme.css';
-import { selectDarkTheme, selectLightTheme } from '@/components/Select/Select.theme.css';
-import {
-  sidePanelDarkTheme,
-  sidePanelLightTheme,
-} from '@/components/SidePanel/SidePanel.theme.css';
-import { skeletonDarkTheme, skeletonLightTheme } from '@/components/Skeleton/Skeleton.theme.css';
-import { switchDarkTheme, switchLightTheme } from '@/components/Switch/Switch.theme.css';
+} from '@/components/SegmentedControl/SegmentedControl.theme';
+import { selectDarkTheme, selectLightTheme } from '@/components/Select/Select.theme';
+import { sidePanelDarkTheme, sidePanelLightTheme } from '@/components/SidePanel/SidePanel.theme';
+import { skeletonDarkTheme, skeletonLightTheme } from '@/components/Skeleton/Skeleton.theme';
+import { switchDarkTheme, switchLightTheme } from '@/components/Switch/Switch.theme';
 import {
   getTableDarkColors,
   getTableLightColors,
   tableDarkTheme,
   tableLightTheme,
-} from '@/components/Table/Table.theme.css';
-import { textDarkTheme, textLightTheme } from '@/components/Text/Text.theme.css';
-import { textareaDarkTheme, textareaLightTheme } from '@/components/Textarea/Textarea.theme.css';
-import { toastDarkTheme, toastLightTheme } from '@/components/Toast/Toast.theme.css';
+} from '@/components/Table/Table.theme';
+import { textDarkTheme, textLightTheme } from '@/components/Text/Text.theme';
+import { textareaDarkTheme, textareaLightTheme } from '@/components/Textarea/Textarea.theme';
+import { toastDarkTheme, toastLightTheme } from '@/components/Toast/Toast.theme';
 
 import { tokens } from './tokens.css';
 
@@ -231,6 +218,7 @@ function createBaseColors(colors: typeof lightColors | typeof darkColors) {
 // Helper functions to generate button theme colors based on primary color
 function getButtonLightColors(primaryColorName: string) {
   return {
+    buttonPrimaryBg: tokens.colors.primary,
     buttonPrimaryFocusBorder: lightColors[`${primaryColorName}A6`],
     buttonPrimaryFocusBg: tinycolor(lightColors[`${primaryColorName}9`]).lighten(10).toHslString(),
     buttonPrimaryGhostHoverText: lightColors.deepBlue9,
@@ -245,6 +233,7 @@ function getButtonLightColors(primaryColorName: string) {
 
 function getButtonDarkColors(primaryColorName: string) {
   return {
+    buttonPrimaryBg: tokens.colors.primary,
     buttonPrimaryFocusBorder: darkColors[`${primaryColorName}A12`],
     buttonPrimaryFocusBg: tinycolor(darkColors[`${primaryColorName}9`]).lighten(10).toHslString(),
     buttonPrimaryGhostHoverText: tinycolor(darkColors[`${primaryColorName}9`])
@@ -378,21 +367,6 @@ const lightSemanticColors = {
   loContrast: 'white',
   focusOutline: 'hsl(216, 100%, 64%)',
   divider: 'hsl(207, 10%, 82%)',
-  background: '#fcfcfc',
-  foreground: '#1a1a1a',
-  muted: '#f4f4f4',
-  mutedForeground: '#646464',
-  card: '#ffffff',
-  cardForeground: '#1a1a1a',
-  popover: '#ffffff',
-  popoverForeground: '#1a1a1a',
-  border: '#e3e3e3',
-  input: '#e3e3e3',
-  accent: '#60a5fa',
-  accentForeground: '#ffffff',
-  destructive: '#dc2626',
-  destructiveForeground: '#ffffff',
-  ring: '#3b82f6',
   ...badgeLightTheme,
   ...cardLightTheme,
   ...codeBlockLightTheme,
@@ -598,21 +572,6 @@ const darkSemanticColors = {
   loContrast: darkColors.deepBlue2,
   focusOutline: 'hsl(216, 100%, 64%)',
   divider: 'hsl(209, 29%, 19%)',
-  background: '#0a0a0a',
-  foreground: '#ffffff',
-  muted: '#1a1a1a',
-  mutedForeground: '#b4b4b4',
-  card: '#1a1a1a',
-  cardForeground: '#ffffff',
-  popover: '#1a1a1a',
-  popoverForeground: '#ffffff',
-  border: '#3a3a3a',
-  input: '#3a3a3a',
-  accent: '#3b82f6',
-  accentForeground: '#ffffff',
-  destructive: '#dc2626',
-  destructiveForeground: '#ffffff',
-  ring: '#60a5fa',
   ...badgeDarkTheme,
   ...cardDarkTheme,
   ...codeBlockDarkTheme,

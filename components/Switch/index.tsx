@@ -1,3 +1,2 @@
-export * from './Switch';
-export type { SwitchVanillaProps } from './Switch.vanilla';
-export { SwitchVanilla } from './Switch.vanilla';
+export type { SwitchProps } from './Switch';
+export { Switch } from './Switch';

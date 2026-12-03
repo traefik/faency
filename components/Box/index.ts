@@ -1,6 +1,2 @@
-// Stitches version (default)
+export type { BoxProps } from './Box';
 export { Box } from './Box';
-
-// Vanilla Extract version (opt-in)
-export type { BoxVanillaProps } from './Box.vanilla';
-export { BoxVanilla } from './Box.vanilla';

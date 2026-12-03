@@ -1,3 +1,2 @@
-export * from './Label';
-export type { LabelVanillaProps } from './Label.vanilla';
-export { LabelVanilla } from './Label.vanilla';
+export type { LabelProps } from './Label';
+export { Label } from './Label';

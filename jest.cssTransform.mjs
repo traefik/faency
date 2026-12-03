@@ -84,6 +84,24 @@ export default {
   process(sourceText, sourcePath) {
     const normalizedPath = sourcePath.replace(/\\/g, '/');
     const isThemesFile = normalizedPath.includes('/styles/themes.css');
+    const isTokensFile = normalizedPath.includes('/styles/tokens.css');
+
+    if (isTokensFile) {
+      const scales = Array.from(sourceText.matchAll(/^ {2}(\w+): \{/gm), ([, name]) => name);
+      return {
+        code: `
+          // Any token name resolves to var(--<scale>-<name>).
+          const scale = (name) =>
+            new Proxy({}, {
+              get: (target, prop) =>
+                typeof prop === 'string' ? 'var(--' + name + '-' + prop + ')' : undefined,
+            });
+          module.exports = {
+            tokens: Object.fromEntries(${JSON.stringify(scales)}.map((name) => [name, scale(name)])),
+          };
+        `,
+      };
+    }
 
     if (isThemesFile) {
       return {
@@ -134,6 +152,10 @@ export default {
     }
 
     const recipeVariants = readRecipeVariants(sourceText, sourcePath);
+    const vars = Array.from(
+      sourceText.matchAll(/export const (\w+) = createVar\(/g),
+      ([, name]) => name,
+    );
 
     return {
       code: `
@@ -159,10 +181,13 @@ export default {
         );
         const fallbackRecipe = createMockRecipe([]);
 
-        // Other exports become their own name, used as a class.
+        const vars = ${JSON.stringify(vars)};
+
+        // Other exports become their own name, used as a class; variables become var(--<name>).
         module.exports = new Proxy({}, {
           get: (target, prop) => {
             if (typeof prop !== 'string') return target[prop];
+            if (vars.includes(prop)) return 'var(--' + prop + ')';
             if (prop in recipes) return recipes[prop];
             if (prop.toLowerCase().includes('recipe')) return fallbackRecipe;
             return prop;

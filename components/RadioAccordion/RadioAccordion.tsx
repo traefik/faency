@@ -1,89 +1,75 @@
-import type { AccordionSingleProps } from '@radix-ui/react-accordion';
-import React, { ComponentProps } from 'react';
+import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import React from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
+import { cx } from '@/styles/cx';
+
 import {
   AccordionContent,
+  AccordionContentProps,
   AccordionItem,
+  AccordionItemProps,
   AccordionRoot,
-  AccordionTriggerProps,
-  StyledAccordionHeader,
-  StyledAccordionTrigger,
-} from '../Accordion';
-import { INDICATOR_BASE_STYLES, RADIO_BASE_STYLES } from '../Radio';
+  AccordionTriggerBase,
+  AccordionTriggerBaseProps,
+} from '@/components/Accordion/Accordion';
+import { radioIndicator } from '@/components/Radio/Radio.css';
 
-export interface RadioAccordionRootProps
-  extends
-    Omit<AccordionSingleProps, 'type' | 'collapsible'>,
-    Omit<VariantProps<typeof AccordionRoot>, 'type' | 'collapsible'> {
-  css?: CSS; // could not skipped
-}
+import {
+  radioAccordionItem,
+  radioAccordionRadio,
+  radioAccordionTrigger,
+} from './RadioAccordion.css';
 
-export const RadioAccordionRoot: (props: RadioAccordionRootProps) => JSX.Element = (props) => (
-  <AccordionRoot {...props} type="single" collapsible={false} />
-);
+export type RadioAccordionRootProps = Omit<
+  Extract<React.ComponentProps<typeof AccordionRoot>, { type: 'single' }>,
+  'type' | 'collapsible' | 'ref'
+>;
 
-export interface RadioAccordionItemProps
-  extends ComponentProps<typeof AccordionItem>, VariantProps<typeof AccordionItem> {}
+export const RadioAccordionRoot = React.forwardRef<
+  React.ElementRef<typeof AccordionRoot>,
+  RadioAccordionRootProps
+>((props, forwardedRef) => (
+  <AccordionRoot {...props} type="single" collapsible={false} ref={forwardedRef} />
+));
+
+RadioAccordionRoot.displayName = 'RadioAccordionRoot';
+
+export type RadioAccordionItemProps = AccordionItemProps;
+
 export const RadioAccordionItem = React.forwardRef<
   React.ElementRef<typeof AccordionItem>,
   RadioAccordionItemProps
->(({ value, children, ...props }, forwardedRef) => {
-  return (
-    <AccordionItem
-      value={value}
-      ref={forwardedRef}
-      css={{ display: 'inherit', flexDirection: 'column' }}
-      {...props}
-    >
-      {children}
-    </AccordionItem>
-  );
-});
+>(({ className, ...props }, forwardedRef) => (
+  <AccordionItem {...props} className={cx(radioAccordionItem, className)} ref={forwardedRef} />
+));
 
-const StyledRadio = styled('div', RADIO_BASE_STYLES, {
-  width: 18,
-  height: 18,
-  mr: '$2',
-  '[data-state=open] > &': {
-    backgroundColor: '$radioIndicator',
-  },
-});
+RadioAccordionItem.displayName = 'RadioAccordionItem';
 
-const StyledIndicator = styled('div', INDICATOR_BASE_STYLES);
+export type RadioAccordionTriggerProps = AccordionTriggerBaseProps;
 
-const StyledRadioAccordionTrigger = styled(StyledAccordionTrigger, {
-  '@hover': {
-    '&:hover': {
-      [`& ${StyledRadio}`]: {
-        boxShadow: 'inset 0 0 0 1px $colors$radioHoverBorder',
-      },
-    },
-  },
-});
-
-export interface RadioAccordionTriggerProps extends Omit<
-  AccordionTriggerProps,
-  'customIcon' | 'noIcon'
-> {}
 export const RadioAccordionTrigger = React.forwardRef<
-  React.ElementRef<typeof StyledRadioAccordionTrigger>,
+  React.ElementRef<typeof AccordionPrimitive.Trigger>,
   RadioAccordionTriggerProps
->(({ children, headingLevel = 3, ...props }, ref) => {
-  const Heading = headingLevel === 'none' ? 'div' : (`h${headingLevel}` as const);
+>(({ children, className, ...props }, forwardedRef) => (
+  <AccordionTriggerBase
+    {...props}
+    className={cx(radioAccordionTrigger, className)}
+    ref={forwardedRef}
+  >
+    <div className={radioAccordionRadio} aria-hidden>
+      <div className={radioIndicator} />
+    </div>
+    {children}
+  </AccordionTriggerBase>
+));
 
-  return (
-    <StyledAccordionHeader asChild>
-      <Heading>
-        <StyledRadioAccordionTrigger ref={ref} {...props}>
-          <StyledRadio>
-            <StyledIndicator />
-          </StyledRadio>
-          {children}
-        </StyledRadioAccordionTrigger>
-      </Heading>
-    </StyledAccordionHeader>
-  );
-});
+RadioAccordionTrigger.displayName = 'RadioAccordionTrigger';
 
-export const RadioAccordionContent = AccordionContent;
+export type RadioAccordionContentProps = AccordionContentProps;
+
+export const RadioAccordionContent = React.forwardRef<
+  React.ElementRef<typeof AccordionContent>,
+  RadioAccordionContentProps
+>((props, forwardedRef) => <AccordionContent {...props} ref={forwardedRef} />);
+
+RadioAccordionContent.displayName = 'RadioAccordionContent';

@@ -50,6 +50,23 @@ export const sizeVariants = {
   },
 } as const;
 
+// Larger text reads better with tighter lines; sizes up to 4 keep the 1.5 of the base style.
+const readableLineHeight = (size: string) => {
+  if (['5', '6', '7', '8'].includes(size)) return '1.4';
+  if (['9', '10', '11', '12'].includes(size)) return '1.25';
+  return undefined;
+};
+
+/** `sizeVariants` with a line height for running text, for Text and Blockquote. */
+export const readableSizeVariants = Object.fromEntries(
+  Object.entries(sizeVariants).map(([size, style]) => [
+    size,
+    { ...style, lineHeight: readableLineHeight(size) },
+  ]),
+) as {
+  [K in keyof typeof sizeVariants]: (typeof sizeVariants)[K] & { lineHeight?: string };
+};
+
 export const weightVariants = {
   light: {
     fontWeight: tokens.fontWeights.light,

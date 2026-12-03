@@ -2,7 +2,6 @@ import tinycolor from 'tinycolor2';
 
 import { darkColors, lightColors } from '@/colors';
 
-// The Stitches item drew these at `opacity: 0.05` on a pseudo-element; here they are pre-mixed.
 const tint = (color: string) => tinycolor(color).setAlpha(0.05).toHslString();
 
 export const navigationLightTheme = {

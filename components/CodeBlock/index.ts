@@ -32,5 +32,3 @@ export type CodeBlockCopyErrorHandler = (
 
 export type { CodeBlockProps } from './CodeBlock';
 export { CodeBlock } from './CodeBlock';
-export type { CodeBlockVanillaProps } from './CodeBlock.vanilla';
-export { CodeBlockVanilla } from './CodeBlock.vanilla';

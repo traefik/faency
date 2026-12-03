@@ -1,3 +1,2 @@
-export * from './VisuallyHidden';
-export type { VisuallyHiddenVanillaProps } from './VisuallyHidden.vanilla';
-export { VisuallyHiddenVanilla } from './VisuallyHidden.vanilla';
+export type { VisuallyHiddenProps } from './VisuallyHidden';
+export { VisuallyHidden } from './VisuallyHidden';

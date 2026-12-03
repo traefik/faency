@@ -1,19 +1,18 @@
-export * from './AriaTable';
 export type {
-  AriaCaptionVanillaProps,
-  AriaTableSectionVanillaProps,
-  AriaTableVanillaProps,
-  AriaTdVanillaProps,
-  AriaThVanillaProps,
-  AriaTrVanillaProps,
-} from './AriaTable.vanilla';
+  AriaCaptionProps,
+  AriaTableProps,
+  AriaTableSectionProps,
+  AriaTdProps,
+  AriaThProps,
+  AriaTrProps,
+} from './AriaTable';
 export {
-  AriaCaptionVanilla,
-  AriaTableVanilla,
-  AriaTbodyVanilla,
-  AriaTdVanilla,
-  AriaTfootVanilla,
-  AriaTheadVanilla,
-  AriaThVanilla,
-  AriaTrVanilla,
-} from './AriaTable.vanilla';
+  AriaCaption,
+  AriaTable,
+  AriaTbody,
+  AriaTd,
+  AriaTfoot,
+  AriaTh,
+  AriaThead,
+  AriaTr,
+} from './AriaTable';

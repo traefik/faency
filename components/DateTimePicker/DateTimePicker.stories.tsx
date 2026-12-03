@@ -3,32 +3,21 @@ import { Meta, StoryFn } from '@storybook/react-vite';
 import { format } from 'date-fns';
 import React, { useState } from 'react';
 
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
-import { BoxVanilla } from '../Box/Box.vanilla';
+import { Box } from '../Box';
 import { Flex } from '../Flex';
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import { H3Vanilla } from '../Heading';
+import { H3 } from '../Heading';
 import { Label } from '../Label';
-import { Text, TextVanilla } from '../Text';
-import { DateTimePicker, DateTimePickerProps, DateTimePickerVariants } from './DateTimePicker';
-import { DateTimePickerVanilla, DateTimePickerVanillaProps } from './DateTimePicker.vanilla';
+import { Text } from '../Text';
+import { DateTimePicker, DateTimePickerProps } from './DateTimePicker';
 
-const DateTimePickerWrapper = (props: DateTimePickerProps): JSX.Element => (
-  <DateTimePicker {...props} />
-);
+type DateTimePickerStoryArgs = DateTimePickerProps & {
+  calendarMode?: 'fluid' | 'static';
+  minDate?: Date;
+};
 
-const DateTimePickerForStory = modifyVariantsForStory<
-  DateTimePickerVariants,
-  DateTimePickerProps & {
-    calendarMode?: 'fluid' | 'static' | undefined;
-    maxDate?: Date;
-    minDate?: Date;
-  }
->(DateTimePickerWrapper);
-
-const Component: Meta<typeof DateTimePickerForStory> = {
+const Component: Meta<DateTimePickerStoryArgs> = {
   title: 'Components/DateTimePicker',
-  component: DateTimePickerForStory,
+  component: DateTimePicker,
   argTypes: {
     calendarMode: {
       control: 'inline-radio',
@@ -46,18 +35,20 @@ const Component: Meta<typeof DateTimePickerForStory> = {
   },
 };
 
-const DateTimePickerTemplate: StoryFn<typeof DateTimePickerForStory> = (args) => {
+const DateTimePickerTemplate: StoryFn<DateTimePickerStoryArgs> = ({
+  calendarMode,
+  minDate: minDateArg,
+  ...args
+}) => {
   const [selectedDates, setSelectedDates] = useState<Date[]>([]);
-  const [minDate] = useState(() => new Date(args.minDate || Date.now()));
+  const [minDate] = useState(() => new Date(minDateArg || Date.now()));
 
   return (
     <Flex direction="column" gap={3}>
-      <DateTimePickerForStory
+      <DateTimePicker
         {...args}
-        dates={{
-          minDate,
-        }}
-        calendar={{ mode: args.calendarMode, startDay: 1 }}
+        dates={{ minDate }}
+        calendar={{ mode: calendarMode, startDay: 1 }}
         onDatesChange={setSelectedDates}
         selectedDates={selectedDates}
       />
@@ -73,7 +64,7 @@ const DateTimePickerTemplate: StoryFn<typeof DateTimePickerForStory> = (args) =>
   );
 };
 
-export const Base: StoryFn<typeof DateTimePickerForStory> = DateTimePickerTemplate.bind({});
+export const Base: StoryFn<DateTimePickerStoryArgs> = DateTimePickerTemplate.bind({});
 
 Base.args = {
   calendarMode: 'static',
@@ -82,9 +73,7 @@ Base.args = {
   showTimePicker: false,
 };
 
-export const WithDatePresets: StoryFn<typeof DateTimePickerForStory> = DateTimePickerTemplate.bind(
-  {},
-);
+export const WithDatePresets: StoryFn<DateTimePickerStoryArgs> = DateTimePickerTemplate.bind({});
 
 WithDatePresets.args = {
   calendarMode: 'static',
@@ -93,9 +82,7 @@ WithDatePresets.args = {
   showTimePicker: false,
 };
 
-export const WithTimePicker: StoryFn<typeof DateTimePickerForStory> = DateTimePickerTemplate.bind(
-  {},
-);
+export const WithTimePicker: StoryFn<DateTimePickerStoryArgs> = DateTimePickerTemplate.bind({});
 
 WithTimePicker.args = {
   calendarMode: 'static',
@@ -104,108 +91,62 @@ WithTimePicker.args = {
   showTimePicker: true,
 };
 
-const CUSTOM_LABELS = {
-  nextMonth: 'Go to next month',
-  nextYear: 'Go to next year',
-  nextYears: 'Go to next years',
-  previousMonth: 'Go to previous month',
-  previousYear: 'Go to previous year',
-  previousYears: 'Go to previous years',
-};
-
-type ComparisonProps = Pick<
-  DateTimePickerVanillaProps,
-  'labels' | 'showDatePresets' | 'showTimePicker'
->;
-
-const COMPARISON_STATES: { label: string; props: ComparisonProps }[] = [
-  { label: 'Base', props: {} },
-  { label: 'With date presets', props: { showDatePresets: true } },
-  { label: 'With time picker and presets', props: { showTimePicker: true, showDatePresets: true } },
-  { label: 'Custom labels (arrow buttons)', props: { labels: CUSTOM_LABELS } },
-];
-
-const LABEL_WIDTH = 180;
-const COLUMN_WIDTH = 400;
-
-const SelectedDates = ({ dates }: { dates: Date[] }): JSX.Element => (
-  <TextVanilla size="2" variant="subtle" css={{ marginTop: '16px' }}>
+const SelectedDates = ({ dates }: { dates: Date[] }) => (
+  <Text size={2} variant="subtle" css={{ marginTop: '16px' }}>
     Selected: {dates.length ? dates.map((d) => format(d, 'yyyy-MM-dd HH:mm')).join(', ') : 'none'}
-  </TextVanilla>
+  </Text>
 );
 
-const ComparisonRow = ({ label, props }: (typeof COMPARISON_STATES)[number]): JSX.Element => {
-  const [stitchesDates, setStitchesDates] = useState<Date[]>([]);
-  const [vanillaDates, setVanillaDates] = useState<Date[]>([]);
+export const CustomLabels: StoryFn = () => {
+  const [dates, setDates] = useState<Date[]>([]);
 
   return (
-    <FlexVanilla gap={4} align="start">
-      <TextVanilla variant="subtle" css={{ width: LABEL_WIDTH }}>
-        {label}
-      </TextVanilla>
-      <BoxVanilla css={{ width: COLUMN_WIDTH }}>
-        <DateTimePicker
-          {...props}
-          calendar={{ startDay: 1 }}
-          onDatesChange={setStitchesDates}
-          selectedDates={stitchesDates}
-        />
-        <SelectedDates dates={stitchesDates} />
-      </BoxVanilla>
-      <BoxVanilla css={{ width: COLUMN_WIDTH }}>
-        <DateTimePickerVanilla
-          {...props}
-          calendar={{ startDay: 1 }}
-          onDatesChange={setVanillaDates}
-          selectedDates={vanillaDates}
-        />
-        <SelectedDates dates={vanillaDates} />
-      </BoxVanilla>
-    </FlexVanilla>
+    <Box css={{ width: 400 }}>
+      <DateTimePicker
+        labels={{
+          nextMonth: 'Go to next month',
+          nextYear: 'Go to next year',
+          nextYears: 'Go to next years',
+          previousMonth: 'Go to previous month',
+          previousYear: 'Go to previous year',
+          previousYears: 'Go to previous years',
+        }}
+        calendar={{ startDay: 1 }}
+        onDatesChange={setDates}
+        selectedDates={dates}
+      />
+      <SelectedDates dates={dates} />
+    </Box>
   );
 };
-
-export const Comparison: StoryFn = () => (
-  <FlexVanilla direction="column" gap={6}>
-    <FlexVanilla gap={4}>
-      <BoxVanilla css={{ width: LABEL_WIDTH }} />
-      <H3Vanilla css={{ width: COLUMN_WIDTH }}>Stitches</H3Vanilla>
-      <H3Vanilla css={{ width: COLUMN_WIDTH }}>Vanilla Extract</H3Vanilla>
-    </FlexVanilla>
-    {COMPARISON_STATES.map((state) => (
-      <ComparisonRow key={state.label} {...state} />
-    ))}
-  </FlexVanilla>
-);
 
 const ModeExample = ({
   mode,
 }: {
-  mode: NonNullable<NonNullable<DateTimePickerVanillaProps['dates']>['mode']>;
-}): JSX.Element => {
+  mode: NonNullable<NonNullable<DateTimePickerProps['dates']>['mode']>;
+}) => {
   const [dates, setDates] = useState<Date[]>([]);
 
   return (
-    <BoxVanilla css={{ width: COLUMN_WIDTH }}>
-      <H3Vanilla css={{ marginBottom: '16px' }}>{mode}</H3Vanilla>
-      <DateTimePickerVanilla
+    <Box css={{ width: 400 }}>
+      <H3 css={{ marginBottom: '16px' }}>{mode}</H3>
+      <DateTimePicker
         calendar={{ startDay: 1 }}
         dates={{ mode }}
         onDatesChange={setDates}
         selectedDates={dates}
       />
       <SelectedDates dates={dates} />
-    </BoxVanilla>
+    </Box>
   );
 };
 
-/** `dates.mode` is supported by the Vanilla Extract version only. */
-export const VanillaSelectionModes: StoryFn = () => (
-  <FlexVanilla gap={6} wrap="wrap">
+export const SelectionModes: StoryFn = () => (
+  <Flex gap={6} wrap="wrap">
     <ModeExample mode="single" />
     <ModeExample mode="multiple" />
     <ModeExample mode="range" />
-  </FlexVanilla>
+  </Flex>
 );
 
 export default Component;

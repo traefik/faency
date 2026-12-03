@@ -1,118 +1,52 @@
-import { styled } from '../../stitches.config';
+import React, { ElementType } from 'react';
 
-export const Flex = styled('div', {
-  boxSizing: 'border-box',
-  display: 'flex',
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { splitVariants } from '@/styles/recipeVariants';
+import type {
+  FlexAlignSimplified,
+  FlexDirection,
+  FlexJustifySimplified,
+  Gap,
+} from '@/styles/types';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-  variants: {
-    direction: {
-      row: {
-        flexDirection: 'row',
-      },
-      column: {
-        flexDirection: 'column',
-      },
-      rowReverse: {
-        flexDirection: 'row-reverse',
-      },
-      columnReverse: {
-        flexDirection: 'column-reverse',
-      },
-    },
-    align: {
-      start: {
-        alignItems: 'flex-start',
-      },
-      center: {
-        alignItems: 'center',
-      },
-      end: {
-        alignItems: 'flex-end',
-      },
-      stretch: {
-        alignItems: 'stretch',
-      },
-      baseline: {
-        alignItems: 'baseline',
-      },
-      ['space-evenly']: {
-        alignItems: 'space-evenly',
-      },
-      ['space-between']: {
-        alignItems: 'space-between',
-      },
-      ['space-around']: {
-        alignItems: 'space-around',
-      },
-    },
-    justify: {
-      start: {
-        justifyContent: 'flex-start',
-      },
-      center: {
-        justifyContent: 'center',
-      },
-      end: {
-        justifyContent: 'flex-end',
-      },
-      between: {
-        justifyContent: 'space-between',
-      },
-      ['space-evenly']: {
-        justifyContent: 'space-evenly',
-      },
-      ['space-between']: {
-        justifyContent: 'space-between',
-      },
-      ['space-around']: {
-        justifyContent: 'space-around',
-      },
-    },
-    wrap: {
-      noWrap: {
-        flexWrap: 'nowrap',
-      },
-      wrap: {
-        flexWrap: 'wrap',
-      },
-      wrapReverse: {
-        flexWrap: 'wrap-reverse',
-      },
-    },
-    gap: {
-      1: {
-        gap: '$1',
-      },
-      2: {
-        gap: '$2',
-      },
-      3: {
-        gap: '$3',
-      },
-      4: {
-        gap: '$4',
-      },
-      5: {
-        gap: '$5',
-      },
-      6: {
-        gap: '$6',
-      },
-      7: {
-        gap: '$7',
-      },
-      8: {
-        gap: '$8',
-      },
-      9: {
-        gap: '$9',
-      },
-    },
+import { flexRecipe } from './Flex.css';
+
+interface FlexOwnProps extends CSSProps {
+  direction?: FlexDirection;
+  align?: FlexAlignSimplified;
+  justify?: FlexJustifySimplified;
+  wrap?: 'wrap' | 'noWrap' | 'wrapReverse';
+  gap?: Gap;
+}
+
+export type FlexProps<C extends ElementType = 'div'> = PolymorphicComponentProps<C, FlexOwnProps>;
+type FlexComponent = PolymorphicComponent<'div', FlexOwnProps>;
+
+export const FlexComponent = React.forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, ...rest }: FlexProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'div';
+    const [variants, props] = splitVariants(flexRecipe, rest);
+
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = flexRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
   },
-  defaultVariants: {
-    direction: 'row',
-    align: 'stretch',
-    justify: 'start',
-    wrap: 'noWrap',
-  },
-});
+);
+
+FlexComponent.displayName = 'Flex';
+
+export const Flex = FlexComponent as FlexComponent;

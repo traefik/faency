@@ -1,28 +1,22 @@
 import React from 'react';
 
-import { CSS } from '../../stitches.config';
-import { Box } from '../Box';
-import { Label } from '../Label';
-import { Text } from '../Text';
-import { VisuallyHidden } from '../VisuallyHidden';
+import { CSSProps } from '@/styles/cssProps';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+
+import { Box } from '@/components/Box';
+import { Label } from '@/components/Label';
+import { Text } from '@/components/Text';
+import { VisuallyHidden } from '@/components/VisuallyHidden';
+
+import { endLabelRow, startControl, startLabel, startRow } from './Field.css';
 import { FieldBaseProps, FieldContext, useAnnouncedError, useFieldRoot } from './FieldContext';
 
-export type FieldProps = FieldBaseProps & { css?: CSS };
+export type FieldProps = FieldBaseProps & { css?: CSSProps['css'] };
 
 const MESSAGE_CSS = { display: 'block', m: 0, mt: '$1', lineHeight: 1.4 };
 // The tall line of a label makes room for a control right under it. Before a hint or beside a control, it is a gap.
 const COMPACT_LABEL_CSS = { lineHeight: 1.4 };
 const HINT_ABOVE_CONTROL_CSS = { ...MESSAGE_CSS, mb: '$2' };
-
-const START_ROW_CSS = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'baseline',
-  columnGap: '$5',
-  rowGap: '$2',
-};
-const START_LABEL_CSS = { flex: '1 1 0', minWidth: '10rem' };
-const START_CONTROL_CSS = { flex: '2 1 0', minWidth: '16rem' };
 
 /**
  * Gives a label, a hint, a description and an error to the one form control inside it.
@@ -58,6 +52,7 @@ export const Field = ({
     hasError ? ids.errorId : undefined,
     ids.labelId,
   );
+  const rootStyle = useInlineStyle(css);
 
   const labelNode = React.useMemo(() => {
     if (!hasLabel || !ids.labelId) {
@@ -107,33 +102,27 @@ export const Field = ({
 
   return (
     <FieldContext.Provider value={context}>
-      <Box
-        css={labelPosition === 'start' ? { ...START_ROW_CSS, ...css } : css}
+      <div
+        className={labelPosition === 'start' ? startRow : undefined}
+        style={rootStyle}
         onFocus={onFocus}
         onBlur={onBlur}
         {...groupProps}
       >
         {labelPosition === 'start' ? (
           <>
-            <Box css={START_LABEL_CSS}>
+            <Box className={startLabel}>
               {labelNode}
               {hintNode}
             </Box>
-            <Box css={START_CONTROL_CSS}>
+            <Box className={startControl}>
               {children}
               {messages}
             </Box>
           </>
         ) : labelPosition === 'end' ? (
           <>
-            <Box
-              css={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '$2',
-                '& > [role="switch"]': { m: 0 },
-              }}
-            >
+            <Box className={endLabelRow}>
               {children}
               {labelNode}
             </Box>
@@ -149,7 +138,7 @@ export const Field = ({
           </>
         )}
         {announceError && <VisuallyHidden aria-live="polite">{announcedError}</VisuallyHidden>}
-      </Box>
+      </div>
     </FieldContext.Provider>
   );
 };

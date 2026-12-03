@@ -6,11 +6,12 @@ import {
 } from '@radix-ui/react-icons';
 import React from 'react';
 
-import { styled } from '../../stitches.config';
-import { Field } from '../Field/Field';
-import { FieldLabelProps, useFieldContext } from '../Field/FieldContext';
-import { Input, InputHandle, InputProps, InputVariants } from '../Input';
-import { Tooltip } from '../Tooltip';
+import { Field } from '@/components/Field/Field';
+import { FieldLabelProps, useFieldContext } from '@/components/Field/FieldContext';
+import { Input, InputHandle, InputProps } from '@/components/Input';
+import { Tooltip } from '@/components/Tooltip/Tooltip';
+
+import { adornmentButton, adornmentGroup, invalidIcon } from './TextField.css';
 
 // TYPES
 export interface TextFieldLabelProps {
@@ -18,6 +19,7 @@ export interface TextFieldLabelProps {
   htmlFor?: string;
   id?: string;
 }
+
 export type TextFieldProps = InputProps & {
   type?: string;
   clearable?: boolean;
@@ -26,43 +28,6 @@ export type TextFieldProps = InputProps & {
   error?: React.ReactNode;
   announceError?: boolean;
 };
-
-export type TextFieldVariants = InputVariants;
-
-// COMPONENTS
-const AdornmentGroup = styled('div', {
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-});
-
-const StyledExclamationTriangleIcon = styled(ExclamationTriangleIcon, {
-  '& + *': {
-    marginLeft: '$1',
-  },
-});
-
-const AdornmentButton = styled('button', {
-  appearance: 'none',
-  background: 'none',
-  border: 'none',
-  padding: 0,
-  font: 'inherit',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  borderRadius: '$1',
-  color: 'inherit',
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-    },
-  },
-  '&:focus-visible': {
-    outline: '2px solid $inputFocusBorder',
-    outlineOffset: '1px',
-  },
-});
 
 export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFieldProps>(
   (
@@ -134,8 +99,6 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
       setInnerType((prevInnerType) => (prevInnerType === 'password' ? undefined : 'password'));
     }, [setInnerType]);
 
-    const EndAdornmentWrapper = hasAdornmentGroup ? AdornmentGroup : React.Fragment;
-
     const PasswordVisibilityToggleIcon = isPasswordVisible ? EyeClosedIcon : EyeOpenIcon;
 
     const passwordAction = React.useMemo(
@@ -143,34 +106,43 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
       [isPasswordVisible],
     );
 
+    const adornments = (
+      <>
+        {invalid && <ExclamationTriangleIcon className={invalidIcon} aria-hidden />}
+        {isPasswordType && (
+          <Tooltip content={passwordAction}>
+            <button
+              type="button"
+              className={adornmentButton}
+              aria-label={passwordAction}
+              onClick={togglePasswordVisibility}
+            >
+              <PasswordVisibilityToggleIcon aria-hidden />
+            </button>
+          </Tooltip>
+        )}
+        {clearable && !clearDisabled && (
+          <Tooltip content="Clear">
+            <button
+              type="button"
+              className={adornmentButton}
+              aria-label="Clear"
+              onClick={handleClear}
+            >
+              <CrossCircledIcon aria-hidden />
+            </button>
+          </Tooltip>
+        )}
+      </>
+    );
+
     const input = (
       <Input
         id={id}
         ref={inputRef}
         endAdornment={
-          hasInnerAdornment && (
-            <EndAdornmentWrapper>
-              {invalid && <StyledExclamationTriangleIcon aria-hidden />}
-              {isPasswordType && (
-                <Tooltip content={passwordAction}>
-                  <AdornmentButton
-                    type="button"
-                    aria-label={passwordAction}
-                    onClick={togglePasswordVisibility}
-                  >
-                    <PasswordVisibilityToggleIcon aria-hidden />
-                  </AdornmentButton>
-                </Tooltip>
-              )}
-              {clearable && !clearDisabled && (
-                <Tooltip content="Clear">
-                  <AdornmentButton type="button" aria-label="Clear" onClick={handleClear}>
-                    <CrossCircledIcon aria-hidden />
-                  </AdornmentButton>
-                </Tooltip>
-              )}
-            </EndAdornmentWrapper>
-          )
+          hasInnerAdornment &&
+          (hasAdornmentGroup ? <div className={adornmentGroup}>{adornments}</div> : adornments)
         }
         state={state}
         type={typeOrInnerType}
@@ -189,10 +161,12 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
         announceError={announceError}
         invalid={state === 'invalid'}
         disabled={disabled}
-        css={css}
+        css={{ boxSizing: 'border-box', ...css }}
       >
         {input}
       </Field>
     );
   },
 );
+
+TextField.displayName = 'TextField';

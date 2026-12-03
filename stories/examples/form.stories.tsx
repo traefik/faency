@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { Link } from '../../components/Link';
-import { Button, Card, Checkbox, Flex, H1, Label, TextField } from '../../index';
+import { Button, Card, Checkbox, Flex, H1, Label, Link, TextField } from '../../index';
 
 export const Form = () => (
   <Flex css={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>

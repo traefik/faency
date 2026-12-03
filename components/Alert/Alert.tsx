@@ -1,40 +1,33 @@
-import { styled, VariantProps } from '../../stitches.config';
-import { Card } from '../Card';
+import { ElementType, forwardRef } from 'react';
 
-export const Alert = styled(Card, {
-  variants: {
-    variant: {
-      gray: {
-        '&::before': {
-          boxShadow: 'inset 0 0 0 1px $colors$slate9',
-        },
-      },
-      info: {
-        '&::before': {
-          boxShadow: 'inset 0 0 0 1px $colors$blue9',
-        },
-      },
-      success: {
-        '&::before': {
-          boxShadow: 'inset 0 0 0 1px $colors$green9',
-        },
-      },
-      warning: {
-        '&::before': {
-          boxShadow: 'inset 0 0 0 1px $colors$orange9',
-        },
-      },
-      error: {
-        '&::before': {
-          boxShadow: 'inset 0 0 0 1px $colors$red9',
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    variant: 'gray',
-  },
-});
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
 
-export type AlertVariants = VariantProps<typeof Alert>;
-export type AlertProps = AlertVariants & NonNullable<unknown>;
+import { Card, CardProps } from '@/components/Card/Card';
+
+import { alertRecipe } from './Alert.css';
+
+type AlertOwnProps = Pick<CardProps, 'elevation' | 'active' | 'interactive'> &
+  RecipeVariantProps<typeof alertRecipe> &
+  CSSProps;
+
+export type AlertProps<C extends ElementType = 'div'> = PolymorphicComponentProps<C, AlertOwnProps>;
+
+const AlertComponentImpl = forwardRef(
+  // Not generic: TS can't match a generic `as` against Card's; the export cast types `as`.
+  ({ className, ...rest }: AlertProps<ElementType>, ref?: PolymorphicRef<ElementType>) => {
+    const [variants, props] = splitVariants(alertRecipe, rest);
+
+    return <Card ref={ref} className={cx(alertRecipe(variants), className)} {...props} />;
+  },
+);
+
+AlertComponentImpl.displayName = 'Alert';
+
+export const Alert = AlertComponentImpl as PolymorphicComponent<'div', AlertOwnProps>;

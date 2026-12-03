@@ -1,15 +1,9 @@
-export * from './Accordion';
 export type {
-  AccordionContentVanillaProps,
+  AccordionContentProps,
   AccordionHeadingLevel,
-  AccordionItemVanillaProps,
-  AccordionRootVanillaProps,
-  AccordionTriggerVanillaProps,
-  AccordionVanillaSize,
-} from './Accordion.vanilla';
-export {
-  AccordionContentVanilla,
-  AccordionItemVanilla,
-  AccordionRootVanilla,
-  AccordionTriggerVanilla,
-} from './Accordion.vanilla';
+  AccordionItemProps,
+  AccordionRootProps,
+  AccordionSize,
+  AccordionTriggerProps,
+} from './Accordion';
+export { AccordionContent, AccordionItem, AccordionRoot, AccordionTrigger } from './Accordion';

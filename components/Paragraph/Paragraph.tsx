@@ -1,44 +1,46 @@
-import React from 'react';
+import { ElementType, forwardRef } from 'react';
 
-import { CSS, VariantProps } from '../../stitches.config';
-import { deepMerge } from '../../utils/deepMerge';
-import { Text } from '../Text';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-const DEFAULT_TAG = 'p';
+import { paragraphRecipe } from './Paragraph.css';
 
-type TextSizeVariants = Pick<VariantProps<typeof Text>, 'size'>;
+type ParagraphRecipeVariants = RecipeVariantProps<typeof paragraphRecipe>;
 
-type ParagraphSizeVariants = '1' | '2';
-type ParagraphVariants = { size?: ParagraphSizeVariants } & Omit<VariantProps<typeof Text>, 'size'>;
-type ParagraphProps = React.ComponentProps<typeof DEFAULT_TAG> &
-  ParagraphVariants & { css?: CSS; as?: any };
+interface ParagraphOwnProps extends ParagraphRecipeVariants, CSSProps {}
 
-export const Paragraph = React.forwardRef<React.ElementRef<typeof DEFAULT_TAG>, ParagraphProps>(
-  (props, forwardedRef) => {
-    // '2' here is the default Paragraph size variant
-    const { size = '1', ...textProps } = props;
+export type ParagraphProps<C extends ElementType = 'p'> = PolymorphicComponentProps<
+  C,
+  ParagraphOwnProps
+>;
 
-    // This is the mapping of Paragraph Variants to Text variants
-    const textSize: Record<ParagraphSizeVariants, TextSizeVariants['size']> = {
-      1: { '@initial': '3', '@bp2': '4' },
-      2: { '@initial': '5', '@bp2': '6' },
-    };
+type ParagraphComponent = PolymorphicComponent<'p', ParagraphOwnProps>;
 
-    // This is the mapping of Paragraph Variants to Text css
-    const textCss: Record<ParagraphSizeVariants, CSS> = {
-      1: { lineHeight: '25px', '@bp2': { lineHeight: '27px' } },
-      2: { color: '$slate11', lineHeight: '27px', '@bp2': { lineHeight: '30px' } },
-    };
+const ParagraphComponentImpl = forwardRef(
+  <C extends ElementType = 'p'>(
+    { as, className, css, style, ...rest }: ParagraphProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'p';
+    const [variants, props] = splitVariants(paragraphRecipe, rest);
+
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = paragraphRecipe(variants);
+
     return (
-      <Text
-        as={DEFAULT_TAG}
-        {...textProps}
-        ref={forwardedRef}
-        size={textSize[size]}
-        css={{
-          ...deepMerge(textCss[size], props.css),
-        }}
-      />
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
     );
   },
 );
+
+ParagraphComponentImpl.displayName = 'Paragraph';
+
+export const Paragraph = ParagraphComponentImpl as ParagraphComponent;

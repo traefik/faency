@@ -1,13 +1,2 @@
-export * from './Tabs';
-export type {
-  TabsContainerVanillaProps,
-  TabsContentVanillaProps,
-  TabsListVanillaProps,
-  TabsTriggerVanillaProps,
-} from './Tabs.vanilla';
-export {
-  TabsContainerVanilla,
-  TabsContentVanilla,
-  TabsListVanilla,
-  TabsTriggerVanilla,
-} from './Tabs.vanilla';
+export type { TabsContainerProps, TabsContentProps, TabsListProps, TabsTriggerProps } from './Tabs';
+export { TabsContainer, TabsContent, TabsList, TabsTrigger } from './Tabs';

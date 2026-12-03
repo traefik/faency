@@ -1,18 +1,45 @@
-import * as LabelPrimitive from '@radix-ui/react-label';
+import { ElementType, forwardRef } from 'react';
 
-import { styled } from '../../stitches.config';
-import { Text } from '../Text';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const Label = styled(LabelPrimitive.Root, Text, {
-  display: 'inline-block',
-  verticalAlign: 'middle',
-  cursor: 'default',
-  fontWeight: '$medium',
-  lineHeight: 2.18,
+import { labelRecipe } from './Label.css';
 
-  defaultVariants: {
-    size: '0',
-    variant: 'subtle',
-    transform: 'capitalize',
+type LabelRecipeVariants = RecipeVariantProps<typeof labelRecipe>;
+
+interface LabelOwnProps extends LabelRecipeVariants, CSSProps {}
+
+export type LabelProps<C extends ElementType = 'label'> = PolymorphicComponentProps<
+  C,
+  LabelOwnProps
+>;
+
+type LabelComponent = PolymorphicComponent<'label', LabelOwnProps>;
+
+const LabelComponentImpl = forwardRef(
+  <C extends ElementType = 'label'>(
+    { as, className, css, style, ...rest }: LabelProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'label';
+    const [variants, props] = splitVariants(labelRecipe, rest);
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = labelRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
   },
-});
+);
+
+LabelComponentImpl.displayName = 'Label';
+
+export const Label = LabelComponentImpl as LabelComponent;

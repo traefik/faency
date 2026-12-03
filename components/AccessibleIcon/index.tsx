@@ -1,2 +1,1 @@
-export * from './AccessibleIcon';
-export { AccessibleIconVanilla } from './AccessibleIcon.vanilla';
+export { AccessibleIcon } from './AccessibleIcon';

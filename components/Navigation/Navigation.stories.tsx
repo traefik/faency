@@ -8,25 +8,14 @@ import {
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React, { useState } from 'react';
 
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
-import { Badge, BadgeVanilla } from '../Badge';
-import { BoxVanilla } from '../Box';
-import { FlexVanilla } from '../Flex';
-import { H3Vanilla } from '../Heading';
+import { Badge } from '../Badge';
 import { Text } from '../Text';
 import {
   NavigationContainer,
   NavigationDrawer,
-  NavigationDrawerProps,
-  NavigationDrawerVariants,
   NavigationItem,
+  NavigationLink,
 } from './Navigation';
-import {
-  NavigationContainerVanilla,
-  NavigationDrawerVanilla,
-  NavigationItemVanilla,
-  NavigationLinkVanilla,
-} from './Navigation.vanilla';
 
 const Component: Meta<typeof NavigationDrawer> = {
   title: 'Components/Navigation',
@@ -41,14 +30,6 @@ const Component: Meta<typeof NavigationDrawer> = {
   },
 };
 
-const BaseNavigationDrawer = (props: NavigationDrawerProps): JSX.Element => (
-  <NavigationDrawer {...props} />
-);
-const NavigationDrawerForStory = modifyVariantsForStory<
-  NavigationDrawerVariants,
-  NavigationDrawerProps
->(BaseNavigationDrawer);
-
 const useNavigationSample = (initialRoute = '/') => {
   const [currentRoute, setCurrentRoute] = useState(initialRoute);
   const navigateTo = (route: string) => setCurrentRoute(route);
@@ -60,27 +41,34 @@ const useNavigationSample = (initialRoute = '/') => {
   return { navigationHandlerProps };
 };
 
-const Template: StoryFn<typeof NavigationDrawerForStory> = (args) => {
+const badgeCss = {
+  height: '$3',
+  borderRadius: '$pill',
+  fontSize: '$0',
+  color: '$hiContrast',
+};
+
+const Template: StoryFn<typeof NavigationDrawer> = (args) => {
   const { navigationHandlerProps } = useNavigationSample();
 
   return (
-    <NavigationDrawerForStory {...args}>
+    <NavigationDrawer {...args}>
       <NavigationItem {...navigationHandlerProps('/')}>Dashboard</NavigationItem>
       <NavigationItem {...navigationHandlerProps('/profile')}>Profile</NavigationItem>
       <NavigationItem {...navigationHandlerProps('/settings')}>Settings</NavigationItem>
       <NavigationItem {...navigationHandlerProps('/help')}>Help</NavigationItem>
-    </NavigationDrawerForStory>
+    </NavigationDrawer>
   );
 };
 
-export const Basic: StoryFn<typeof NavigationDrawerForStory> = Template.bind({});
+export const Basic: StoryFn<typeof NavigationDrawer> = Template.bind({});
 
 Basic.args = {
   elevation: 1,
   fullWidth: false,
 };
 
-const AdornmentsTemplate: StoryFn<typeof NavigationDrawerForStory> = (args) => {
+const AdornmentsTemplate: StoryFn<typeof NavigationDrawer> = (args) => {
   const { navigationHandlerProps } = useNavigationSample();
 
   return (
@@ -94,38 +82,27 @@ const AdornmentsTemplate: StoryFn<typeof NavigationDrawerForStory> = (args) => {
       <NavigationItem
         {...navigationHandlerProps('/settings')}
         startAdornment={<GearIcon />}
-        endAdornment={
-          <Badge
-            css={{
-              height: '$3',
-              borderRadius: '$pill',
-              fontSize: '$0',
-              color: '$hiContrast',
-            }}
-          >
-            99+
-          </Badge>
-        }
+        endAdornment={<Badge css={badgeCss}>99+</Badge>}
       >
         Settings
       </NavigationItem>
-      <NavigationItem
-        {...navigationHandlerProps('/help')}
-        startAdornment={<QuestionMarkCircledIcon />}
-      >
-        Help
-      </NavigationItem>
+      <NavigationContainer>
+        <NavigationLink href="#help" startAdornment={<QuestionMarkCircledIcon />}>
+          Help (link)
+        </NavigationLink>
+      </NavigationContainer>
     </NavigationDrawer>
   );
 };
 
-export const Adornments: StoryFn<typeof NavigationDrawerForStory> = AdornmentsTemplate.bind({});
+export const Adornments: StoryFn<typeof NavigationDrawer> = AdornmentsTemplate.bind({});
 
 Adornments.args = {
   elevation: 1,
+  fullWidth: false,
 };
 
-const MultipleSectionsTemplate: StoryFn<typeof NavigationDrawerForStory> = (args) => {
+const MultipleSectionsTemplate: StoryFn<typeof NavigationDrawer> = (args) => {
   const { navigationHandlerProps } = useNavigationSample();
 
   return (
@@ -168,97 +145,10 @@ const MultipleSectionsTemplate: StoryFn<typeof NavigationDrawerForStory> = (args
   );
 };
 
-export const MultiSection: StoryFn<typeof NavigationDrawerForStory> = MultipleSectionsTemplate.bind(
-  {},
-);
+export const MultiSection: StoryFn<typeof NavigationDrawer> = MultipleSectionsTemplate.bind({});
 
 MultiSection.args = {
   elevation: 1,
 };
-
-const badgeCss = {
-  height: '$3',
-  borderRadius: '$pill',
-  fontSize: '$0',
-  color: '$hiContrast',
-};
-
-const StitchesSample = ({ fullWidth }: { fullWidth?: boolean }) => {
-  const { navigationHandlerProps } = useNavigationSample();
-
-  return (
-    <NavigationDrawer fullWidth={fullWidth}>
-      <NavigationItem {...navigationHandlerProps('/')} startAdornment={<DashboardIcon />}>
-        Dashboard
-      </NavigationItem>
-      <NavigationItem {...navigationHandlerProps('/profile')} startAdornment={<PersonIcon />}>
-        Profile
-      </NavigationItem>
-      <NavigationItem
-        {...navigationHandlerProps('/settings')}
-        startAdornment={<GearIcon />}
-        endAdornment={<Badge css={badgeCss}>99+</Badge>}
-      >
-        Settings
-      </NavigationItem>
-      <NavigationContainer>
-        <NavigationItem as="a" href="#help" startAdornment={<QuestionMarkCircledIcon />}>
-          Help (link)
-        </NavigationItem>
-      </NavigationContainer>
-    </NavigationDrawer>
-  );
-};
-
-const VanillaSample = ({ fullWidth }: { fullWidth?: boolean }) => {
-  const { navigationHandlerProps } = useNavigationSample();
-
-  return (
-    <NavigationDrawerVanilla fullWidth={fullWidth}>
-      <NavigationItemVanilla {...navigationHandlerProps('/')} startAdornment={<DashboardIcon />}>
-        Dashboard
-      </NavigationItemVanilla>
-      <NavigationItemVanilla
-        {...navigationHandlerProps('/profile')}
-        startAdornment={<PersonIcon />}
-      >
-        Profile
-      </NavigationItemVanilla>
-      <NavigationItemVanilla
-        {...navigationHandlerProps('/settings')}
-        startAdornment={<GearIcon />}
-        endAdornment={<BadgeVanilla css={badgeCss}>99+</BadgeVanilla>}
-      >
-        Settings
-      </NavigationItemVanilla>
-      <NavigationContainerVanilla>
-        <NavigationLinkVanilla href="#help" startAdornment={<QuestionMarkCircledIcon />}>
-          Help (link)
-        </NavigationLinkVanilla>
-      </NavigationContainerVanilla>
-    </NavigationDrawerVanilla>
-  );
-};
-
-export const Comparison: StoryFn = () => (
-  <FlexVanilla direction="column" gap={6}>
-    {[false, true].map((fullWidth) => (
-      <FlexVanilla key={String(fullWidth)} gap={6}>
-        <BoxVanilla css={{ width: 260 }}>
-          <H3Vanilla css={{ marginBottom: '16px' }}>
-            Stitches Version{fullWidth ? ' (fullWidth)' : ''}
-          </H3Vanilla>
-          <StitchesSample fullWidth={fullWidth} />
-        </BoxVanilla>
-        <BoxVanilla css={{ width: 260 }}>
-          <H3Vanilla css={{ marginBottom: '16px' }}>
-            Vanilla Extract Version{fullWidth ? ' (fullWidth)' : ''}
-          </H3Vanilla>
-          <VanillaSample fullWidth={fullWidth} />
-        </BoxVanilla>
-      </FlexVanilla>
-    ))}
-  </FlexVanilla>
-);
 
 export default Component;

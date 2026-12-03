@@ -1,3 +1,2 @@
-export * from './Skeleton';
-export type { SkeletonVanillaProps } from './Skeleton.vanilla';
-export { SkeletonVanilla } from './Skeleton.vanilla';
+export type { SkeletonProps } from './Skeleton';
+export { Skeleton } from './Skeleton';

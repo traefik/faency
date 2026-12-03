@@ -1,245 +1,215 @@
-import { ChevronRightIcon } from '@radix-ui/react-icons';
-import React, {
-  ComponentProps,
-  ElementRef,
-  forwardRef,
-  ReactNode,
-  useId,
-  useMemo,
-  useState,
-} from 'react';
+import React, { forwardRef, ReactNode, useId, useState } from 'react';
 
-import { styled, VariantProps } from '../../stitches.config';
-import { Box } from '../Box';
-import { elevationVariants } from '../Elevation';
-import { Flex } from '../Flex';
-import { Label } from '../Label';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+
+import { RowLink } from '@/components/RowLink/RowLink';
+import { rowLinkRow, rowLinkTable } from '@/components/RowLink/RowLink.css';
 import {
   handleRowClick,
+  mapRowLink,
   openRowLink,
-  ROW_LINK_CONTROL_Z_INDEX,
-  rowLinkRowStyles,
   RowLinkShortcutProps,
-  rowLinkTableStyles,
-  withRowLink,
-} from '../RowLink';
-import { Text } from '../Text';
-import { ExpandButton } from './ExpandButton';
+} from '@/components/RowLink/RowLink.utils';
 
-export const Caption = styled('caption', Text, {
-  display: 'table-caption',
-  textAlign: 'start',
-  fontVariantNumeric: 'proportional-nums',
-  fontWeight: '$medium',
-  lineHeight: '1.25',
-});
+import { ExpandToggle, stopEvent } from './ExpandToggle';
+import { ARIA_SORT, SortButton } from './SortButton';
+import {
+  captionRecipe,
+  collapsedCell,
+  collapsedContent as collapsedContentClass,
+  emptyHeaderCell,
+  tableRecipe,
+  tbody,
+  tdRecipe,
+  tfoot,
+  thead,
+  thRecipe,
+  toggleCell,
+  trRecipe,
+} from './Table.css';
+import { TableSortProps } from './useTableSort';
 
-export const Tbody = styled('tbody', {
-  width: '100%',
-  verticalAlign: 'middle',
-});
+type TableRecipeVariants = RecipeVariantProps<typeof tableRecipe>;
+type CaptionRecipeVariants = RecipeVariantProps<typeof captionRecipe>;
+type TrRecipeVariants = RecipeVariantProps<typeof trRecipe>;
+type ThRecipeVariants = RecipeVariantProps<typeof thRecipe>;
+type TdRecipeVariants = RecipeVariantProps<typeof tdRecipe>;
 
-export const Th = styled('th', Label, {
-  // override Label
-  display: 'table-cell',
-  verticalAlign: 'inherit',
+export type TableProps = React.TableHTMLAttributes<HTMLTableElement> &
+  CSSProps &
+  TableRecipeVariants;
 
-  borderTopLeftRadius: 'inherit',
-  borderTopRightRadius: 'inherit',
+export const Table = forwardRef<HTMLTableElement, TableProps>(
+  ({ className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(tableRecipe, rest);
 
-  textAlign: 'start',
-  p: '$2 $3',
-  borderBottom: '1px solid $tableRowBorder',
-
-  variants: {
-    align: {
-      start: {
-        textAlign: 'start',
-      },
-      center: {
-        textAlign: 'center',
-      },
-      end: {
-        textAlign: 'end',
-      },
-    },
-    transform: {
-      capitalize: {
-        display: 'table-cell', // revert Label enforced value
-      },
-    },
+    return (
+      <table
+        ref={ref}
+        className={cx(tableRecipe(variants), rowLinkTable, className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
   },
-  defaultVariants: {
-    align: 'start',
-  },
-});
+);
 
-export const Td = styled('td', {
-  boxSizing: 'border-box',
-  p: '$5 $3',
-  borderBottom: '1px solid $tableRowBorder',
-  fontSize: '$3',
-  lineHeight: '16px',
-  verticalAlign: 'inherit',
-  variants: {
-    subtle: {
-      true: {
-        fontWeight: '$regular',
-        color: '$tableSubtleText',
-      },
-    },
-    align: {
-      start: {
-        textAlign: 'start',
-      },
-      center: {
-        textAlign: 'center',
-      },
-      end: {
-        textAlign: 'end',
-      },
-    },
-  },
-  defaultVariants: {
-    align: 'start',
-  },
-});
+Table.displayName = 'Table';
 
-export const StyledTr = styled('tr', rowLinkRowStyles, {
-  verticalAlign: 'inherit',
-  '&:hover': {
-    color: '$tableHoverText',
-  },
-  [`&:last-child > ${Td}`]: {
-    borderBottom: 'none',
-  },
+export type CaptionProps = React.HTMLAttributes<HTMLTableCaptionElement> &
+  CSSProps &
+  CaptionRecipeVariants;
 
-  variants: {
-    interactive: {
-      true: {
-        '&:hover': {
-          backgroundColor: '$tableHoverBackground',
-          cursor: 'pointer',
-        },
-      },
-    },
-    active: {
-      true: {
-        backgroundColor: '$tableHoverBackground',
-        color: '$tableActiveText',
-        fontWeight: '$semiBold',
-      },
-    },
-  },
-  compoundVariants: [
-    {
-      interactive: true,
-      active: true,
-      css: {
-        '&:hover': {
-          color: '$tableActiveHoverText',
-        },
-      },
-    },
-  ],
-});
+export const Caption = forwardRef<HTMLTableCaptionElement, CaptionProps>(
+  ({ className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(captionRecipe, rest);
 
-const AnimatedTr = ({
-  id,
-  collapsedContentColSpan,
-  isOpen,
-  children,
-}: {
-  id: string;
-  collapsedContentColSpan: number;
-  isOpen: boolean;
-  children: ReactNode;
-}) => {
-  const appliedStyle = useMemo(
-    () =>
-      isOpen
-        ? { transition: 'padding 0.2s ease-out, visibility 0s' }
-        : {
-            transition: 'padding 0.2s ease-out, visibility 0s 0.2s',
-            visibility: 'hidden',
-            lineHeight: 0,
-            fontSize: 0,
-            padding: '0px 16px',
-            border: 'none',
-          },
-    [isOpen],
+    return (
+      <caption
+        ref={ref}
+        className={cx(captionRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
+);
+
+Caption.displayName = 'Caption';
+
+export type TableSectionProps = React.HTMLAttributes<HTMLTableSectionElement> & CSSProps;
+
+const section = (Tag: 'thead' | 'tbody' | 'tfoot', sectionClass: string, displayName: string) => {
+  const Section = forwardRef<HTMLTableSectionElement, TableSectionProps>(
+    ({ className, css, style, ...props }, ref) => (
+      <Tag
+        ref={ref}
+        className={cx(sectionClass, className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    ),
   );
-
-  const containerStyle = useMemo(
-    () =>
-      isOpen
-        ? { transition: 'all 0.2s ease-out' }
-        : {
-            transition: 'all 0.2s ease-out',
-            height: 0,
-            overflow: 'hidden',
-          },
-    [isOpen],
-  );
-
-  return (
-    <Tr>
-      <Td id={id} colSpan={collapsedContentColSpan} css={appliedStyle}>
-        <Box css={containerStyle}>{children}</Box>
-      </Td>
-    </Tr>
-  );
+  Section.displayName = displayName;
+  return Section;
 };
-export type TrProps = ComponentProps<typeof StyledTr> &
-  VariantProps<typeof StyledTr> & {
-    children: React.ReactNode;
-    collapsedContent?: React.ReactNode;
-    expandLabel?: string;
-    emptyFirstColumn?: boolean;
-    tableHead?: boolean;
-    collapsedContentColSpan?: number;
-  } & RowLinkShortcutProps;
 
-export const Tr = forwardRef<ElementRef<typeof StyledTr>, TrProps>(
+export const Thead = section('thead', thead, 'Thead');
+export const Tbody = section('tbody', tbody, 'Tbody');
+export const Tfoot = section('tfoot', tfoot, 'Tfoot');
+
+export type ThProps = Omit<React.ThHTMLAttributes<HTMLTableCellElement>, 'align'> &
+  CSSProps &
+  ThRecipeVariants &
+  TableSortProps;
+
+export const Th = forwardRef<HTMLTableCellElement, ThProps>(
+  ({ sort, onSort, className, css, style, children, ...rest }, ref) => {
+    const [variants, props] = splitVariants(thRecipe, rest);
+
+    return (
+      <th
+        ref={ref}
+        aria-sort={sort && ARIA_SORT[sort]}
+        className={cx(thRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      >
+        {onSort ? (
+          <SortButton sort={sort} onSort={onSort}>
+            {children}
+          </SortButton>
+        ) : (
+          children
+        )}
+      </th>
+    );
+  },
+);
+
+Th.displayName = 'Th';
+
+export type TdProps = Omit<React.TdHTMLAttributes<HTMLTableCellElement>, 'align'> &
+  CSSProps &
+  TdRecipeVariants;
+
+export const Td = forwardRef<HTMLTableCellElement, TdProps>(
+  ({ className, css, style, ...rest }, ref) => {
+    const [variants, props] = splitVariants(tdRecipe, rest);
+
+    return (
+      <td
+        ref={ref}
+        className={cx(tdRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
+  },
+);
+
+Td.displayName = 'Td';
+
+export type TrProps = React.HTMLAttributes<HTMLTableRowElement> &
+  CSSProps &
+  TrRecipeVariants &
+  RowLinkShortcutProps & {
+    /** Content shown in a full-width row below, toggled by a button in a new first cell. */
+    collapsedContent?: ReactNode;
+    /** Column span of the collapsed content row; set it to the number of columns. */
+    collapsedContentColSpan?: number;
+    /** Accessible name of the expand button. */
+    expandLabel?: string;
+    /** Adds an empty first cell, to line up with rows that have an expand button. */
+    emptyFirstColumn?: boolean;
+    /** Styles the empty first cell as a header, for a row in `Thead`. */
+    tableHead?: boolean;
+  };
+
+export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
   (
     {
-      children,
       collapsedContent,
+      collapsedContentColSpan = 1,
       expandLabel = 'Expand row',
       emptyFirstColumn = false,
       tableHead = false,
-      collapsedContentColSpan = 1,
-      css,
       href,
       linkAs,
       linkCell,
       linkProps,
       linkOverlay,
       interactive,
+      active,
+      className,
+      css,
+      style,
+      children,
       onClick,
       onAuxClick,
       ...props
     },
     ref,
   ) => {
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
     const contentId = useId();
+    const inlineStyle = useInlineStyle(css, style);
+    const collapsible = !!collapsedContent;
 
     return (
       <>
-        <StyledTr
+        <tr
           ref={ref}
-          css={
-            !!collapsedContent && !isCollapsed
-              ? {
-                  ...css,
-                  [`&:nth-last-child(2) > ${Td}`]: {
-                    borderBottom: 'none',
-                  },
-                }
-              : { ...css }
-          }
-          interactive={interactive ?? (href !== undefined || undefined)}
+          className={cx(
+            trRecipe({ interactive: interactive ?? (href !== undefined || undefined), active }),
+            rowLinkRow,
+            className,
+          )}
+          data-collapsed={collapsible && !isOpen ? '' : undefined}
+          style={inlineStyle}
           onClick={(event) => handleRowClick(event, onClick)}
           onAuxClick={(event) => {
             onAuxClick?.(event);
@@ -247,136 +217,38 @@ export const Tr = forwardRef<ElementRef<typeof StyledTr>, TrProps>(
           }}
           {...props}
         >
-          {emptyFirstColumn ? tableHead ? <Th css={{ width: 24 }} /> : <Td /> : null}
-          {!!collapsedContent && (
-            <Td
-              css={{ padding: '0 0 0 $3' }}
-              onClick={(e) => {
-                e.stopPropagation();
-                e.preventDefault();
-              }}
-            >
-              <Flex
-                align="center"
-                justify="center"
-                css={{
-                  position: 'relative',
-                  zIndex: ROW_LINK_CONTROL_Z_INDEX,
-                  height: '40px',
-                  '&:hover': {
-                    color: '$tableActiveText',
-                  },
-                }}
-              >
-                <ExpandButton
-                  type="button"
-                  css={{ width: '100%', height: '100%' }}
-                  aria-label={expandLabel}
-                  aria-expanded={isCollapsed}
-                  aria-controls={contentId}
-                  onClick={() => setIsCollapsed(!isCollapsed)}
-                >
-                  <ChevronRightIcon
-                    aria-hidden
-                    style={{
-                      transition: 'transform 0.2s ease-out',
-                      transform: isCollapsed ? 'rotate(90deg)' : 'initial',
-                    }}
-                  />
-                </ExpandButton>
-              </Flex>
+          {emptyFirstColumn &&
+            (tableHead ? <td className={cx(thRecipe(), emptyHeaderCell)} /> : <Td />)}
+          {collapsible && (
+            <Td className={toggleCell} onClick={stopEvent}>
+              <ExpandToggle
+                label={expandLabel}
+                isOpen={isOpen}
+                controls={contentId}
+                onToggle={() => setIsOpen((open) => !open)}
+              />
             </Td>
           )}
-          {withRowLink(children, { href, linkAs, linkCell, linkProps, linkOverlay }, Td)}
-        </StyledTr>
-        {!!collapsedContent && (
-          <AnimatedTr
-            id={contentId}
-            isOpen={isCollapsed}
-            collapsedContentColSpan={collapsedContentColSpan}
-          >
-            {collapsedContent}
-          </AnimatedTr>
+          {mapRowLink(children, { href, linkAs, linkCell, linkProps, linkOverlay }, Td, RowLink, {
+            row: 'Tr',
+            cell: 'Td',
+          })}
+        </tr>
+        {collapsible && (
+          <Tr>
+            <Td
+              id={contentId}
+              colSpan={collapsedContentColSpan}
+              className={collapsedCell}
+              data-closed={isOpen ? undefined : ''}
+            >
+              <div className={collapsedContentClass}>{collapsedContent}</div>
+            </Td>
+          </Tr>
         )}
       </>
     );
   },
 );
 
-export const Tfoot = styled('tfoot', {
-  verticalAlign: 'middle',
-  position: 'relative',
-  borderRadius: 'inherit',
-
-  '&::after': {
-    pointerEvents: 'none',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    backgroundColor: '$tableFooterLayerBackground',
-    borderRadius: 'inherit',
-  },
-
-  [`& ${Td}`]: {
-    fontSize: '$1',
-    color: '$tableHeaderText',
-    fontWeight: '$light',
-    p: '$2 $3',
-  },
-});
-
-export const Thead = styled('thead', {
-  position: 'relative',
-  borderTopLeftRadius: 'inherit',
-  borderTopRightRadius: 'inherit',
-  verticalAlign: 'middle',
-
-  '&::after': {
-    pointerEvents: 'none',
-    content: '""',
-    position: 'absolute',
-    inset: 0,
-    backgroundColor: '$tableHeaderLayerBackground',
-    borderTopLeftRadius: 'inherit',
-    borderTopRightRadius: 'inherit',
-  },
-
-  [`& ${Th}`]: {
-    fontSize: '$1',
-    color: '$tableHeaderText',
-    fontWeight: '$light',
-  },
-});
-
-export const Table = styled('table', rowLinkTableStyles, {
-  width: '100%',
-  tableLayout: 'fixed',
-  boxSizing: 'border-box',
-  borderCollapse: 'separate',
-  borderSpacing: 0,
-  fontFamily: '$rubik',
-  color: '$tableText',
-  borderRadius: '$3',
-  overflow: 'hidden',
-  [`& ${Tbody}:not(:empty) ~ ${Tfoot}`]: {
-    borderTopLeftRadius: '0',
-    borderTopRightRadius: '0',
-    [`& ${Td}`]: {
-      borderTop: '1px solid $tableRowBorder',
-    },
-  },
-  [`& ${Thead}:not(:empty) ~ ${Tfoot}`]: {
-    borderTopLeftRadius: '0',
-    borderTopRightRadius: '0',
-  },
-
-  variants: {
-    elevation: elevationVariants,
-  },
-  defaultVariants: {
-    elevation: 1,
-  },
-});
-
-export type TableVariants = VariantProps<typeof Table>;
-export type TableProps = TableVariants & NonNullable<unknown>;
+Tr.displayName = 'Tr';

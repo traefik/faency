@@ -1,3 +1,2 @@
-export * from './Blockquote';
-export type { BlockquoteVanillaProps } from './Blockquote.vanilla';
-export { BlockquoteVanilla } from './Blockquote.vanilla';
+export type { BlockquoteProps } from './Blockquote';
+export { Blockquote } from './Blockquote';

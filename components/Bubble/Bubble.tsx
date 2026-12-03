@@ -1,83 +1,46 @@
-import { keyframes, styled } from '../../stitches.config';
+import { ElementType, forwardRef } from 'react';
 
-const bip = keyframes({
-  '0%': {
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    opacity: 1,
-  },
-  '100%': {
-    top: -8,
-    right: -8,
-    bottom: -8,
-    left: -8,
-    opacity: 0,
-  },
-});
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { type RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const Bubble = styled('div', {
-  display: 'inline-block',
-  size: '$4',
-  bc: '$red8',
-  borderRadius: '50%',
-  position: 'relative',
+import { bubbleRecipe } from './Bubble.css';
 
-  '&::before': {
-    animation: `${bip} 1s ease infinite`,
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.5)',
-    borderRadius: '50%',
-    pointerEvents: 'none',
-    zIndex: -1,
-  },
+type BubbleRecipeVariants = RecipeVariantProps<typeof bubbleRecipe>;
 
-  '&::after': {
-    boxSizing: 'border-box',
-    content: '""',
-    position: 'absolute',
-    top: 5,
-    right: 5,
-    bottom: 5,
-    left: 5,
-    bc: 'rgba(255,255,255,.1)',
-    borderRadius: '50%',
-    pointerEvents: 'none',
-  },
+interface BubbleOwnProps extends BubbleRecipeVariants, CSSProps {}
 
-  variants: {
-    variant: {
-      red: { bc: '$red8', '&::before': { bc: '$red8' } },
-      green: { bc: '$green8', '&::before': { bc: '$green8' } },
-      orange: { bc: '$orange8', '&::before': { bc: '$orange8' } },
-      blue: { bc: '$blue8', '&::before': { bc: '$blue8' } },
-      yellow: { bc: '$neon8', '&::before': { bc: '$neon8' } },
-      purple: { bc: '$purple8', '&::before': { bc: '$purple8' } },
-      gray: { bc: '$slate8', '&::before': { bc: '$slate8' } },
-    },
-    size: {
-      'x-small': { size: '$1' },
-      small: { size: '$2' },
-      medium: { size: '$3' },
-      large: { size: '$4' },
-      'x-large': { size: '$5' },
-    },
-    noAnimation: {
-      true: {
-        '&::before': { content: 'none' },
-      },
-    },
-  },
+export type BubbleProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  BubbleOwnProps
+>;
 
-  defaultVariants: {
-    size: 'small',
-    noAnimation: false,
+type BubbleComponent = PolymorphicComponent<'div', BubbleOwnProps>;
+
+const BubbleComponentImpl = forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, ...rest }: BubbleProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'div';
+    const [variants, props] = splitVariants(bubbleRecipe, rest);
+
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = bubbleRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
   },
-});
+);
+
+BubbleComponentImpl.displayName = 'Bubble';
+
+export const Bubble = BubbleComponentImpl as BubbleComponent;

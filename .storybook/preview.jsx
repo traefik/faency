@@ -4,11 +4,9 @@ import React from 'react';
 import { addons } from 'storybook/preview-api';
 import { themes } from 'storybook/theming';
 
-import { globalCss } from '../index';
-import { FaencyProvider } from '../components/FaencyProvider';
-import { darkTheme, lightTheme } from '../stitches.config';
-import { VanillaExtractThemeProvider } from '../styles/themeContext';
-import { themes as vanillaThemes } from '../styles/themes.css';
+import { FaencyProvider } from '../styles/themeContext';
+import { themes as faencyThemes } from '../styles/themes.css';
+import { tokens } from '../styles/tokens.css';
 
 const channel = addons.getChannel();
 
@@ -36,16 +34,17 @@ const getInitialThemePreference = () => {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
-// Initialize vanilla-extract theme class immediately on script load
+// Set the theme class before the first story renders, to avoid a flash.
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   const initialTheme = getInitialThemePreference() ? 'dark' : 'light';
-  const themeClass = vanillaThemes[initialTheme]['blue'];
+  const themeClass = faencyThemes[initialTheme]['blue'];
 
   function applyInitialTheme() {
-    Object.values(vanillaThemes.light).forEach((cls) => document.body.classList.remove(cls));
-    Object.values(vanillaThemes.dark).forEach((cls) => document.body.classList.remove(cls));
+    Object.values(faencyThemes.light).forEach((cls) => document.body.classList.remove(cls));
+    Object.values(faencyThemes.dark).forEach((cls) => document.body.classList.remove(cls));
 
     document.body.classList.add(themeClass);
+    document.body.style.backgroundColor = tokens.colors.contentBg;
     document.documentElement.classList.toggle('dark', initialTheme === 'dark');
     document.documentElement.classList.toggle('light', initialTheme === 'light');
   }
@@ -58,6 +57,11 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 }
 
 export const parameters = {
+  options: {
+    storySort: {
+      order: ['Introduction', 'Theme System', ['Colors']],
+    },
+  },
   controls: {
     matchers: {
       color: /(background|color)$/i,
@@ -66,6 +70,9 @@ export const parameters = {
   },
   darkMode: {
     stylePreview: true,
+    // The addon caches both themes in localStorage; passing them refreshes a copy saved by an older Storybook.
+    dark: themes.dark,
+    light: themes.light,
   },
   docs: {
     container: (context) => {
@@ -90,44 +97,21 @@ export const parameters = {
 
 export const globalTypes = {};
 
-const globalStyle = globalCss({
-  body: {
-    bc: '$contentBg',
-  },
-});
-
-const VanillaProviderWrapper = ({ children, isDark, primaryColor }) => {
-  return React.createElement(
-    VanillaExtractThemeProvider,
-    {
-      forcedTheme: isDark ? 'dark' : 'light',
-      primaryColor,
-    },
-    children,
-  );
-};
-
 export const decorators = [
   (renderStory) => {
     const [isDark, setDark] = React.useState(getInitialThemePreference);
-
-    React.useEffect(() => {
-      darkTheme('blue').toString();
-      lightTheme('blue').toString();
-    }, []);
 
     React.useEffect(() => {
       channel.on(DARK_MODE_EVENT_NAME, setDark);
       return () => channel.removeListener(DARK_MODE_EVENT_NAME, setDark);
     }, []);
 
-    // Apply vanilla-extract theme class before first render to prevent flash
     React.useLayoutEffect(() => {
       const resolvedTheme = isDark ? 'dark' : 'light';
-      const themeClass = vanillaThemes[resolvedTheme]['blue'];
+      const themeClass = faencyThemes[resolvedTheme]['blue'];
 
-      Object.values(vanillaThemes.light).forEach((cls) => document.body.classList.remove(cls));
-      Object.values(vanillaThemes.dark).forEach((cls) => document.body.classList.remove(cls));
+      Object.values(faencyThemes.light).forEach((cls) => document.body.classList.remove(cls));
+      Object.values(faencyThemes.dark).forEach((cls) => document.body.classList.remove(cls));
 
       document.body.classList.add(themeClass);
       document.documentElement.classList.toggle('dark', isDark);
@@ -135,12 +119,9 @@ export const decorators = [
     }, [isDark]);
 
     return (
-      <VanillaProviderWrapper isDark={isDark} primaryColor="blue">
-        <FaencyProvider>
-          {globalStyle()}
-          {renderStory()}
-        </FaencyProvider>
-      </VanillaProviderWrapper>
+      <FaencyProvider forcedTheme={isDark ? 'dark' : 'light'} primaryColor="blue">
+        {renderStory()}
+      </FaencyProvider>
     );
   },
 ];

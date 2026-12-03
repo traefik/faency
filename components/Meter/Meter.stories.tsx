@@ -2,13 +2,13 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import { TextVanilla } from '../Text/Text.vanilla';
-import { MeterVanilla } from './Meter.vanilla';
+import { Flex } from '../Flex/Flex';
+import { Text } from '../Text/Text';
+import { Meter } from './Meter';
 
-const Component: Meta<typeof MeterVanilla> = {
+const Component: Meta<typeof Meter> = {
   title: 'Components/Meter',
-  component: MeterVanilla,
+  component: Meter,
   parameters: {
     docs: {
       description: {
@@ -35,7 +35,7 @@ const Component: Meta<typeof MeterVanilla> = {
 
 export default Component;
 
-export const Basic: StoryFn<typeof MeterVanilla> = (args) => <MeterVanilla {...args} />;
+export const Basic: StoryFn<typeof Meter> = (args) => <Meter {...args} />;
 
 Basic.args = {
   value: 42,
@@ -45,8 +45,8 @@ Basic.args = {
   size: 'medium',
 };
 
-export const Stacked: StoryFn<typeof MeterVanilla> = () => (
-  <MeterVanilla
+export const Stacked: StoryFn<typeof Meter> = () => (
+  <Meter
     label="Requests by provider"
     valueLabel="1k"
     segments={[
@@ -57,8 +57,8 @@ export const Stacked: StoryFn<typeof MeterVanilla> = () => (
   />
 );
 
-export const StatusColors: StoryFn<typeof MeterVanilla> = () => (
-  <MeterVanilla
+export const StatusColors: StoryFn<typeof Meter> = () => (
+  <Meter
     aria-label="Responses by status"
     segments={[
       { value: 1200, color: '$chartStatusGood', label: '2xx: 1.2k' },
@@ -76,21 +76,21 @@ const ROWS = [
   { name: 'reports', count: 95 },
 ];
 
-export const SharedMaxList: StoryFn<typeof MeterVanilla> = () => {
+export const SharedMaxList: StoryFn<typeof Meter> = () => {
   const max = Math.max(...ROWS.map((r) => r.count));
 
   return (
-    <FlexVanilla direction="column" gap={3}>
+    <Flex direction="column" gap={3}>
       {ROWS.map((r) => (
-        <FlexVanilla key={r.name} direction="column" gap={1}>
-          <FlexVanilla justify="space-between">
-            <TextVanilla>{r.name}</TextVanilla>
-            <TextVanilla variant="subtle">{r.count}</TextVanilla>
-          </FlexVanilla>
-          <MeterVanilla value={r.count} max={max} aria-hidden />
-        </FlexVanilla>
+        <Flex key={r.name} direction="column" gap={1}>
+          <Flex justify="space-between">
+            <Text>{r.name}</Text>
+            <Text variant="subtle">{r.count}</Text>
+          </Flex>
+          <Meter value={r.count} max={max} aria-hidden />
+        </Flex>
       ))}
-    </FlexVanilla>
+    </Flex>
   );
 };
 
@@ -103,10 +103,10 @@ SharedMaxList.parameters = {
   },
 };
 
-export const Sizes: StoryFn<typeof MeterVanilla> = () => (
-  <FlexVanilla direction="column" gap={4}>
-    <MeterVanilla value={64} size="small" label="Small" valueLabel="64%" />
-    <MeterVanilla value={64} label="Medium (default)" valueLabel="64%" />
-    <MeterVanilla value={64} size="large" label="Large" valueLabel="64%" />
-  </FlexVanilla>
+export const Sizes: StoryFn<typeof Meter> = () => (
+  <Flex direction="column" gap={4}>
+    <Meter value={64} size="small" label="Small" valueLabel="64%" />
+    <Meter value={64} label="Medium (default)" valueLabel="64%" />
+    <Meter value={64} size="large" label="Large" valueLabel="64%" />
+  </Flex>
 );

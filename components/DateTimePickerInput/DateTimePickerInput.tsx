@@ -11,106 +11,71 @@ import {
   useDismiss,
   useFloating,
   useInteractions,
-  useRole,
 } from '@floating-ui/react';
 import { CalendarIcon } from '@radix-ui/react-icons';
-import { DPUserConfig } from '@rehookify/datepicker';
+import { DPDatesConfig, DPUserConfig } from '@rehookify/datepicker';
 import { format, isValid, parse } from 'date-fns';
 import React, { MouseEventHandler, Ref, useMemo, useRef, useState } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Card } from '../Card';
-import { DateTimePicker } from '../DateTimePicker';
-import { getDateBounds, isOutOfRange, isTimeOutOfRange } from '../DateTimePicker/isOutOfRange';
-import { DateTimePickerInputLabels, DEFAULT_INPUT_LABELS } from '../DateTimePicker/labels';
-import { Input, InputHandle } from '../Input';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-const StyledWrapper = styled('div', {
-  display: 'flex',
-  position: 'relative',
-  width: '100%',
+import { Card } from '@/components/Card/Card';
+import { DateTimePicker } from '@/components/DateTimePicker/DateTimePicker';
+import {
+  getDateBounds,
+  isOutOfRange,
+  isTimeOutOfRange,
+} from '@/components/DateTimePicker/isOutOfRange';
+import {
+  DateTimePickerInputLabels,
+  DEFAULT_INPUT_LABELS,
+} from '@/components/DateTimePicker/labels';
+import { Input, InputHandle, InputProps } from '@/components/Input/Input';
 
-  '& .firefox-patch': {
-    display: 'none',
-  },
+import {
+  arrow as arrowClass,
+  firefoxPatch,
+  input,
+  popup,
+  wrapper,
+} from './DateTimePickerInput.css';
 
-  '@supports (-moz-appearance: none)': {
-    '& .firefox-patch': {
-      display: 'block',
-      width: '20px',
-      height: '20px',
-      position: 'absolute',
-      right: '17px',
-      top: '6px',
-      background: '$inputBg',
-
-      '&::before': {
-        boxSizing: 'border-box',
-        content: '""',
-        position: 'absolute',
-        inset: 0,
-        pointerEvents: 'none',
-      },
-      '&::after': {
-        boxSizing: 'border-box',
-        content: '""',
-        position: 'absolute',
-        inset: 0,
-        pointerEvents: 'none',
-      },
-
-      '&:focus-visible': {
-        '&::before': {
-          backgroundColor: '$inputFocusBg',
-        },
-        '&::after': {
-          backgroundColor: '$primary',
-          opacity: 0.15,
-        },
-      },
-    },
-
-    '@hover': {
-      '&:hover .firefox-patch': {
-        '&::before': {
-          backgroundColor: '$inputHoverBg',
-        },
-        '&::after': {
-          backgroundColor: '$primary',
-          opacity: 0.05,
-        },
-      },
-    },
-  },
-});
-
+const FORMAT = "yyyy-MM-dd'T'HH:mm";
 // The format holds every date field, so parse only needs a fixed reference date.
 const REFERENCE_DATE = new Date(0);
 
-const StyledPopup = styled('div', {
-  zIndex: '$max',
-});
+// A datetime-local input holds one date, so the picker's dates.mode is left out.
+type DateTimePickerInputConfig = Omit<DPUserConfig, 'dates' | 'onDatesChange' | 'selectedDates'> & {
+  dates?: Partial<Omit<DPDatesConfig, 'mode'>>;
+};
 
-export type DateTimePickerInputProps = Omit<DPUserConfig, 'onDatesChange' | 'selectedDates'> & {
-  inputCSS?: CSS;
-  inputProps?: Omit<typeof Input, 'css' | 'onChange' | 'ref' | 'value'>;
+interface DateTimePickerInputOwnProps extends CSSProps {
+  inputCSS?: CSSProps['css'];
+  inputProps?: Omit<InputProps, 'css' | 'onChange' | 'type' | 'value'>;
   labels?: Partial<DateTimePickerInputLabels>;
   /** `rejected` is true when a typed date falls outside the allowed dates or times. */
   onChange?: (d: Date[], details: { rejected: boolean }) => void;
-  pickerCSS?: CSS;
+  pickerCSS?: CSSProps['css'];
   pickerPlacement?: Placement;
   showDatePresets?: boolean;
   showTimePicker?: boolean;
-};
+}
 
-export type DateTimePickerInputVariants = VariantProps<DateTimePickerInputProps>;
+export type DateTimePickerInputProps = DateTimePickerInputConfig &
+  DateTimePickerInputOwnProps &
+  Omit<
+    React.HTMLAttributes<HTMLDivElement>,
+    keyof DateTimePickerInputConfig | keyof DateTimePickerInputOwnProps
+  >;
 
-export const DateTimePickerInput = React.forwardRef<
-  React.ElementRef<typeof StyledWrapper>,
-  DateTimePickerInputProps
->(
+export const DateTimePickerInput = React.forwardRef<HTMLDivElement, DateTimePickerInputProps>(
   (
     {
+      className,
+      css,
+      style,
       inputCSS,
       inputProps,
       labels,
@@ -119,30 +84,30 @@ export const DateTimePickerInput = React.forwardRef<
       pickerPlacement,
       showDatePresets,
       showTimePicker,
-      ...pickerProps
+      calendar,
+      dates,
+      exclude,
+      focusDate,
+      locale,
+      offsetDate,
+      onOffsetChange,
+      time,
+      years,
+      ...props
     },
-    fowardedRef,
+    forwardedRef,
   ) => {
-    const formatStr = "yyyy-MM-dd'T'HH:mm";
-
     const arrowRef = useRef(null);
+    const mergedStyles = useInlineStyle(css, style);
     const mergedLabels = { ...DEFAULT_INPUT_LABELS, ...labels };
-    const bounds = getDateBounds(pickerProps.dates);
-
-    const { min: inputMin, max: inputMax } = (inputProps ?? {}) as { min?: string; max?: string };
+    const bounds = getDateBounds(dates);
 
     const [inputValue, setInputValue] = useState<string>('');
     const [selectedDates, setSelectedDates] = useState<Date[]>([]);
     const [isPickerOpen, setIsPickerOpen] = useState(false);
 
     const middleware = useMemo(
-      () => [
-        offset(10),
-        flip(),
-        shift(),
-        // arrowRef is passed to floating-ui which handles it correctly
-        arrow({ element: arrowRef }),
-      ],
+      () => [offset(10), flip(), shift(), arrow({ element: arrowRef })],
       [],
     );
 
@@ -160,66 +125,89 @@ export const DateTimePickerInput = React.forwardRef<
     const dismiss = useDismiss(context, {
       outsidePress: (evt) => !firefoxPatchRef.current?.contains(evt.target as Node),
     });
-    const role = useRole(context);
 
-    const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss, role]);
+    // No useRole: aria-expanded and aria-haspopup are not allowed on a datetime-local input.
+    const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
     const { onClick: onFirefoxPatchClick } = getReferenceProps();
 
-    const isUnavailable = (d: Date) =>
-      isOutOfRange(d, pickerProps.dates, pickerProps.exclude) ||
-      isTimeOutOfRange(d, pickerProps.time);
-    const parseDates = (value: string) =>
-      value
-        .split(',')
-        .map((d) => d.trim())
-        .filter(Boolean)
-        .map((d) => parse(d, formatStr, REFERENCE_DATE))
-        .filter((d) => isValid(d));
+    // Only the handlers floating-ui sets on the reference are merged; the rest pass through typed.
+    const {
+      onBlur,
+      onClick,
+      onFocus,
+      onKeyDown,
+      onKeyUp,
+      onMouseDown,
+      onPointerDown,
+      ...restInputProps
+    } = inputProps ?? {};
+    const referenceProps = getReferenceProps({
+      onBlur,
+      onClick,
+      onFocus,
+      onKeyDown,
+      onKeyUp,
+      onMouseDown,
+      onPointerDown,
+    });
+
+    const isUnavailable = (d: Date) => isOutOfRange(d, dates, exclude) || isTimeOutOfRange(d, time);
 
     return (
-      <StyledWrapper ref={fowardedRef}>
+      <div ref={forwardedRef} className={cx(wrapper, className)} style={mergedStyles} {...props}>
         <Input
           startAdornment={<CalendarIcon aria-hidden />}
-          {...inputProps}
-          {...getReferenceProps(inputProps as unknown as React.HTMLProps<Element>)}
-          css={{ '& input::-webkit-calendar-picker-indicator': { display: 'none' }, ...inputCSS }}
-          onChange={(evt) => {
+          {...restInputProps}
+          {...referenceProps}
+          className={cx(input, inputProps?.className)}
+          css={inputCSS}
+          onChange={(evt: React.ChangeEvent<HTMLInputElement>) => {
             const value = evt.currentTarget.value;
             setInputValue(value);
-            const newDates = parseDates(value);
-            const accepted = newDates.filter((d) => !isUnavailable(d));
-            setSelectedDates(accepted);
-            if (onChange) onChange(accepted, { rejected: accepted.length < newDates.length });
+            const parsed = value ? parse(value, FORMAT, REFERENCE_DATE) : undefined;
+            const rejected = !!parsed && isValid(parsed) && isUnavailable(parsed);
+            const newDates = parsed && isValid(parsed) && !rejected ? [parsed] : [];
+            setSelectedDates(newDates);
+            onChange?.(newDates, { rejected });
           }}
           ref={refs.setReference as Ref<InputHandle>}
-          min={bounds.min ? format(bounds.min, formatStr) : inputMin}
-          max={bounds.max ? format(bounds.max, formatStr) : inputMax}
+          min={bounds.min ? format(bounds.min, FORMAT) : restInputProps.min}
+          max={bounds.max ? format(bounds.max, FORMAT) : restInputProps.max}
           type="datetime-local"
           value={inputValue}
         />
         <div
           ref={firefoxPatchRef}
-          className="firefox-patch"
+          className={firefoxPatch}
           onClick={onFirefoxPatchClick as MouseEventHandler<HTMLDivElement>}
         />
         {isPickerOpen && (
           <FloatingFocusManager context={context} initialFocus={-1} modal={false}>
-            {/* refs.setFloating is a stable callback ref from floating-ui */}
-            <StyledPopup
+            <div
               ref={refs.setFloating}
+              className={popup}
+              role="dialog"
               aria-label={mergedLabels.dialog}
               style={floatingStyles}
               {...getFloatingProps()}
             >
               <Card>
                 <DateTimePicker
-                  {...pickerProps}
+                  calendar={calendar}
+                  dates={dates}
+                  exclude={exclude}
+                  focusDate={focusDate}
+                  locale={locale}
+                  offsetDate={offsetDate}
+                  onOffsetChange={onOffsetChange}
+                  time={time}
+                  years={years}
                   css={pickerCSS}
                   labels={mergedLabels}
                   onDatesChange={(d) => {
                     setSelectedDates(d);
-                    setInputValue(d.map((date) => format(date, formatStr)).join(', '));
-                    if (onChange) onChange(d, { rejected: false });
+                    setInputValue(d.map((date) => format(date, FORMAT)).join(', '));
+                    onChange?.(d, { rejected: false });
                   }}
                   onFastTravelClick={() => setIsPickerOpen(false)}
                   // With the time picker, a time is still to pick after the day, so stay open.
@@ -230,11 +218,13 @@ export const DateTimePickerInput = React.forwardRef<
                   showTimePicker={showTimePicker}
                 />
               </Card>
-              <FloatingArrow ref={arrowRef} context={context} fill="var(--colors-01dp)" />
-            </StyledPopup>
+              <FloatingArrow ref={arrowRef} context={context} className={arrowClass} />
+            </div>
           </FloatingFocusManager>
         )}
-      </StyledWrapper>
+      </div>
     );
   },
 );
+
+DateTimePickerInput.displayName = 'DateTimePickerInput';

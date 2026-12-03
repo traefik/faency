@@ -1,3 +1,2 @@
-export * from './Text';
-export type { TextVanillaProps } from './Text.vanilla';
-export { TextVanilla } from './Text.vanilla';
+export type { TextProps } from './Text';
+export { Text } from './Text';

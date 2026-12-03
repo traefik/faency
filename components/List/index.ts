@@ -1,3 +1,2 @@
-export * from './List';
-export type { LiVanillaProps, OlVanillaProps, UlVanillaProps } from './List.vanilla';
-export { LiVanilla, OlVanilla, UlVanilla } from './List.vanilla';
+export type { LiProps, OlProps, UlProps } from './List';
+export { Li, Ol, Ul } from './List';

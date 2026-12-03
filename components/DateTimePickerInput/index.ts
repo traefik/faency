@@ -1,3 +1,2 @@
-export * from './DateTimePickerInput';
-export type { DateTimePickerInputVanillaProps } from './DateTimePickerInput.vanilla';
-export { DateTimePickerInputVanilla } from './DateTimePickerInput.vanilla';
+export type { DateTimePickerInputProps } from './DateTimePickerInput';
+export { DateTimePickerInput } from './DateTimePickerInput';

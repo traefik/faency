@@ -1,13 +1,12 @@
-export * from './RadioAccordion';
 export type {
-  RadioAccordionContentVanillaProps,
-  RadioAccordionItemVanillaProps,
-  RadioAccordionRootVanillaProps,
-  RadioAccordionTriggerVanillaProps,
-} from './RadioAccordion.vanilla';
+  RadioAccordionContentProps,
+  RadioAccordionItemProps,
+  RadioAccordionRootProps,
+  RadioAccordionTriggerProps,
+} from './RadioAccordion';
 export {
-  RadioAccordionContentVanilla,
-  RadioAccordionItemVanilla,
-  RadioAccordionRootVanilla,
-  RadioAccordionTriggerVanilla,
-} from './RadioAccordion.vanilla';
+  RadioAccordionContent,
+  RadioAccordionItem,
+  RadioAccordionRoot,
+  RadioAccordionTrigger,
+} from './RadioAccordion';

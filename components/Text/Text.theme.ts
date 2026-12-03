@@ -1,5 +1,3 @@
-// Plain TypeScript color tokens (no vanilla-extract)
-// Can be safely imported by colors/index.ts for Stitches
 export const textLightTheme = {
   textSubtle: 'hsla(0, 0%, 0%, 0.51)',
   textDefault: 'hsla(0, 0%, 0%, 0.74)',

@@ -1,21 +1,20 @@
-export * from './Dialog';
 export type {
-  DialogCloseIconButtonVanillaProps,
-  DialogClosePrimitiveVanillaProps,
-  DialogContentVanillaProps,
-  DialogDescriptionVanillaProps,
-  DialogOverlayVanillaProps,
-  DialogTitleVanillaProps,
-  DialogTriggerVanillaProps,
-} from './Dialog.vanilla';
+  DialogCloseIconButtonProps,
+  DialogClosePrimitiveProps,
+  DialogContentProps,
+  DialogDescriptionProps,
+  DialogOverlayProps,
+  DialogTitleProps,
+  DialogTriggerProps,
+} from './Dialog';
 export {
-  DialogCloseIconButtonVanilla,
-  DialogClosePrimitiveVanilla,
-  DialogContentVanilla,
-  DialogDescriptionVanilla,
-  DialogOverlayVanilla,
-  DialogPortalVanilla,
-  DialogTitleVanilla,
-  DialogTriggerVanilla,
-  DialogVanilla,
-} from './Dialog.vanilla';
+  Dialog,
+  DialogCloseIconButton,
+  DialogClosePrimitive,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from './Dialog';

@@ -1,16 +1,16 @@
-// optional: configure or set up a testing framework before each test
-// if you delete this file, remove `setupFilesAfterEnv` from `jest.config.js`
+/* global expect */
+import '@testing-library/jest-dom';
 
-// used for __tests__/testing-library.js
-// learn more: https://github.com/testing-library/jest-dom
-require('@testing-library/jest-dom');
-
-const { toHaveNoViolations } = require('jest-axe');
+import { toHaveNoViolations } from 'jest-axe';
+import { TextEncoder } from 'node:util';
 
 expect.extend(toHaveNoViolations);
 
 // Server-rendering tests run in the node environment, without a window.
 if (typeof window !== 'undefined') {
+  // jsdom lacks it, and react-dom/server needs it to render the HTML that a test hydrates.
+  window.TextEncoder = window.TextEncoder || TextEncoder;
+
   // A no-op: calling back inside observe() makes floating-ui observe again, without end.
   window.ResizeObserver = class ResizeObserver {
     observe() {}

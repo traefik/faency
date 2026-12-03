@@ -1,97 +1,113 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Cross1Icon } from '@radix-ui/react-icons';
-import React, { ComponentProps } from 'react';
+import React, { ElementType, forwardRef } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Card } from '../Card';
-import { elevationVariants } from '../Elevation/Elevation';
-import { IconButton } from '../IconButton';
-import { overlayStyles } from '../Overlay';
+import { createPolymorphicPart } from '@/styles/createPolymorphicPart';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { PolymorphicComponentProps } from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-type DialogProps = React.ComponentProps<typeof DialogPrimitive.Root> & {
-  children: React.ReactNode;
-};
+import { IconButton, IconButtonProps } from '@/components/IconButton/IconButton';
 
-export const DialogOverlay = styled(DialogPrimitive.Overlay, overlayStyles, {
-  position: 'fixed',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-});
+import { dialogCloseButton, dialogContentRecipe, dialogOverlay } from './Dialog.css';
 
-export function Dialog({ children, ...props }: DialogProps) {
-  return <DialogPrimitive.Root {...props}>{children}</DialogPrimitive.Root>;
-}
-
-export const StyledContent = styled(DialogPrimitive.Content, Card, {
-  position: 'fixed',
-  top: '50%',
-  left: '50%',
-  transform: 'translate(-50%, -50%)',
-  minWidth: 200,
-  maxHeight: '85vh',
-  padding: '$4',
-  marginTop: '-5vh',
-  backgroundColor: '$dialogBackground',
-  boxShadow: 'inset 0 0 0 1px $colors$deepBlue4',
-  borderRadius: '$3',
-  // animation: `${fadeIn} 125ms linear, ${moveDown} 125ms cubic-bezier(0.22, 1, 0.36, 1)`,
-  willChange: 'transform',
-  overflow: 'auto',
-
-  '&::before': {
-    boxShadow: 'none',
-  },
-
-  '&:focus': {
-    outline: 'none',
-  },
-
-  variants: {
-    elevation: elevationVariants,
-  },
-  defaultVariants: {
-    elevation: 5,
-  },
-});
-
-const StyledCloseButton = styled(DialogPrimitive.Close, {
-  position: 'absolute',
-  top: '$2',
-  right: '$2',
-  cursor: 'pointer',
-});
-
-interface DialogCloseButtonProps
-  extends VariantProps<typeof IconButton>, ComponentProps<typeof IconButton> {}
-export const DialogCloseIconButton = React.forwardRef<
-  React.ElementRef<typeof IconButton>,
-  DialogCloseButtonProps
->((props, forwardedRef) => (
-  <StyledCloseButton asChild>
-    <IconButton ref={forwardedRef} css={{ color: '$hiContrast' }} aria-label="Close" {...props}>
-      <Cross1Icon aria-hidden />
-    </IconButton>
-  </StyledCloseButton>
-));
-
-type DialogContentPrimitiveProps = React.ComponentProps<typeof DialogPrimitive.Content>;
-type DialogContentProps = DialogContentPrimitiveProps &
-  VariantProps<typeof StyledContent> & { css?: CSS; closeLabel?: string };
-
-export const DialogContent = React.forwardRef<
-  React.ElementRef<typeof StyledContent>,
-  DialogContentProps
->(({ children, closeLabel = 'Close', ...props }, forwardedRef) => (
-  <StyledContent {...props} ref={forwardedRef}>
-    {children}
-    <DialogCloseIconButton aria-label={closeLabel} />
-  </StyledContent>
-));
-
-export const DialogClosePrimitive = DialogPrimitive.Close;
-export const DialogDescription = DialogPrimitive.Description;
+export const Dialog = DialogPrimitive.Root;
 export const DialogPortal = DialogPrimitive.Portal;
-export const DialogTitle = DialogPrimitive.Title;
-export const DialogTrigger = DialogPrimitive.Trigger;
+
+export type DialogTriggerProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  CSSProps
+>;
+
+export const DialogTrigger = createPolymorphicPart<'button'>(DialogPrimitive.Trigger, {
+  displayName: 'DialogTrigger',
+});
+
+export type DialogClosePrimitiveProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  CSSProps
+>;
+
+export const DialogClosePrimitive = createPolymorphicPart<'button'>(DialogPrimitive.Close, {
+  displayName: 'DialogClosePrimitive',
+});
+
+export type DialogTitleProps<C extends ElementType = 'h2'> = PolymorphicComponentProps<C, CSSProps>;
+
+export const DialogTitle = createPolymorphicPart<'h2'>(DialogPrimitive.Title, {
+  displayName: 'DialogTitle',
+});
+
+export type DialogDescriptionProps<C extends ElementType = 'p'> = PolymorphicComponentProps<
+  C,
+  CSSProps
+>;
+
+export const DialogDescription = createPolymorphicPart<'p'>(DialogPrimitive.Description, {
+  displayName: 'DialogDescription',
+});
+
+type DialogOverlayOwnProps = Pick<DialogPrimitive.DialogOverlayProps, 'forceMount'>;
+
+export type DialogOverlayProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  DialogOverlayOwnProps & CSSProps
+>;
+
+export const DialogOverlay = createPolymorphicPart<'div', DialogOverlayOwnProps>(
+  DialogPrimitive.Overlay,
+  { displayName: 'DialogOverlay', className: dialogOverlay },
+);
+
+export type DialogCloseIconButtonProps = Omit<IconButtonProps<'button'>, 'as'>;
+
+export const DialogCloseIconButton = forwardRef<HTMLButtonElement, DialogCloseIconButtonProps>(
+  ({ className, ...props }, ref) => (
+    <DialogPrimitive.Close asChild>
+      <IconButton
+        ref={ref}
+        aria-label="Close"
+        className={cx(dialogCloseButton, className)}
+        {...props}
+      >
+        <Cross1Icon aria-hidden />
+      </IconButton>
+    </DialogPrimitive.Close>
+  ),
+);
+
+DialogCloseIconButton.displayName = 'DialogCloseIconButton';
+
+type DialogContentVariants = RecipeVariantProps<typeof dialogContentRecipe>;
+
+export type DialogContentProps = Omit<DialogPrimitive.DialogContentProps, 'asChild'> &
+  CSSProps &
+  DialogContentVariants & {
+    closeLabel?: string;
+    noCloseIcon?: boolean;
+  };
+
+export const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
+  (
+    { closeLabel = 'Close', noCloseIcon = false, className, css, style, children, ...rest },
+    ref,
+  ) => {
+    const [variants, props] = splitVariants(dialogContentRecipe, rest);
+
+    return (
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cx(dialogContentRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      >
+        {children}
+        {!noCloseIcon && <DialogCloseIconButton aria-label={closeLabel} />}
+      </DialogPrimitive.Content>
+    );
+  },
+);
+
+DialogContent.displayName = 'DialogContent';

@@ -1,3 +1,2 @@
-export * from './Badge';
-export type { BadgeVanillaProps } from './Badge.vanilla';
-export { COLORS as BADGE_COLORS_VANILLA, BadgeVanilla } from './Badge.vanilla';
+export type { BadgeProps } from './Badge';
+export { Badge, COLORS as BADGE_COLORS } from './Badge';

@@ -1,59 +1,73 @@
-import { styled } from '../../stitches.config';
+import { ElementType, forwardRef } from 'react';
 
-const HEADING_BASE_STYLES = {
-  fontFamily: '$rubik',
-  fontVariantNumeric: 'proportional-nums',
-  display: 'block',
-  lineHeight: '1.25',
-  fontWeight: '$medium',
-  margin: 0,
-  color: '$headingDefault',
-  variants: {
-    transform: {
-      uppercase: {
-        textTransform: 'uppercase',
-      },
-      capitalize: {
-        // WARNING: this will only work with block elements (display block/inline-block)
-        // @see https://developer.mozilla.org/en-US/docs/Web/CSS/::first-letter
-        display: 'block',
-        '&::first-letter': {
-          textTransform: 'uppercase',
-        },
-      },
-      capitalizeWords: {
-        textTransform: 'capitalize',
-      },
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import type { RecipeVariantProps } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+
+import {
+  h1Recipe,
+  h1Style,
+  h2Recipe,
+  h2Style,
+  h3Recipe,
+  h3Style,
+  h4Recipe,
+  h4Style,
+  h5Recipe,
+  h5Style,
+  h6Recipe,
+  h6Style,
+} from './Heading.css';
+
+type HeadingRecipeVariants = RecipeVariantProps<typeof h1Recipe>;
+
+interface HeadingOwnProps extends HeadingRecipeVariants, CSSProps {}
+
+type HeadingProps<C extends ElementType> = PolymorphicComponentProps<C, HeadingOwnProps>;
+
+function createHeadingComponent<C extends ElementType>(
+  defaultElement: C,
+  recipe: typeof h1Recipe,
+  baseStyle: string,
+  displayName: string,
+) {
+  type HeadingComponent = PolymorphicComponent<C, HeadingOwnProps>;
+
+  const HeadingImpl = forwardRef(
+    <E extends ElementType = C>(
+      { as, className, css, style, transform, ...props }: HeadingProps<E>,
+      ref?: PolymorphicRef<E>,
+    ) => {
+      const Component = (as || defaultElement) as ElementType;
+      const mergedStyles = useInlineStyle(css, style);
+
+      const combinedClassName = cx(transform ? recipe({ transform }) : baseStyle, className);
+
+      return <Component ref={ref} className={combinedClassName} style={mergedStyles} {...props} />;
     },
-  },
-};
+  );
 
-export const H1 = styled('h1', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$12',
-});
+  HeadingImpl.displayName = displayName;
 
-export const H2 = styled('h2', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$10',
-});
+  return HeadingImpl as HeadingComponent;
+}
 
-export const H3 = styled('h3', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$8',
-});
+export type H1Props<C extends ElementType = 'h1'> = HeadingProps<C>;
+export type H2Props<C extends ElementType = 'h2'> = HeadingProps<C>;
+export type H3Props<C extends ElementType = 'h3'> = HeadingProps<C>;
+export type H4Props<C extends ElementType = 'h4'> = HeadingProps<C>;
+export type H5Props<C extends ElementType = 'h5'> = HeadingProps<C>;
+export type H6Props<C extends ElementType = 'h6'> = HeadingProps<C>;
 
-export const H4 = styled('h4', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$7',
-});
-
-export const H5 = styled('h5', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$6',
-});
-
-export const H6 = styled('h6', {
-  ...HEADING_BASE_STYLES,
-  fontSize: '$4',
-});
+export const H1 = createHeadingComponent<'h1'>('h1', h1Recipe, h1Style, 'H1');
+export const H2 = createHeadingComponent<'h2'>('h2', h2Recipe, h2Style, 'H2');
+export const H3 = createHeadingComponent<'h3'>('h3', h3Recipe, h3Style, 'H3');
+export const H4 = createHeadingComponent<'h4'>('h4', h4Recipe, h4Style, 'H4');
+export const H5 = createHeadingComponent<'h5'>('h5', h5Recipe, h5Style, 'H5');
+export const H6 = createHeadingComponent<'h6'>('h6', h6Recipe, h6Style, 'H6');

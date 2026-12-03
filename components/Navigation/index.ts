@@ -1,13 +1,12 @@
-export * from './Navigation';
 export type {
-  NavigationContainerVanillaProps,
-  NavigationDrawerVanillaProps,
-  NavigationItemVanillaProps,
-  NavigationLinkVanillaProps,
-} from './Navigation.vanilla';
+  NavigationContainerProps,
+  NavigationDrawerProps,
+  NavigationItemProps,
+  NavigationLinkProps,
+} from './Navigation';
 export {
-  NavigationContainerVanilla,
-  NavigationDrawerVanilla,
-  NavigationItemVanilla,
-  NavigationLinkVanilla,
-} from './Navigation.vanilla';
+  NavigationContainer,
+  NavigationDrawer,
+  NavigationItem,
+  NavigationLink,
+} from './Navigation';

@@ -1,14 +1,34 @@
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import React from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { useFieldControl } from '../Field/FieldContext';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupPrimitive.RadioGroupProps>(
+import { useFieldControl } from '@/components/Field/FieldContext';
+
+import { radioGroup, radioIndicator, radioRecipe } from './Radio.css';
+
+type RadioRecipeVariants = RecipeVariantProps<typeof radioRecipe>;
+
+export type RadioGroupProps = Omit<
+  React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>,
+  'asChild'
+> &
+  CSSProps;
+
+export const RadioGroup = React.forwardRef<
+  React.ElementRef<typeof RadioGroupPrimitive.Root>,
+  RadioGroupProps
+>(
   (
     {
       id,
       disabled,
+      className,
+      css,
+      style,
       'aria-describedby': ariaDescribedBy,
       'aria-invalid': ariaInvalid,
       'aria-labelledby': ariaLabelledBy,
@@ -24,6 +44,8 @@ const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupPrimitive.Radi
       labelable: false,
     });
 
+    const mergedStyles = useInlineStyle(css, style);
+
     return (
       <RadioGroupPrimitive.Root
         {...props}
@@ -32,130 +54,43 @@ const RadioGroupRoot = React.forwardRef<HTMLDivElement, RadioGroupPrimitive.Radi
         aria-labelledby={ariaLabelledBy ?? control.labelId}
         aria-describedby={control['aria-describedby']}
         aria-invalid={control['aria-invalid']}
+        className={cx(radioGroup, className)}
+        style={mergedStyles}
         ref={forwardedRef}
       />
     );
   },
 );
 
-export const RadioGroup = styled(RadioGroupRoot, {
-  display: 'flex',
+RadioGroup.displayName = 'RadioGroup';
+
+export interface RadioOwnProps extends CSSProps {
+  size?: RadioRecipeVariants['size'];
+}
+
+export type RadioProps = Omit<
+  React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>,
+  'asChild'
+> &
+  RadioOwnProps;
+
+export const Radio = React.forwardRef<
+  React.ElementRef<typeof RadioGroupPrimitive.Item>,
+  RadioProps
+>(({ className, css, style, ...rest }, forwardedRef) => {
+  const [variants, props] = splitVariants(radioRecipe, rest);
+  const mergedStyles = useInlineStyle(css, style);
+
+  return (
+    <RadioGroupPrimitive.Item
+      {...props}
+      className={cx(radioRecipe(variants), className)}
+      style={mergedStyles}
+      ref={forwardedRef}
+    >
+      <RadioGroupPrimitive.Indicator className={radioIndicator} />
+    </RadioGroupPrimitive.Item>
+  );
 });
 
-export const INDICATOR_BASE_STYLES = {
-  alignItems: 'center',
-  display: 'flex',
-  height: '100%',
-  justifyContent: 'center',
-  width: '100%',
-  position: 'relative',
-  '&::after': {
-    content: '""',
-    display: 'block',
-    width: '7px',
-    height: '7px',
-    borderRadius: '$round',
-    backgroundColor: '$contentBg',
-  },
-};
-
-const StyledIndicator = styled(RadioGroupPrimitive.Indicator, INDICATOR_BASE_STYLES);
-
-export const RADIO_BASE_STYLES = {
-  all: 'unset',
-  boxSizing: 'border-box',
-  userSelect: 'none',
-  '&::before': {
-    boxSizing: 'border-box',
-  },
-  '&::after': {
-    boxSizing: 'border-box',
-  },
-  alignItems: 'center',
-  appearance: 'none',
-  display: 'inline-flex',
-  justifyContent: 'center',
-  lineHeight: '1',
-  margin: '0',
-  outline: 'none',
-  padding: '0',
-  textDecoration: 'none',
-  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
-
-  borderRadius: '50%',
-  color: '$hiContrast',
-  boxShadow: 'inset 0 0 0 1px $colors$radioBorder',
-  overflow: 'hidden',
-  '&[data-state=checked]': {
-    backgroundColor: '$radioIndicator',
-  },
-};
-const StyledRadio = styled(RadioGroupPrimitive.Item, RADIO_BASE_STYLES, {
-  '[role="radiogroup"][aria-invalid="true"] &:not(:focus-visible)': {
-    boxShadow: 'inset 0 0 0 1px $colors$radioInvalidBorder',
-  },
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-      boxShadow: 'inset 0 0 0 1px $colors$radioHoverBorder',
-    },
-  },
-  '&:focus-visible': {
-    outline: 'none',
-    boxShadow: 'inset 0 0 0 1px $colors$radioFocusBorder, 0 0 0 1px $colors$radioFocusBorder',
-  },
-
-  '&:disabled': {
-    pointerEvents: 'none',
-    '&::placeholder': {
-      color: '$radioDisabledText',
-    },
-    '&[data-state=checked]': {
-      backgroundColor: '$radioIndicatorDisabledBg',
-    },
-
-    [`& ${StyledIndicator}`]: {
-      '&::after': {
-        backgroundColor: '$radioDisabledBg',
-      },
-    },
-  },
-
-  variants: {
-    size: {
-      '1': {
-        width: '$3',
-        height: '$3',
-      },
-      '2': {
-        width: '$5',
-        height: '$5',
-
-        [`& ${StyledIndicator}`]: {
-          '&::after': {
-            width: '$3',
-            height: '$3',
-          },
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    size: '1',
-  },
-});
-
-export type RadioVariants = VariantProps<typeof StyledRadio>;
-type RadioGroupItemPrimitiveProps = Omit<
-  React.ComponentProps<typeof RadioGroupPrimitive.Item>,
-  'as'
->;
-export type RadioProps = RadioGroupItemPrimitiveProps & RadioVariants & { css?: CSS };
-
-export const Radio = React.forwardRef<React.ElementRef<typeof StyledRadio>, RadioProps>(
-  (props, forwardedRef) => (
-    <StyledRadio {...props} ref={forwardedRef}>
-      <StyledIndicator />
-    </StyledRadio>
-  ),
-);
+Radio.displayName = 'Radio';

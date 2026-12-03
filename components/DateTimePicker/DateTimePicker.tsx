@@ -1,36 +1,35 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons';
-import { DPDatesConfig, DPPropGetter, DPUserConfig } from '@rehookify/datepicker';
+import { DPExcludeConfig, DPPropGetter, DPUserConfig } from '@rehookify/datepicker';
 import { addMonths, addYears } from 'date-fns';
 import React, { MouseEvent, ReactNode, useState } from 'react';
 
-import { CSS, styled, VariantProps } from '../../stitches.config';
-import { Box } from '../Box';
-import { Button } from '../Button';
-import { Flex } from '../Flex';
-import { Text } from '../Text';
-import { clampToTimeRange, isOutOfRange } from './isOutOfRange';
+import { CSSProps } from '@/styles/cssProps';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+
+import { Button } from '@/components/Button/Button';
+import { Text } from '@/components/Text/Text';
+
+import {
+  calendarRecipe,
+  cellRecipe,
+  gridRecipe,
+  header,
+  headerCenterButton,
+  layout,
+  pageRecipe,
+  presetButton,
+  presets,
+  row,
+  timeColumn,
+  timeColumnInner,
+  timeLabel,
+  timeList,
+  visuallyHidden,
+  weekDay,
+} from './DateTimePicker.css';
+import { clampToTimeRange, isOutOfRange, rangeHasUnavailableDay } from './isOutOfRange';
 import { DateTimePickerLabels, DEFAULT_LABELS } from './labels';
 import { useDateTimePicker } from './useDateTimePicker';
-
-const CalendarGrid = styled('div', {
-  display: 'grid',
-  alignItems: 'center',
-  gap: '$1',
-  px: '$2',
-  borderLeft: '2px solid $buttonSecondaryBorder',
-  borderRight: '2px solid $buttonSecondaryBorder',
-});
-
-const SevenColGrid = styled(CalendarGrid, {
-  gridTemplateColumns: 'repeat(7, 1fr)',
-});
-
-const ThreeColGrid = styled(CalendarGrid, {
-  gridTemplateColumns: 'repeat(3, 1fr)',
-  height: '100%',
-});
-
-const StyledDiv = styled('div');
 
 type HeaderProps = {
   centerButtonLabel: string;
@@ -50,7 +49,7 @@ function Header({
   rightButtonProps,
 }: HeaderProps) {
   return (
-    <Flex align="center" gap="2" css={{ px: '$2' }}>
+    <div className={header}>
       <Button
         type="button"
         ghost
@@ -62,9 +61,7 @@ function Header({
       </Button>
       <Button
         type="button"
-        role="button"
-        tabIndex={0}
-        css={{ flexGrow: 1, textAlign: 'center' }}
+        className={headerCenterButton}
         ghost
         onClick={centerButtonOnClick}
         variant="secondary"
@@ -80,22 +77,65 @@ function Header({
       >
         <ChevronRightIcon aria-hidden />
       </Button>
-    </Flex>
+    </div>
   );
 }
 
-type CustomDPDatesConfig = Omit<DPDatesConfig, 'mode'>;
-
-type CustomDPUserConfig = Omit<DPUserConfig, 'dates'> & {
-  dates?: Partial<CustomDPDatesConfig>;
+type CellProps = {
+  children: ReactNode;
+  kind: 'day' | 'month' | 'year' | 'time';
+  now: boolean;
+  /** A day between the start and end of a range, or in the range being chosen. */
+  inRange?: boolean;
+  /** Read after the day for screen readers, e.g. for a day inside the selected range. */
+  description?: string;
+  outside?: boolean;
+  propGetter: DPPropGetter;
+  selected: boolean;
+  onAfterClick?: () => void;
 };
+
+function Cell({
+  children,
+  kind,
+  now,
+  inRange,
+  description,
+  outside,
+  propGetter,
+  selected,
+  onAfterClick,
+}: CellProps) {
+  const { onClick, ...getterProps } = propGetter;
+
+  return (
+    <Button
+      type="button"
+      className={cellRecipe({ kind, now: now && !selected, outside })}
+      ghost={!selected && !inRange}
+      variant={selected || (now && !inRange) ? 'primary' : 'secondary'}
+      {...getterProps}
+      // aria-selected is not allowed on role="button"; aria-pressed carries the same state.
+      aria-selected={undefined}
+      aria-pressed={selected}
+      onClick={(evt: MouseEvent<HTMLElement>) => {
+        onClick?.(evt);
+        onAfterClick?.();
+      }}
+      tabIndex={getterProps.disabled ? getterProps.tabIndex : 0}
+    >
+      {children}
+      {description ? <span className={visuallyHidden}>{` ${description}`}</span> : null}
+    </Button>
+  );
+}
 
 type PresetProps = {
   children: ReactNode;
   fromNow: (now: Date) => Date;
-  dates: CustomDPUserConfig['dates'];
-  exclude: CustomDPUserConfig['exclude'];
-  time: CustomDPUserConfig['time'];
+  dates: DPUserConfig['dates'];
+  exclude: DPExcludeConfig | undefined;
+  time: DPUserConfig['time'];
   onSelect: (date: Date, evt: MouseEvent<HTMLElement>) => void;
 };
 
@@ -107,7 +147,7 @@ function Preset({ children, fromNow, dates, exclude, time, onSelect }: PresetPro
   return (
     <Button
       type="button"
-      css={{ flex: '1 1 0' }}
+      className={presetButton}
       variant="secondary"
       disabled={isOutOfRange(presetDate(mountedAt), dates, exclude)}
       onClick={(evt: MouseEvent<HTMLElement>) => {
@@ -121,34 +161,46 @@ function Preset({ children, fromNow, dates, exclude, time, onSelect }: PresetPro
   );
 }
 
-export type DateTimePickerProps = CustomDPUserConfig & {
-  css?: CSS;
+interface DateTimePickerOwnProps extends CSSProps {
   labels?: Partial<DateTimePickerLabels>;
   onFastTravelClick?: () => void;
   onDayButtonClick?: () => void;
   onTimeButtonClick?: () => void;
+  /** Not shown in range mode, where a single date cannot complete a range. */
   showDatePresets?: boolean;
   showTimePicker?: boolean;
-};
+}
 
-export type DateTimePickerVariants = VariantProps<DateTimePickerProps>;
+export type DateTimePickerProps = DPUserConfig &
+  DateTimePickerOwnProps &
+  Omit<React.HTMLAttributes<HTMLDivElement>, keyof DPUserConfig>;
 
-export const DateTimePicker = React.forwardRef<
-  React.ElementRef<typeof StyledDiv>,
-  DateTimePickerProps
->(
+export const DateTimePicker = React.forwardRef<HTMLDivElement, DateTimePickerProps>(
   (
     {
+      className,
       css,
-      labels,
+      style,
       onFastTravelClick,
       onDayButtonClick,
       onTimeButtonClick,
       showDatePresets,
       showTimePicker,
-      ...config
+      labels,
+      calendar,
+      dates,
+      exclude,
+      focusDate,
+      locale,
+      offsetDate,
+      onOffsetChange,
+      onDatesChange,
+      selectedDates,
+      time: timeConfig,
+      years: yearsConfig,
+      ...props
     },
-    fowardedRef,
+    forwardedRef,
   ) => {
     const {
       data: { calendars, months, time, weekDays, years },
@@ -164,40 +216,54 @@ export const DateTimePicker = React.forwardRef<
         yearButton,
       },
     } = useDateTimePicker({
-      ...config,
+      calendar,
+      // In multiple mode, clicking a selected day removes it unless dates.toggle says otherwise.
+      dates: dates?.mode === 'multiple' ? { toggle: true, ...dates } : dates,
+      exclude,
+      focusDate,
+      locale,
+      offsetDate,
+      onOffsetChange,
       // Picked days keep midnight or the previous time, which can fall outside the time limits.
-      onDatesChange: (d) =>
-        config.onDatesChange(d.map((date) => clampToTimeRange(date, config.time))),
+      onDatesChange: (d) => {
+        const next = d.map((date) => clampToTimeRange(date, timeConfig));
+        // A range may not include a disabled day: the click that would cross one starts a new range.
+        if (
+          dates?.mode === 'range' &&
+          next.length === 2 &&
+          rangeHasUnavailableDay(next[0], next[1], dates, exclude)
+        ) {
+          const clicked = d.findIndex((date) => !selectedDates.some((s) => +s === +date));
+          onDatesChange([next[clicked === -1 ? 1 : clicked]]);
+          return;
+        }
+        onDatesChange(next);
+      },
+      selectedDates,
+      time: timeConfig,
+      years: yearsConfig,
     });
 
     const [page, setPage] = useState<number>(0);
+    const mergedStyles = useInlineStyle(css, style);
     const mergedLabels = { ...DEFAULT_LABELS, ...labels };
 
     const { days, month, year } = calendars[0];
 
     // Moves the calendar to the preset date too, so the selection is visible.
     const travelTo = (date: Date, evt: MouseEvent<HTMLElement>) => {
-      config.onDatesChange([date]);
+      onDatesChange([date]);
       setOffset(date).onClick?.(evt);
       setPage(0);
       onFastTravelClick?.();
     };
 
     return (
-      <StyledDiv css={css} ref={fowardedRef}>
-        <Flex direction="column" gap="2" css={{ display: 'inline-flex' }}>
-          <Flex>
-            <Box
-              css={{
-                flex: 1,
-                minHeight: config.calendar?.mode === 'fluid' ? '244px' : '280px',
-                minWidth: '268px',
-              }}
-            >
-              <Flex
-                direction="column"
-                css={{ display: page === 0 ? 'flex' : 'none', height: '100%' }}
-              >
+      <div ref={forwardedRef} className={className} style={mergedStyles} {...props}>
+        <div className={layout}>
+          <div className={row}>
+            <div className={calendarRecipe({ mode: calendar?.mode })}>
+              <div className={pageRecipe({ visible: page === 0 })}>
                 <Header
                   centerButtonLabel={month}
                   centerButtonOnClick={() => setPage(1)}
@@ -206,47 +272,31 @@ export const DateTimePicker = React.forwardRef<
                   leftButtonProps={subtractOffset({ months: 1 })}
                   rightButtonProps={addOffset({ months: 1 })}
                 />
-                <SevenColGrid>
-                  {weekDays.map((weekDay, index) => (
-                    <Text key={index} css={{ lineHeight: '$sizes$6', textAlign: 'center' }}>
-                      {weekDay}
+                <div className={gridRecipe({ columns: '7' })}>
+                  {weekDays.map((day, index) => (
+                    <Text key={index} className={weekDay}>
+                      {day}
                     </Text>
                   ))}
                   {days.map((d) => (
-                    <Button
+                    <Cell
                       key={d.$date.toString()}
-                      type="button"
-                      css={{
-                        width: '32px',
-                        px: 0,
-                        color:
-                          !d.disabled && !d.inCurrentMonth && !d.selected
-                            ? '$textSubtle'
-                            : undefined,
-                        fontWeight: d.now && !d.selected ? '$bold' : undefined,
-                        textAlign: 'center',
-                      }}
-                      ghost={!d.selected}
-                      variant={d.now || d.selected ? 'primary' : 'secondary'}
-                      {...dayButton(d)}
-                      aria-selected={undefined}
-                      aria-pressed={d.selected}
-                      onClick={(evt) => {
-                        dayButton(d).onClick?.(evt);
-                        onDayButtonClick?.();
-                      }}
-                      tabIndex={dayButton(d).disabled ? dayButton(d).tabIndex : 0}
+                      kind="day"
+                      now={d.now}
+                      inRange={d.range !== '' && !d.selected && !d.disabled}
+                      description={d.range === 'in-range' ? mergedLabels.inRange : undefined}
+                      outside={!d.disabled && !d.inCurrentMonth && !d.selected}
+                      propGetter={dayButton(d)}
+                      onAfterClick={onDayButtonClick}
+                      selected={d.selected}
                     >
                       {d.day}
-                    </Button>
+                    </Cell>
                   ))}
-                </SevenColGrid>
-              </Flex>
+                </div>
+              </div>
 
-              <Flex
-                direction="column"
-                css={{ display: page === 1 ? 'flex' : 'none', height: '100%' }}
-              >
+              <div className={pageRecipe({ visible: page === 1 })}>
                 <Header
                   centerButtonLabel={year}
                   centerButtonOnClick={() => setPage(2)}
@@ -255,38 +305,23 @@ export const DateTimePicker = React.forwardRef<
                   leftButtonProps={subtractOffset({ years: 1 })}
                   rightButtonProps={addOffset({ years: 1 })}
                 />
-                <ThreeColGrid>
+                <div className={gridRecipe({ columns: '3' })}>
                   {months.map((m) => (
-                    <Button
+                    <Cell
                       key={m.$date.toString()}
-                      type="button"
-                      css={{
-                        px: 0,
-                        fontWeight: m.now && !m.selected ? '$bold' : undefined,
-                        textAlign: 'center',
-                      }}
-                      ghost={!m.selected}
-                      variant={m.now || m.selected ? 'primary' : 'secondary'}
-                      {...monthButton(m)}
-                      aria-selected={undefined}
-                      aria-pressed={m.selected}
-                      onClick={(evt) => {
-                        setPage(0);
-                        const fn = monthButton(m).onClick;
-                        if (typeof fn !== 'undefined') fn(evt);
-                      }}
-                      tabIndex={monthButton(m).disabled ? monthButton(m).tabIndex : 0}
+                      kind="month"
+                      now={m.now}
+                      propGetter={monthButton(m)}
+                      selected={m.selected}
+                      onAfterClick={() => setPage(0)}
                     >
                       {m.month}
-                    </Button>
+                    </Cell>
                   ))}
-                </ThreeColGrid>
-              </Flex>
+                </div>
+              </div>
 
-              <Flex
-                direction="column"
-                css={{ display: page === 2 ? 'flex' : 'none', height: '100%' }}
-              >
+              <div className={pageRecipe({ visible: page === 2 })}>
                 <Header
                   centerButtonLabel={`${years[0].year} - ${years[years.length - 1].year}`}
                   centerButtonOnClick={() => setPage(0)}
@@ -295,90 +330,62 @@ export const DateTimePicker = React.forwardRef<
                   leftButtonProps={previousYearsButton()}
                   rightButtonProps={nextYearsButton()}
                 />
-                <ThreeColGrid>
+                <div className={gridRecipe({ columns: '3' })}>
                   {years.map((y) => (
-                    <Button
+                    <Cell
                       key={y.$date.toString()}
-                      type="button"
-                      css={{
-                        px: 0,
-                        fontWeight: y.now && !y.selected ? '$bold' : undefined,
-                        textAlign: 'center',
-                      }}
-                      ghost={!y.selected}
-                      variant={y.now || y.selected ? 'primary' : 'secondary'}
-                      {...yearButton(y)}
-                      aria-selected={undefined}
-                      aria-pressed={y.selected}
-                      onClick={(evt) => {
-                        setPage(0);
-                        const fn = yearButton(y).onClick;
-                        if (typeof fn !== 'undefined') fn(evt);
-                      }}
-                      tabIndex={yearButton(y).disabled ? yearButton(y).tabIndex : 0}
+                      kind="year"
+                      now={y.now}
+                      propGetter={yearButton(y)}
+                      selected={y.selected}
+                      onAfterClick={() => setPage(0)}
                     >
                       {y.year}
-                    </Button>
+                    </Cell>
                   ))}
-                </ThreeColGrid>
-              </Flex>
-            </Box>
+                </div>
+              </div>
+            </div>
 
             {showTimePicker ? (
-              <Box css={{ flex: 1, width: '90px', position: 'relative', overflow: 'auto' }}>
-                <Flex
-                  direction="column"
-                  gap="1"
-                  css={{ position: 'absolute', top: 0, left: 0, height: '100%', width: '100%' }}
-                >
-                  <Text css={{ mt: '32px', ml: '8px', lineHeight: '$sizes$6' }}>Time</Text>
-                  <Flex direction="column" gap="1" css={{ overflow: 'auto', px: '$2' }}>
+              <div className={timeColumn}>
+                <div className={timeColumnInner}>
+                  <Text className={timeLabel}>Time</Text>
+                  <div className={timeList}>
                     {time.map((t) => (
-                      <Button
+                      <Cell
                         key={t.$date.toString()}
-                        type="button"
-                        css={{
-                          px: '$2',
-                          fontWeight: t.now && !t.selected ? '$bold' : undefined,
-                          textAlign: 'center',
-                        }}
-                        ghost={!t.selected}
-                        variant={t.now || t.selected ? 'primary' : 'secondary'}
-                        {...timeButton(t)}
-                        aria-selected={undefined}
-                        aria-pressed={t.selected}
-                        onClick={(evt) => {
-                          const fn = timeButton(t).onClick;
-                          if (typeof fn !== 'undefined') fn(evt);
-                          if (typeof onTimeButtonClick !== 'undefined') onTimeButtonClick();
-                        }}
-                        tabIndex={timeButton(t).disabled ? timeButton(t).tabIndex : 0}
+                        kind="time"
+                        now={t.now}
+                        propGetter={timeButton(t)}
+                        selected={t.selected}
+                        onAfterClick={onTimeButtonClick}
                       >
                         {t.time}
-                      </Button>
+                      </Cell>
                     ))}
-                  </Flex>
-                </Flex>
-              </Box>
+                  </div>
+                </div>
+              </div>
             ) : undefined}
-          </Flex>
+          </div>
 
-          {showDatePresets ? (
-            <Flex gap="2">
+          {showDatePresets && dates?.mode !== 'range' ? (
+            <div className={presets}>
               <Preset
                 fromNow={(d) => addMonths(d, 1)}
-                dates={config.dates}
-                exclude={config.exclude}
-                time={config.time}
+                dates={dates}
+                exclude={exclude}
+                time={timeConfig}
                 onSelect={travelTo}
               >
                 Now + 1 M
               </Preset>
               <Preset
                 fromNow={(d) => addMonths(d, 3)}
-                dates={config.dates}
-                exclude={config.exclude}
-                time={config.time}
+                dates={dates}
+                exclude={exclude}
+                time={timeConfig}
                 onSelect={travelTo}
               >
                 Now + 3 M
@@ -386,18 +393,20 @@ export const DateTimePicker = React.forwardRef<
               {showTimePicker ? (
                 <Preset
                   fromNow={(d) => addYears(d, 1)}
-                  dates={config.dates}
-                  exclude={config.exclude}
-                  time={config.time}
+                  dates={dates}
+                  exclude={exclude}
+                  time={timeConfig}
                   onSelect={travelTo}
                 >
                   Now + 1 Y
                 </Preset>
               ) : undefined}
-            </Flex>
+            </div>
           ) : undefined}
-        </Flex>
-      </StyledDiv>
+        </div>
+      </div>
     );
   },
 );
+
+DateTimePicker.displayName = 'DateTimePicker';

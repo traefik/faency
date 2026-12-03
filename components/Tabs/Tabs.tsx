@@ -1,83 +1,110 @@
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import React from 'react';
+import React, { ElementType } from 'react';
 
-import { styled } from '../../stitches.config';
+import { createPolymorphicPart } from '@/styles/createPolymorphicPart';
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import { PolymorphicComponentProps } from '@/styles/polymorphic';
+import { useInlineStyle } from '@/styles/useInlineStyle';
+
 import { focusTriggerOnMouseDown } from './focusTriggerOnMouseDown';
+import { tabsContainer, tabsContent, tabsList, tabsTrigger } from './Tabs.css';
 
-export const TabsContainer = styled(TabsPrimitive.Root, {
-  display: 'flex',
-  flexDirection: 'column',
+export type TabsContainerProps = Omit<
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>,
+  'asChild'
+> &
+  CSSProps;
+
+export const TabsContainer = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Root>,
+  TabsContainerProps
+>(({ className, css, style, ...props }, forwardedRef) => {
+  const mergedStyles = useInlineStyle(css, style);
+
+  return (
+    <TabsPrimitive.Root
+      {...props}
+      className={cx(tabsContainer, className)}
+      style={mergedStyles}
+      ref={forwardedRef}
+    />
+  );
 });
 
-export const TabsList = styled(TabsPrimitive.List, {
-  display: 'flex',
-  borderBottom: `1px solid $textSubtle`,
+TabsContainer.displayName = 'TabsContainer';
+
+export type TabsListProps = Omit<
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>,
+  'asChild'
+> &
+  CSSProps;
+
+export const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  TabsListProps
+>(({ className, css, style, ...props }, forwardedRef) => {
+  const mergedStyles = useInlineStyle(css, style);
+
+  return (
+    <TabsPrimitive.List
+      {...props}
+      className={cx(tabsList, className)}
+      style={mergedStyles}
+      ref={forwardedRef}
+    />
+  );
 });
 
-const StyledTabsTrigger = styled(TabsPrimitive.Trigger, {
-  all: 'unset',
-  color: '$textSubtle',
-  fontFamily: 'inherit',
-  flex: 1,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  py: '$2',
-  userSelect: 'none',
-  '@hover': {
-    '&:not([data-disabled]):hover': {
-      cursor: 'pointer',
-    },
-    '&:not([data-state="active"]):not([data-disabled]):hover': {
-      color: '$hiContrast',
-    },
-  },
-  '&[data-state="active"]': {
-    color: '$primary',
-    boxShadow: 'inset 0 -1px 0 0 currentColor, 0 1px 0 0 currentColor',
-    fontWeight: '$semiBold',
-  },
-  '&:focus-visible': {
-    outline: '2px solid $colors$focusOutline',
-    outlineOffset: '-2px',
-  },
-  '&[data-disabled]': {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-  },
-  // Forced colors drop the box-shadow underline, so mark the active tab another way.
-  '@media (forced-colors: active)': {
-    '&[data-state="active"]': {
-      textDecoration: 'underline',
-      textDecorationThickness: '2px',
-      textUnderlineOffset: '4px',
-    },
-  },
+TabsList.displayName = 'TabsList';
+
+type TabsTriggerOwnProps = Pick<TabsPrimitive.TabsTriggerProps, 'value' | 'disabled'>;
+
+export type TabsTriggerProps<C extends ElementType = 'button'> = PolymorphicComponentProps<
+  C,
+  TabsTriggerOwnProps & CSSProps
+>;
+
+// Radix only sets the native `disabled`, which an `as` element other than a button ignores.
+const AccessibleTabsTrigger = React.forwardRef<HTMLButtonElement, TabsPrimitive.TabsTriggerProps>(
+  ({ disabled, onMouseDown, ...props }, forwardedRef) => (
+    <TabsPrimitive.Trigger
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
+      {...props}
+      onMouseDown={(event) => focusTriggerOnMouseDown(event, disabled, onMouseDown)}
+      ref={forwardedRef}
+    />
+  ),
+);
+
+AccessibleTabsTrigger.displayName = 'AccessibleTabsTrigger';
+
+export const TabsTrigger = createPolymorphicPart<'button', TabsTriggerOwnProps>(
+  AccessibleTabsTrigger,
+  { displayName: 'TabsTrigger', className: tabsTrigger },
+);
+
+export type TabsContentProps = Omit<
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>,
+  'asChild'
+> &
+  CSSProps;
+
+export const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  TabsContentProps
+>(({ className, css, style, ...props }, forwardedRef) => {
+  const mergedStyles = useInlineStyle(css, style);
+
+  return (
+    <TabsPrimitive.Content
+      {...props}
+      className={cx(tabsContent, className)}
+      style={mergedStyles}
+      ref={forwardedRef}
+    />
+  );
 });
 
-const TabsTriggerImpl = React.forwardRef<
-  React.ElementRef<typeof StyledTabsTrigger>,
-  React.ComponentProps<typeof StyledTabsTrigger>
->(({ disabled, onMouseDown, ...props }, forwardedRef) => (
-  // Radix only sets the native `disabled`, which an `asChild` element other than a button ignores.
-  <StyledTabsTrigger
-    aria-disabled={disabled || undefined}
-    disabled={disabled}
-    {...props}
-    onMouseDown={(event) => focusTriggerOnMouseDown(event, disabled, onMouseDown)}
-    ref={forwardedRef}
-  />
-));
-
-TabsTriggerImpl.displayName = 'TabsTrigger';
-
-// Keeps `${TabsTrigger}` working as a Stitches selector.
-export const TabsTrigger = Object.assign(TabsTriggerImpl, {
-  className: StyledTabsTrigger.className,
-  selector: StyledTabsTrigger.selector,
-  toString: () => StyledTabsTrigger.toString(),
-});
-
-export const TabsContent = styled(TabsPrimitive.Content, {
-  width: '100%',
-});
+TabsContent.displayName = 'TabsContent';

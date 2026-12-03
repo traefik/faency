@@ -8,30 +8,23 @@ import {
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React, { useCallback, useState } from 'react';
 
-import { styled } from '../../stitches.config';
 import ignoreArgType from '../../utils/ignoreArgType';
-import { modifyVariantsForStory } from '../../utils/modifyVariantsForStory';
 import { Flex } from '../Flex';
 import { Label } from '../Label';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
 import { Text } from '../Text';
-import { TextField, TextFieldProps, TextFieldVariants } from './TextField';
-import { TextFieldVanilla } from './TextField.vanilla';
+import { TextField, TextFieldLabelProps } from './TextField';
 
-const BaseTextField = (props: TextFieldProps): JSX.Element => <TextField {...props} />;
-const TextFieldForStory = modifyVariantsForStory<
-  TextFieldVariants,
-  TextFieldProps & React.InputHTMLAttributes<any>
->(BaseTextField);
-
-const Component: Meta<typeof TextFieldForStory> = {
+const Component: Meta<typeof TextField> = {
   title: 'Components/TextField',
-  component: TextFieldForStory,
+  component: TextField,
   argTypes: {
     onClick: { action: 'clicked' },
     label: { control: 'text' },
     description: { control: 'text' },
     error: { control: 'text' },
+    size: { options: ['small', 'medium', 'large'], control: 'inline-radio' },
+    state: { options: ['invalid', undefined], control: 'inline-radio' },
   },
   parameters: {
     docs: {
@@ -43,35 +36,23 @@ const Component: Meta<typeof TextFieldForStory> = {
   },
 };
 
-const Template: StoryFn<typeof TextFieldForStory> = (args) => <TextFieldForStory {...args} />;
+const Template: StoryFn<typeof TextField> = (args) => <TextField {...args} />;
 
-export const Basic: StoryFn<typeof TextFieldForStory> = ({ id, ...args }) => (
+export const Basic: StoryFn<typeof TextField> = ({ id, ...args }) => (
   <Flex direction="column" gap={2}>
-    <TextFieldForStory
-      size="small"
-      id={`'${id}-small'`}
-      label="small"
-      placeholder="placeholder"
-      {...args}
-    />
-    <TextFieldForStory id={`'${id}-basic'`} label="basic" placeholder="placeholder" {...args} />
-    <TextFieldForStory
-      size="large"
-      id={`'${id}-large'`}
-      label="large"
-      placeholder="placeholder"
-      {...args}
-    />
-    <TextFieldForStory
+    <TextField size="small" id={`${id}-small`} label="small" placeholder="placeholder" {...args} />
+    <TextField id={`${id}-basic`} label="basic" placeholder="placeholder" {...args} />
+    <TextField size="large" id={`${id}-large`} label="large" placeholder="placeholder" {...args} />
+    <TextField
       state="invalid"
-      id={`'${id}-invalid'`}
+      id={`${id}-invalid`}
       label="invalid"
       placeholder="placeholder"
       {...args}
     />
-    <TextFieldForStory
+    <TextField
       startAdornment={<MagnifyingGlassIcon />}
-      id={`'${id}-search'`}
+      id={`${id}-search`}
       label="search"
       placeholder="Search..."
       {...args}
@@ -84,11 +65,11 @@ Basic.args = {
 };
 ignoreArgType('id', Basic);
 
-export const PasswordType: StoryFn<typeof TextFieldForStory> = Template.bind({});
+export const PasswordType: StoryFn<typeof TextField> = Template.bind({});
 PasswordType.args = { type: 'password', id: 'passwordtype', label: 'password' };
 ignoreArgType('id', PasswordType);
 
-export const WithDescriptionAndError: StoryFn<typeof TextFieldForStory> = Template.bind({});
+export const WithDescriptionAndError: StoryFn<typeof TextField> = Template.bind({});
 WithDescriptionAndError.args = {
   label: 'Username',
   description: 'Lowercase letters, digits and dashes only.',
@@ -97,27 +78,19 @@ WithDescriptionAndError.args = {
   defaultValue: 'My Name',
 };
 
-export const Clearable: StoryFn<typeof TextFieldForStory> = Basic.bind({});
+export const Clearable: StoryFn<typeof TextField> = Basic.bind({});
 Clearable.args = { id: 'clearable', clearable: true };
 ignoreArgType('id', Clearable);
 
-export const Disabled: StoryFn<typeof TextFieldForStory> = Basic.bind({});
+export const Disabled: StoryFn<typeof TextField> = Basic.bind({});
 Disabled.args = { id: 'disabled', disabled: true };
 ignoreArgType('id', Disabled);
 
-export const ReadOnly: StoryFn<typeof TextFieldForStory> = Basic.bind({});
+export const ReadOnly: StoryFn<typeof TextField> = Basic.bind({});
 ReadOnly.args = { id: 'readonly', readOnly: true };
 ignoreArgType('id', ReadOnly);
 
-const StyledCopyIcon = styled(CopyIcon, {
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-    },
-  },
-});
-
-export const ReadOnlyCopy: StoryFn<typeof TextFieldForStory> = (args) => {
+export const ReadOnlyCopy: StoryFn<typeof TextField> = (args) => {
   const toCopy = 'Text to copy';
   const [copied, setCopied] = useState(false);
 
@@ -131,7 +104,7 @@ export const ReadOnlyCopy: StoryFn<typeof TextFieldForStory> = (args) => {
 
   return (
     <Flex direction="column" gap={2}>
-      <TextFieldForStory
+      <TextField
         id={`readOnly-copy`}
         label="readOnly Copy"
         value={toCopy}
@@ -140,7 +113,7 @@ export const ReadOnlyCopy: StoryFn<typeof TextFieldForStory> = (args) => {
           copied ? (
             <CheckCircledIcon aria-label="Copied" />
           ) : (
-            <StyledCopyIcon aria-label="Copy" onClick={onCopy} />
+            <CopyIcon aria-label="Copy" onClick={onCopy} style={{ cursor: 'pointer' }} />
           )
         }
         {...args}
@@ -149,31 +122,20 @@ export const ReadOnlyCopy: StoryFn<typeof TextFieldForStory> = (args) => {
   );
 };
 
-export const LabelComponent: StoryFn<typeof TextFieldForStory> = ({ id, ...args }) => (
+export const LabelComponent: StoryFn<typeof TextField> = ({ id, ...args }) => (
   <Flex direction="column" gap={2}>
-    <TextFieldForStory id={`${id}-basic`} {...args} />
-    <TextFieldForStory id={`${id}-invalid`} state="invalid" {...args} />
-    <TextFieldForStory id={`${id}-disabled`} value="disabled" disabled {...args} />
+    <TextField id={`${id}-basic`} {...args} />
+    <TextField id={`${id}-invalid`} state="invalid" {...args} />
+    <TextField id={`${id}-disabled`} value="disabled" disabled {...args} />
   </Flex>
 );
 
-const StyledInfoCircledIcon = styled(InfoCircledIcon, {
-  ml: '$2',
-  '@hover': {
-    '&:hover': {
-      cursor: 'pointer',
-    },
-  },
-});
-
-const label = (props) => (
+const label = (props: TextFieldLabelProps) => (
   <Label {...props}>
     <Flex align="center">
       Field Label
       <Popover>
-        <PopoverTrigger asChild>
-          <StyledInfoCircledIcon />
-        </PopoverTrigger>
+        <PopoverTrigger as={InfoCircledIcon} style={{ marginLeft: 8, cursor: 'pointer' }} />
         <PopoverContent css={{ p: '$3' }}>
           <Text as="p" css={{ color: 'currentColor' }}>
             More information
@@ -189,84 +151,5 @@ LabelComponent.args = {
   label: label,
 };
 ignoreArgType('id', LabelComponent);
-
-export const Comparison: StoryFn = () => {
-  return (
-    <Flex css={{ gap: '$3' }}>
-      {/* Stitches Column */}
-      <Flex css={{ flex: 1, flexDirection: 'column', gap: '$3' }}>
-        <Text weight="medium">Stitches</Text>
-
-        <TextField id="stitches-small" size="small" label="Small" placeholder="Small input" />
-        <TextField id="stitches-default" label="Default" placeholder="Default input" />
-        <TextField id="stitches-large" size="large" label="Large" placeholder="Large input" />
-        <TextField
-          id="stitches-invalid"
-          state="invalid"
-          label="Invalid"
-          placeholder="Invalid input"
-        />
-        <TextField id="stitches-disabled" disabled label="Disabled" defaultValue="Disabled input" />
-        <TextField
-          id="stitches-clearable"
-          clearable
-          label="Clearable"
-          placeholder="Clearable input"
-        />
-        <TextField
-          id="stitches-password"
-          type="password"
-          label="Password"
-          placeholder="Enter password"
-        />
-        <TextField
-          id="stitches-adornment"
-          startAdornment={<MagnifyingGlassIcon />}
-          label="With Adornment"
-          placeholder="Search..."
-        />
-      </Flex>
-
-      {/* Vanilla Extract Column */}
-      <Flex css={{ flex: 1, flexDirection: 'column', gap: '$3' }}>
-        <Text weight="medium">Vanilla Extract</Text>
-
-        <TextFieldVanilla id="vanilla-small" size="small" label="Small" placeholder="Small input" />
-        <TextFieldVanilla id="vanilla-default" label="Default" placeholder="Default input" />
-        <TextFieldVanilla id="vanilla-large" size="large" label="Large" placeholder="Large input" />
-        <TextFieldVanilla
-          id="vanilla-invalid"
-          state="invalid"
-          label="Invalid"
-          placeholder="Invalid input"
-        />
-        <TextFieldVanilla
-          id="vanilla-disabled"
-          disabled
-          label="Disabled"
-          defaultValue="Disabled input"
-        />
-        <TextFieldVanilla
-          id="vanilla-clearable"
-          clearable
-          label="Clearable"
-          placeholder="Clearable input"
-        />
-        <TextFieldVanilla
-          id="vanilla-password"
-          type="password"
-          label="Password"
-          placeholder="Enter password"
-        />
-        <TextFieldVanilla
-          id="vanilla-adornment"
-          startAdornment={<MagnifyingGlassIcon />}
-          label="With Adornment"
-          placeholder="Search..."
-        />
-      </Flex>
-    </Flex>
-  );
-};
 
 export default Component;

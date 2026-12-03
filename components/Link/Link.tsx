@@ -1,88 +1,42 @@
-import { styled } from '../../stitches.config';
-import { Text } from '../Text';
+import React, { ElementType, forwardRef } from 'react';
 
-export const UnstyledLink = styled('a', {
-  color: 'inherit',
-  textDecoration: 'inherit',
-  fontWeight: 'inherit',
-});
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-export const Link = styled('a', {
-  alignItems: 'center',
-  gap: '$1',
-  flexShrink: 0,
-  outline: 'none',
+import { linkRecipe } from './Link.css';
 
-  textDecoration: 'underline',
-  textUnderlineOffset: '3px',
-  textDecorationColor: '$slate4',
-  WebkitTapHighlightColor: 'rgba(0,0,0,0)',
-  lineHeight: 'inherit',
-  fontFamily: '$rubik',
+interface LinkOwnProps extends RecipeVariantProps<typeof linkRecipe>, CSSProps {}
 
-  '@hover': {
-    '&:hover': {
-      textDecorationLine: 'underline',
-    },
+export type LinkProps<C extends ElementType = 'a'> = PolymorphicComponentProps<C, LinkOwnProps>;
+
+type LinkComponent = PolymorphicComponent<'a', LinkOwnProps>;
+
+const LinkImpl = forwardRef(
+  <C extends ElementType = 'a'>(
+    { as, className, css, style, ...rest }: LinkProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'a';
+    const [variants, props] = splitVariants(linkRecipe, rest);
+
+    return (
+      <Component
+        ref={ref}
+        className={cx(linkRecipe(variants), className)}
+        style={useInlineStyle(css, style)}
+        {...props}
+      />
+    );
   },
-  '&:focus': {
-    outlineWidth: '2px',
-    outlineStyle: 'solid',
-    outlineOffset: '2px',
-    textDecorationLine: 'none',
-  },
-  [`& ${Text}`]: {
-    color: 'inherit',
-  },
-  variants: {
-    variant: {
-      blue: {
-        color: '$linkBlue',
-        textDecoration: 'none',
-        textDecorationColor: '$linkBlueTextDecoration',
-        '&:focus': {
-          outlineColor: '$linkBlueFocusOutline',
-        },
-      },
-      primary: {
-        color: '$linkPrimary',
-        textDecorationColor: '$linkPrimaryTextDecoration',
-        '@hover': {
-          '&:hover': {
-            textDecorationColor: '$linkPrimaryHoverTextDecoration',
-          },
-        },
-        '&:focus': {
-          outlineColor: '$linkPrimaryFocusOutline',
-        },
-      },
-      subtle: {
-        color: '$linkSubtle',
-        textDecorationColor: '$linkSubtleTextDecoration',
-        '@hover': {
-          '&:hover': {
-            textDecorationColor: '$linkSubtleHoverTextDecoration',
-          },
-        },
-        '&:focus': {
-          outlineColor: '$linkSubtleFocusOutline',
-        },
-      },
-      contrast: {
-        color: '$linkContrast',
-        textDecorationColor: '$linkContrastTextDecoration',
-        '@hover': {
-          '&:hover': {
-            textDecorationColor: '$linkContrastHoverTextDecoration',
-          },
-        },
-        '&:focus': {
-          outlineColor: '$linkContrastFocusOutline',
-        },
-      },
-    },
-  },
-  defaultVariants: {
-    variant: 'contrast',
-  },
-});
+);
+
+LinkImpl.displayName = 'Link';
+
+export const Link = LinkImpl as LinkComponent;

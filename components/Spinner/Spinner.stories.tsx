@@ -2,13 +2,13 @@
 import { Meta, StoryFn } from '@storybook/react-vite';
 import React from 'react';
 
-import { FlexVanilla } from '../Flex/Flex.vanilla';
-import { TextVanilla } from '../Text/Text.vanilla';
-import { SpinnerVanilla } from './Spinner.vanilla';
+import { Flex } from '../Flex/Flex';
+import { Text } from '../Text/Text';
+import { Spinner } from './Spinner';
 
-const Component: Meta<typeof SpinnerVanilla> = {
+const Component: Meta<typeof Spinner> = {
   title: 'Components/Spinner',
-  component: SpinnerVanilla,
+  component: Spinner,
   parameters: {
     docs: {
       description: {
@@ -26,46 +26,46 @@ const Component: Meta<typeof SpinnerVanilla> = {
 
 export default Component;
 
-export const Basic: StoryFn<typeof SpinnerVanilla> = (args) => <SpinnerVanilla {...args} />;
+export const Basic: StoryFn<typeof Spinner> = (args) => <Spinner {...args} />;
 
 Basic.args = {
   size: 'medium',
   label: 'Loading',
 };
 
-export const Sizes: StoryFn<typeof SpinnerVanilla> = () => (
-  <FlexVanilla gap={4} align="center">
-    <SpinnerVanilla size="small" />
-    <SpinnerVanilla />
-    <SpinnerVanilla size="large" />
-  </FlexVanilla>
+export const Sizes: StoryFn<typeof Spinner> = () => (
+  <Flex gap={4} align="center">
+    <Spinner size="small" />
+    <Spinner />
+    <Spinner size="large" />
+  </Flex>
 );
 
-export const Colors: StoryFn<typeof SpinnerVanilla> = () => (
-  <FlexVanilla gap={4} align="center">
-    <SpinnerVanilla />
-    <SpinnerVanilla color="$hiContrast" />
-    <SpinnerVanilla color="$gray11" />
-    <SpinnerVanilla color="$toneSuccessSolid" />
-    <SpinnerVanilla color="$toneDangerSolid" />
-    <SpinnerVanilla color="#8b5cf6" />
-  </FlexVanilla>
+export const Colors: StoryFn<typeof Spinner> = () => (
+  <Flex gap={4} align="center">
+    <Spinner />
+    <Spinner color="$hiContrast" />
+    <Spinner color="$gray11" />
+    <Spinner color="$toneSuccessSolid" />
+    <Spinner color="$toneDangerSolid" />
+    <Spinner color="#8b5cf6" />
+  </Flex>
 );
 
 Colors.parameters = {
   docs: {
     description: {
       story:
-        '`color` takes a color token (palette like `$gray11`, or vanilla tokens like `$toneSuccessSolid`) or any CSS color.',
+        '`color` takes a color token (palette like `$gray11`, or semantic tokens like `$toneSuccessSolid`) or any CSS color.',
     },
   },
 };
 
-export const InlineWithText: StoryFn<typeof SpinnerVanilla> = () => (
-  <FlexVanilla gap={2} align="center" css={{ c: '$gray11' }}>
-    <SpinnerVanilla size="small" color="currentColor" aria-hidden />
-    <TextVanilla variant="subtle">Loading more results…</TextVanilla>
-  </FlexVanilla>
+export const InlineWithText: StoryFn<typeof Spinner> = () => (
+  <Flex gap={2} align="center" css={{ c: '$gray11' }}>
+    <Spinner size="small" color="currentColor" aria-hidden />
+    <Text variant="subtle">Loading more results…</Text>
+  </Flex>
 );
 
 InlineWithText.parameters = {

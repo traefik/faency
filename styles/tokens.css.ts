@@ -41,21 +41,6 @@ export const tokens = createThemeContract({
     loContrast: null,
     focusOutline: null,
     divider: null,
-    background: null,
-    foreground: null,
-    muted: null,
-    mutedForeground: null,
-    card: null,
-    cardForeground: null,
-    popover: null,
-    popoverForeground: null,
-    border: null,
-    input: null,
-    accent: null,
-    accentForeground: null,
-    destructive: null,
-    destructiveForeground: null,
-    ring: null,
 
     // Primary color scales
     neon: colorScaleWithAlpha(),
@@ -131,6 +116,7 @@ export const tokens = createThemeContract({
     selectDisabledText: null,
     selectInvalidBorder: null,
     selectInvalidHoverTint: null,
+    selectScrollbarThumb: null,
 
     textareaBg: null,
     textareaBorder: null,
@@ -143,6 +129,7 @@ export const tokens = createThemeContract({
     textareaInvalidBorder: null,
     textareaInvalidHoverTint: null,
 
+    buttonPrimaryBg: null,
     buttonPrimaryText: null,
     buttonPrimaryFocusBorder: null,
     buttonPrimaryFocusBg: null,

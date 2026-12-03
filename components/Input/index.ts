@@ -1,3 +1,2 @@
-export * from './Input';
-export type { InputVanillaHandle, InputVanillaProps } from './Input.vanilla';
-export { InputVanilla } from './Input.vanilla';
+export type { InputHandle, InputProps } from './Input';
+export { Input } from './Input';

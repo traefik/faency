@@ -1,37 +1,43 @@
-import { styled } from '../../stitches.config';
+import React, { ElementType } from 'react';
 
-export const Container = styled('div', {
-  // Reset
-  boxSizing: 'border-box',
-  flexShrink: 0,
+import { CSSProps } from '@/styles/cssProps';
+import { cx } from '@/styles/cx';
+import {
+  PolymorphicComponent,
+  PolymorphicComponentProps,
+  PolymorphicRef,
+} from '@/styles/polymorphic';
+import { RecipeVariantProps, splitVariants } from '@/styles/recipeVariants';
+import { useInlineStyle } from '@/styles/useInlineStyle';
 
-  // Custom
-  ml: 'auto',
-  mr: 'auto',
-  px: '$5',
+import { containerRecipe } from './Container.css';
 
-  variants: {
-    size: {
-      '1': {
-        maxWidth: '425px',
-      },
-      '2': {
-        maxWidth: '768px',
-      },
-      '3': {
-        maxWidth: '1440px',
-      },
-      '4': {
-        maxWidth: 'none',
-      },
-    },
-    noGutter: {
-      true: {
-        px: 0,
-      },
-    },
+interface ContainerOwnProps extends RecipeVariantProps<typeof containerRecipe>, CSSProps {}
+
+export type ContainerProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
+  C,
+  ContainerOwnProps
+>;
+type ContainerComponent = PolymorphicComponent<'div', ContainerOwnProps>;
+
+export const ContainerComponent = React.forwardRef(
+  <C extends ElementType = 'div'>(
+    { as, className, css, style, ...rest }: ContainerProps<C>,
+    ref?: PolymorphicRef<C>,
+  ) => {
+    const Component = as || 'div';
+    const [variants, props] = splitVariants(containerRecipe, rest);
+
+    const mergedStyles = useInlineStyle(css, style);
+
+    const recipeClass = containerRecipe(variants);
+
+    return (
+      <Component ref={ref} className={cx(recipeClass, className)} style={mergedStyles} {...props} />
+    );
   },
-  defaultVariants: {
-    size: '4',
-  },
-});
+);
+
+ContainerComponent.displayName = 'Container';
+
+export const Container = ContainerComponent as ContainerComponent;

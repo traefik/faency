@@ -1,6 +1,5 @@
 import tinycolor from 'tinycolor2';
 
-// Plain TypeScript color tokens (no vanilla-extract)
 // Using default blue primary color for static tokens
 export const textareaLightTheme = {
   textareaBg: 'hsl(240, 14.0%, 99.0%)', // $deepBlue1

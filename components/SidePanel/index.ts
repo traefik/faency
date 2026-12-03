@@ -1,3 +1,2 @@
-export * from './SidePanel';
-export type { SidePanelVanillaProps } from './SidePanel.vanilla';
-export { SidePanelVanilla } from './SidePanel.vanilla';
+export type { SidePanelProps } from './SidePanel';
+export { SidePanel } from './SidePanel';

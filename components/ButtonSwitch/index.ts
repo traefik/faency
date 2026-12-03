@@ -1,2 +1,2 @@
-export * from './ButtonSwitch';
-export { ButtonSwitchContainerVanilla, ButtonSwitchItemVanilla } from './ButtonSwitch.vanilla';
+export type { ButtonSwitchContainerProps, ButtonSwitchItemProps } from './ButtonSwitch';
+export { ButtonSwitchContainer, ButtonSwitchItem } from './ButtonSwitch';

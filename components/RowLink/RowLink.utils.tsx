@@ -1,9 +1,8 @@
 import React, { Children, cloneElement, ElementType, isValidElement, ReactNode } from 'react';
 
-import { warnOnce } from '../../utils/warnOnce';
-import { ROW_LINK_ATTRIBUTE } from './RowLink.constants';
+import { warnOnce } from '@/utils/warnOnce';
 
-const STITCHES_INTERNAL = Symbol.for('sxs.internal');
+import { ROW_LINK_ATTRIBUTE } from './RowLink.constants';
 
 export type RowLinkShortcutProps = {
   href?: string;
@@ -20,23 +19,7 @@ export type RowLinkShortcutProps = {
   linkOverlay?: boolean;
 };
 
-type StitchesType = { className?: string; [STITCHES_INTERNAL]?: { type?: unknown } };
-
-// A Stitches `styled(Td)` keeps the class name of a Stitches Td, or renders a component Td.
-// This reads Stitches 1.x internals; the styled Td tests catch a change in them.
-const isCellType = (type: unknown, cellType: ElementType) => {
-  if (type === cellType) {
-    return true;
-  }
-  if (!type || (typeof type !== 'object' && typeof type !== 'function')) {
-    return false;
-  }
-  const { className, [STITCHES_INTERNAL]: internal } = type as StitchesType;
-  const cellClassName = (cellType as StitchesType).className;
-  return internal?.type === cellType || (!!cellClassName && className === cellClassName);
-};
-
-/** The component names in the warning. Without them, it names the Stitches `Tr` and `Td`, and suggests `RowLink`. */
+/** The component names in the warning. */
 type RowLinkNames = { row: string; cell: string };
 
 /** Puts the content of the `cellType` cell at `linkCell` in a `RowLinkComponent` to `href`. */
@@ -45,7 +28,7 @@ export const mapRowLink = (
   { href, linkAs: LinkComponent = 'a', linkCell = 0, linkProps, linkOverlay }: RowLinkShortcutProps,
   cellType: ElementType,
   RowLinkComponent: ElementType,
-  names?: RowLinkNames,
+  { row, cell }: RowLinkNames,
 ) => {
   if (href === undefined) {
     return children;
@@ -59,7 +42,7 @@ export const mapRowLink = (
       return child;
     }
     cellIndex += 1;
-    if (cellIndex !== linkCell || !isCellType(child.type, cellType)) {
+    if (cellIndex !== linkCell || child.type !== cellType) {
       return child;
     }
     linked = true;
@@ -76,13 +59,9 @@ export const mapRowLink = (
   });
 
   if (!linked) {
-    const { row, cell } = names ?? { row: 'Tr', cell: 'Td' };
     const aCell = `${/^[aeiou]/i.test(cell) ? 'an' : 'a'} ${cell}`;
-    const fix = names
-      ? `Use ${aCell} for that cell.`
-      : `Use ${aCell} for that cell, or put a RowLink in it.`;
     warnOnce(
-      `${row}: the child at linkCell ${linkCell} is not ${aCell}, so the row has no link. ${fix}`,
+      `${row}: the child at linkCell ${linkCell} is not ${aCell}, so the row has no link. Use ${aCell} for that cell.`,
     );
   }
 
@@ -98,7 +77,10 @@ const ROW_CLICK_CONTROLS =
 
 let replayedLink: HTMLAnchorElement | null = null;
 
-/** Opens the `RowLink` without overlay of the row on a click or a middle click outside its controls. */
+/**
+ * Opens the row's `RowLink` on a click or a middle click outside its controls: anywhere without
+ * overlay, and on elements raised above the overlay, such as tooltip triggers.
+ */
 export const openRowLink = <T extends HTMLElement>(event: React.MouseEvent<T>) => {
   const isAuxClick = event.type === 'auxclick';
   if (event.defaultPrevented || (isAuxClick && event.button !== 1)) {
@@ -114,7 +96,7 @@ export const openRowLink = <T extends HTMLElement>(event: React.MouseEvent<T>) =
   if (control && row.contains(control)) {
     return;
   }
-  const link = row.querySelector<HTMLAnchorElement>(`[${ROW_LINK_ATTRIBUTE}="click"]`);
+  const link = row.querySelector<HTMLAnchorElement>(`[${ROW_LINK_ATTRIBUTE}]`);
   if (!link) {
     return;
   }

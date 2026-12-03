@@ -1,3 +1,2 @@
-export * from './Checkbox';
-export type { CheckboxVanillaProps } from './Checkbox.vanilla';
-export { CheckboxVanilla } from './Checkbox.vanilla';
+export type { CheckboxProps } from './Checkbox';
+export { Checkbox } from './Checkbox';
