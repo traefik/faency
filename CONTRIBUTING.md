@@ -34,12 +34,13 @@ Inside the container, run `yarn storybook --host 0.0.0.0` and open http://localh
 
 Other commands you'll use:
 
-| Command          | What it does                        |
-| ---------------- | ----------------------------------- |
-| `yarn test`      | Jest in watch mode                  |
-| `yarn typecheck` | Type-checks the project             |
-| `yarn lint`      | ESLint on `components` and `styles` |
-| `yarn build`     | Builds the library into `dist`      |
+| Command                       | What it does                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `yarn test`                   | Jest in watch mode                                                                    |
+| `yarn typecheck`              | Type-checks the project                                                               |
+| `yarn lint`                   | ESLint on `components` and `styles`                                                   |
+| `yarn build`                  | Builds the library into `dist`                                                        |
+| `yarn check:css-tree-shaking` | After `yarn build`, checks that consumer bundlers can't tree-shake component CSS away |
 
 ## How a Component Is Built
 

@@ -50,3 +50,6 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      - name: Check component CSS survives tree-shaking
+        run: yarn check:css-tree-shaking
