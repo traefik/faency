@@ -50,3 +50,6 @@ jobs:
 
       - name: Build
         run: yarn build
+
+      - name: Check consumer CSS survives tree-shaking
+        run: yarn check:consumer-css
