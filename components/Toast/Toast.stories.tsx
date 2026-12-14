@@ -32,10 +32,12 @@ const Component: Meta<typeof ToastProvider> = {
         'bottom-right',
       ],
     },
+    appearance: { control: 'inline-radio', options: ['outline', 'filled'] },
     duration: { control: 'number' },
   },
   args: {
     position: 'bottom-right',
+    appearance: 'outline',
     duration: 5000,
   },
 };
@@ -89,6 +91,22 @@ export const Variants: StoryFn<ToastProviderProps> = (args) => (
     ))}
   </ToastProvider>
 );
+
+export const Filled: StoryFn<ToastProviderProps> = (args) => (
+  <ToastProvider {...args}>
+    {VARIANTS.map((variant) => (
+      <Toast key={variant} variant={variant} open duration={Infinity}>
+        <ToastTitle>{MESSAGES[variant].title}</ToastTitle>
+        <ToastDescription>{MESSAGES[variant].description}</ToastDescription>
+        <ToastAction altText="Retry the request" onClick={() => {}}>
+          Retry
+        </ToastAction>
+      </Toast>
+    ))}
+  </ToastProvider>
+);
+
+Filled.args = { appearance: 'filled' };
 
 export const Composed: StoryFn<ToastProviderProps> = (args) => {
   const [open, setOpen] = React.useState(false);

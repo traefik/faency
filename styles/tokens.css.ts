@@ -263,6 +263,11 @@ export const tokens = createThemeContract({
     toneNeutralText: null,
     toneNeutralSurface: null,
     toneNeutralBorder: null,
+    toneSuccessFilled: null,
+    toneWarningFilled: null,
+    toneDangerFilled: null,
+    toneInfoFilled: null,
+    toneOnFilled: null,
 
     // Charts
     chartSeries1: null,

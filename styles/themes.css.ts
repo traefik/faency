@@ -329,6 +329,12 @@ function createToneColors(colors: typeof lightColors | typeof darkColors) {
     toneNeutralText: tokens.colors.textSubtle,
     toneNeutralSurface: colors.gray3,
     toneNeutralBorder: colors.gray7,
+    // Light step 11 in both themes keeps white text above 4.5:1.
+    toneSuccessFilled: lightColors.green11,
+    toneWarningFilled: lightColors.orange11,
+    toneDangerFilled: lightColors.red11,
+    toneInfoFilled: lightColors.blue11,
+    toneOnFilled: 'white',
   };
 }
 

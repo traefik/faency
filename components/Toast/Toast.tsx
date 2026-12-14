@@ -6,7 +6,13 @@ import {
   InfoCircledIcon,
 } from '@radix-ui/react-icons';
 import * as ToastPrimitive from '@radix-ui/react-toast';
-import React, { ComponentPropsWithoutRef, forwardRef, ReactNode } from 'react';
+import React, {
+  ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  ReactNode,
+  useContext,
+} from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
@@ -20,6 +26,7 @@ import {
   toastClose,
   toastContent,
   toastDescription,
+  toastFilledRecipe,
   toastIconRecipe,
   toastRoot,
   toastTitle,
@@ -27,6 +34,12 @@ import {
 } from './Toast.css';
 
 export type { ToastVariant };
+
+export type ToastAppearance = 'outline' | 'filled';
+
+const ToastAppearanceContext = createContext<ToastAppearance>('outline');
+
+export const ToastAppearanceProvider = ToastAppearanceContext.Provider;
 
 const DEFAULT_ICONS: Record<ToastVariant, ReactNode> = {
   gray: null,
@@ -39,6 +52,8 @@ const DEFAULT_ICONS: Record<ToastVariant, ReactNode> = {
 export interface ToastProps
   extends Omit<ComponentPropsWithoutRef<typeof ToastPrimitive.Root>, 'asChild'>, CSSProps {
   variant?: ToastVariant;
+  /** `filled` colors the whole toast by variant; gray stays as is. */
+  appearance?: ToastAppearance;
   /** Replaces the variant icon. Pass `null` to show no icon. */
   icon?: ReactNode;
   closeLabel?: string;
@@ -48,6 +63,7 @@ export const Toast = forwardRef<HTMLLIElement, ToastProps>(
   (
     {
       variant = 'gray',
+      appearance: appearanceProp,
       icon,
       closeLabel = 'Close',
       type,
@@ -60,13 +76,19 @@ export const Toast = forwardRef<HTMLLIElement, ToastProps>(
     ref,
   ) => {
     const mergedStyles = useInlineStyle(css, style);
+    const defaultAppearance = useContext(ToastAppearanceContext);
+    const appearance = appearanceProp ?? defaultAppearance;
     const resolvedIcon = icon === undefined ? DEFAULT_ICONS[variant] : icon;
 
     return (
       <ToastPrimitive.Root
         ref={ref}
         type={type ?? (variant === 'error' ? 'foreground' : 'background')}
-        className={cx(toastRoot, className)}
+        className={cx(
+          toastRoot,
+          appearance === 'filled' && variant !== 'gray' && toastFilledRecipe({ variant }),
+          className,
+        )}
         style={mergedStyles}
         {...props}
       >
