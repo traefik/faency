@@ -10,7 +10,15 @@ import React, {
   useState,
 } from 'react';
 
-import { Toast, ToastAction, ToastDescription, ToastProps, ToastTitle } from './Toast';
+import {
+  Toast,
+  ToastAction,
+  ToastAppearance,
+  ToastAppearanceProvider,
+  ToastDescription,
+  ToastProps,
+  ToastTitle,
+} from './Toast';
 import { ToastPosition, toastViewportRecipe } from './Toast.css';
 
 export type { ToastPosition };
@@ -30,7 +38,10 @@ const SWIPE_DIRECTIONS: Record<
   'bottom-right': 'right',
 };
 
-export interface ToastOptions extends Pick<ToastProps, 'variant' | 'icon' | 'duration' | 'type'> {
+export interface ToastOptions extends Pick<
+  ToastProps,
+  'variant' | 'appearance' | 'icon' | 'duration' | 'type'
+> {
   title?: ReactNode;
   description?: ReactNode;
   action?: {
@@ -55,6 +66,8 @@ const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 export interface ToastProviderProps {
   children?: ReactNode;
   position?: ToastPosition;
+  /** Default for every toast in the provider; a toast's own `appearance` overrides it. */
+  appearance?: ToastAppearance;
   duration?: number;
   label?: string;
   closeLabel?: string;
@@ -63,6 +76,7 @@ export interface ToastProviderProps {
 export const ToastProvider = ({
   children,
   position = 'bottom-right',
+  appearance = 'outline',
   duration = 5000,
   label = 'Notification',
   closeLabel,
@@ -117,27 +131,29 @@ export const ToastProvider = ({
       swipeDirection={SWIPE_DIRECTIONS[position]}
     >
       <ToastContext.Provider value={value}>
-        {children}
-        {toasts.map(({ id, open, title, description, action, ...options }) => (
-          <Toast
-            key={id}
-            open={open}
-            onOpenChange={(isOpen) => {
-              if (!isOpen) dismiss(id);
-            }}
-            closeLabel={closeLabel}
-            {...options}
-          >
-            {title ? <ToastTitle>{title}</ToastTitle> : null}
-            {description ? <ToastDescription>{description}</ToastDescription> : null}
-            {action ? (
-              <ToastAction altText={action.altText} onClick={action.onClick}>
-                {action.label}
-              </ToastAction>
-            ) : null}
-          </Toast>
-        ))}
-        <ToastPrimitive.Viewport className={toastViewportRecipe({ position })} />
+        <ToastAppearanceProvider value={appearance}>
+          {children}
+          {toasts.map(({ id, open, title, description, action, ...options }) => (
+            <Toast
+              key={id}
+              open={open}
+              onOpenChange={(isOpen) => {
+                if (!isOpen) dismiss(id);
+              }}
+              closeLabel={closeLabel}
+              {...options}
+            >
+              {title ? <ToastTitle>{title}</ToastTitle> : null}
+              {description ? <ToastDescription>{description}</ToastDescription> : null}
+              {action ? (
+                <ToastAction altText={action.altText} onClick={action.onClick}>
+                  {action.label}
+                </ToastAction>
+              ) : null}
+            </Toast>
+          ))}
+          <ToastPrimitive.Viewport className={toastViewportRecipe({ position })} />
+        </ToastAppearanceProvider>
       </ToastContext.Provider>
     </ToastPrimitive.Provider>
   );

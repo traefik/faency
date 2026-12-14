@@ -96,6 +96,52 @@ describe('Toast', () => {
     expect(none.querySelector('[aria-hidden] svg')).not.toBeInTheDocument();
   });
 
+  describe('appearance', () => {
+    const isFilled = (toast: HTMLElement) => toast.classList.contains('mock-recipe-class');
+
+    it('is outline by default', () => {
+      const { api } = renderWithToasts();
+      show(api, { title: 'Saved', variant: 'success' });
+
+      expect(isFilled(getToast())).toBe(false);
+    });
+
+    it('fills the toast with the variant color', () => {
+      const { api } = renderWithToasts();
+      show(api, { title: 'Saved', variant: 'success', appearance: 'filled' });
+
+      expect(getToast()).toHaveClass('mock-recipe-class', 'variant-string-success');
+    });
+
+    it('keeps gray unfilled', () => {
+      const { api } = renderWithToasts({ appearance: 'filled' });
+      show(api, { title: 'Note' });
+
+      expect(isFilled(getToast())).toBe(false);
+    });
+
+    it('takes the provider default, which a toast overrides', () => {
+      const { api } = renderWithToasts({ appearance: 'filled' });
+      show(api, { title: 'Saved', variant: 'success' });
+      show(api, { title: 'Failed', variant: 'error', appearance: 'outline' });
+
+      const [success, error] = screen.getAllByRole('listitem');
+      expect(isFilled(success)).toBe(true);
+      expect(isFilled(error)).toBe(false);
+    });
+
+    it('applies the provider default to composed toasts', () => {
+      renderWithToasts(
+        { appearance: 'filled' },
+        <Toast open variant="info">
+          <ToastTitle>Title</ToastTitle>
+        </Toast>,
+      );
+
+      expect(getToast()).toHaveClass('variant-string-info');
+    });
+  });
+
   it('announces errors assertively and other variants politely', async () => {
     const { api } = renderWithToasts();
     show(api, { title: 'Failed', variant: 'error' });
@@ -233,6 +279,18 @@ describe('Toast', () => {
     show(api, { title: 'Saved', variant: 'success' });
 
     expect(getToast()).toBeInTheDocument();
+  });
+
+  it('has no accessibility violations when filled', async () => {
+    const { api, container } = renderWithToasts({ appearance: 'filled' });
+    show(api, {
+      title: 'Deleted',
+      description: 'The route was removed.',
+      variant: 'error',
+      action: { label: 'Undo', altText: 'Undo deletion', onClick: () => {} },
+    });
+
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('has no accessibility violations', async () => {

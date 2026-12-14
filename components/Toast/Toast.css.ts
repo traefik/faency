@@ -3,7 +3,12 @@ import { recipe } from '@vanilla-extract/recipes';
 
 import { breakpoints } from '@/styles/breakpoints.css';
 import type { RecipeVariantProps } from '@/styles/recipeVariants';
+import { stateLayers } from '@/styles/stateLayers';
 import { tokens } from '@/styles/tokens.css';
+
+// Dark layers: lighter ones would drop the white text below 4.5:1.
+const FILLED_HOVER_LAYER = 'rgba(0, 0, 0, 0.1)';
+const FILLED_PRESSED_LAYER = 'rgba(0, 0, 0, 0.2)';
 
 const enterX = createVar();
 const enterY = createVar();
@@ -122,6 +127,41 @@ export const toastRoot = style({
   },
 });
 
+export const toastFilled = style({
+  borderColor: 'transparent',
+  color: tokens.colors.toneOnFilled,
+});
+
+export const toastFilledRecipe = recipe({
+  base: [toastFilled],
+
+  variants: {
+    variant: {
+      info: { backgroundColor: tokens.colors.toneInfoFilled },
+      success: { backgroundColor: tokens.colors.toneSuccessFilled },
+      warning: { backgroundColor: tokens.colors.toneWarningFilled },
+      error: { backgroundColor: tokens.colors.toneDangerFilled },
+    },
+  },
+});
+
+const inFilled = `${toastFilled} &`;
+
+const filledFocus = { backgroundImage: stateLayers(FILLED_HOVER_LAYER) };
+
+const filledPressed = {
+  // `:hover:active` outranks the hover rules, which come later inside their media query.
+  [`${inFilled}:active, ${inFilled}:hover:active`]: {
+    backgroundImage: stateLayers(FILLED_PRESSED_LAYER),
+  },
+};
+
+const onFilledHover = {
+  [breakpoints.hover]: {
+    selectors: { [`${inFilled}:hover`]: { backgroundImage: stateLayers(FILLED_HOVER_LAYER) } },
+  },
+};
+
 export const toastIconRecipe = recipe({
   base: {
     display: 'flex',
@@ -130,6 +170,9 @@ export const toastIconRecipe = recipe({
     flexShrink: 0,
     width: tokens.sizes['4'],
     height: tokens.sizes['4'],
+    selectors: {
+      [inFilled]: { color: tokens.colors.toneOnFilled },
+    },
   },
 
   variants: {
@@ -165,6 +208,9 @@ export const toastTitle = style({
   lineHeight: tokens.sizes['4'],
   color: tokens.colors.hiContrast,
   overflowWrap: 'anywhere',
+  selectors: {
+    [inFilled]: { color: tokens.colors.toneOnFilled },
+  },
 });
 
 export const toastDescription = style({
@@ -173,12 +219,34 @@ export const toastDescription = style({
   lineHeight: tokens.sizes['4'],
   color: tokens.colors.textDefault,
   overflowWrap: 'anywhere',
+  selectors: {
+    [inFilled]: { color: tokens.colors.toneOnFilled },
+  },
 });
 
 export const toastAction = style({
   marginTop: tokens.space['1'],
+  selectors: {
+    [inFilled]: {
+      backgroundColor: 'transparent',
+      color: tokens.colors.toneOnFilled,
+      boxShadow: `inset 0 0 0 1px ${tokens.colors.toneOnFilled}`,
+    },
+    [`${inFilled}:focus-visible`]: {
+      ...filledFocus,
+      boxShadow: `inset 0 0 0 2px ${tokens.colors.toneOnFilled}`,
+    },
+    ...filledPressed,
+  },
+  '@media': onFilledHover,
 });
 
 export const toastClose = style({
   flexShrink: 0,
+  selectors: {
+    [inFilled]: { color: tokens.colors.toneOnFilled },
+    [`${inFilled}:focus-visible`]: filledFocus,
+    ...filledPressed,
+  },
+  '@media': onFilledHover,
 });

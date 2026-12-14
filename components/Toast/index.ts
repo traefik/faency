@@ -1,5 +1,6 @@
 export type {
   ToastActionProps,
+  ToastAppearance,
   ToastDescriptionProps,
   ToastProps,
   ToastTitleProps,

@@ -284,6 +284,7 @@ export type { TextFieldProps } from './components/TextField';
 export { TextField } from './components/TextField';
 export type {
   ToastActionProps,
+  ToastAppearance,
   ToastContextValue,
   ToastDescriptionProps,
   ToastOptions,
