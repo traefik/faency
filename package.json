@@ -51,7 +51,9 @@
   ],
   "sideEffects": [
     "**/prism-extend.*",
-    "**/*.css"
+    "**/*.css",
+    "**/*.styles.js",
+    "**/*.styles.cjs"
   ],
   "types": "dist/index.d.ts",
   "homepage": "https://traefik.github.io/faency/",
@@ -62,6 +64,7 @@
   "scripts": {
     "prettier": "prettier --write .",
     "build": "vite build",
+    "check:css-tree-shaking": "node scripts/check-css-tree-shaking.mjs",
     "lint": "eslint \"./components/**/*.{ts,tsx}\" \"./styles/**/*.{ts,tsx}\"",
     "lint:fix": "eslint --fix \"./components/**/*.{ts,tsx}\" \"./styles/**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
