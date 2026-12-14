@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -23,7 +24,7 @@ export type LabelProps<C extends ElementType = 'label'> = PolymorphicComponentPr
 
 type LabelComponent = PolymorphicComponent<'label', LabelOwnProps>;
 
-const LabelComponentImpl = forwardRef(
+const LabelComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'label'>(
     { as, className, css, style, ...rest }: LabelProps<C>,
     ref?: PolymorphicRef<C>,

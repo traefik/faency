@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -15,7 +16,7 @@ export type ImageProps<C extends ElementType = 'img'> = PolymorphicComponentProp
 
 type ImageComponent = PolymorphicComponent<'img', CSSProps>;
 
-const ImageImpl = forwardRef(
+const ImageImpl = forwardPolymorphicRef(
   <C extends ElementType = 'img'>(
     { as, className, css, style, ...props }: ImageProps<C>,
     ref?: PolymorphicRef<C>,

@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -25,7 +26,7 @@ export type CardProps<C extends ElementType = 'div'> = PolymorphicComponentProps
 
 type CardComponent = PolymorphicComponent<'div', CardOwnProps>;
 
-const CardComponentImpl = forwardRef(
+const CardComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, interactive, ...rest }: CardProps<C>,
     ref?: PolymorphicRef<C>,

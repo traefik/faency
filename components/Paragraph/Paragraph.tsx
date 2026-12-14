@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -23,7 +24,7 @@ export type ParagraphProps<C extends ElementType = 'p'> = PolymorphicComponentPr
 
 type ParagraphComponent = PolymorphicComponent<'p', ParagraphOwnProps>;
 
-const ParagraphComponentImpl = forwardRef(
+const ParagraphComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'p'>(
     { as, className, css, style, ...rest }: ParagraphProps<C>,
     ref?: PolymorphicRef<C>,

@@ -1,8 +1,9 @@
-import React, { ElementType, forwardRef } from 'react';
+import React, { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -18,7 +19,7 @@ export type LinkProps<C extends ElementType = 'a'> = PolymorphicComponentProps<C
 
 type LinkComponent = PolymorphicComponent<'a', LinkOwnProps>;
 
-const LinkImpl = forwardRef(
+const LinkImpl = forwardPolymorphicRef(
   <C extends ElementType = 'a'>(
     { as, className, css, style, ...rest }: LinkProps<C>,
     ref?: PolymorphicRef<C>,

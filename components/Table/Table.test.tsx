@@ -340,7 +340,7 @@ describe('Table', () => {
     describe('with href', () => {
       const RouterLink = React.forwardRef<
         HTMLAnchorElement,
-        { href: string; children?: React.ReactNode } & Record<string, unknown>
+        React.ComponentPropsWithoutRef<'a'> & { href: string }
       >(({ href, children, ...props }, ref) => (
         <a ref={ref} href={href} data-router-link="" {...props}>
           {children}

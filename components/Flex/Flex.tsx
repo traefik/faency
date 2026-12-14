@@ -3,6 +3,7 @@ import React, { ElementType } from 'react';
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -29,7 +30,7 @@ interface FlexOwnProps extends CSSProps {
 export type FlexProps<C extends ElementType = 'div'> = PolymorphicComponentProps<C, FlexOwnProps>;
 type FlexComponent = PolymorphicComponent<'div', FlexOwnProps>;
 
-export const FlexComponent = React.forwardRef(
+export const FlexComponent = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...rest }: FlexProps<C>,
     ref?: PolymorphicRef<C>,

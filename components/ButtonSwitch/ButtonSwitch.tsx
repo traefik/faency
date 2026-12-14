@@ -1,9 +1,10 @@
 import * as ToggleGroupPrimitive from '@radix-ui/react-toggle-group';
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -32,7 +33,7 @@ export type ButtonSwitchContainerProps<C extends ElementType = 'div'> = Polymorp
 
 type ButtonSwitchContainerComponent = PolymorphicComponent<'div', ButtonSwitchContainerOwnProps>;
 
-const ButtonSwitchContainerImpl = forwardRef(
+const ButtonSwitchContainerImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, children, ...props }: ButtonSwitchContainerProps<C>,
     ref?: PolymorphicRef<C>,
@@ -84,7 +85,7 @@ export type ButtonSwitchItemProps<C extends ElementType = 'button'> = Polymorphi
 
 type ButtonSwitchItemComponent = PolymorphicComponent<'button', ButtonSwitchItemOwnProps>;
 
-const ButtonSwitchItemImpl = forwardRef(
+const ButtonSwitchItemImpl = forwardPolymorphicRef(
   <C extends ElementType = 'button'>(
     { as, className, css, style, children, ...props }: ButtonSwitchItemProps<C>,
     ref?: PolymorphicRef<C>,

@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -15,7 +16,7 @@ export type OverlayProps<C extends ElementType = 'div'> = PolymorphicComponentPr
 
 type OverlayComponent = PolymorphicComponent<'div', OverlayProps<ElementType>>;
 
-const OverlayComponent = forwardRef(
+const OverlayComponent = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...props }: OverlayProps<C>,
     ref?: PolymorphicRef<C>,

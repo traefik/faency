@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -23,7 +24,7 @@ export type SkeletonProps<C extends ElementType = 'div'> = PolymorphicComponentP
 
 type SkeletonComponent = PolymorphicComponent<'div', SkeletonOwnProps>;
 
-const SkeletonImpl = forwardRef(
+const SkeletonImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...rest }: SkeletonProps<C>,
     ref?: PolymorphicRef<C>,

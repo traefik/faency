@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -15,7 +16,7 @@ export type BoxProps<C extends ElementType = 'div'> = PolymorphicComponentProps<
 
 type BoxComponent = PolymorphicComponent<'div', CSSProps>;
 
-const BoxComponent = forwardRef(
+const BoxComponent = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...props }: BoxProps<C>,
     ref?: PolymorphicRef<C>,

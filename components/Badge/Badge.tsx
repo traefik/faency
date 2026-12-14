@@ -1,8 +1,9 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
 import {
+  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
@@ -27,7 +28,7 @@ export type BadgeProps<C extends ElementType = 'span'> = PolymorphicComponentPro
 
 type BadgeComponent = PolymorphicComponent<'span', BadgeOwnProps>;
 
-const BadgeComponentImpl = forwardRef(
+const BadgeComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'span'>(
     { as, interactive, className, css, style, ...rest }: BadgeProps<C>,
     ref?: PolymorphicRef<C>,
