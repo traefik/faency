@@ -17,7 +17,7 @@ concurrency:
 env:
   SAFE_CHAIN_MINIMUM_PACKAGE_AGE_HOURS: 72 # 3 days
   # renovate: datasource=npm depName=corepack
-  COREPACK_VERSION: 0.36.0
+  COREPACK_VERSION: 0.37.0
 
 jobs:
   faency:
