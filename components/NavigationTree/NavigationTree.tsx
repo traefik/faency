@@ -13,8 +13,8 @@ import React, {
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
-  forwardPolymorphicRef,
   PolymorphicComponent,
   PolymorphicComponentProps,
   PolymorphicRef,
