@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -23,7 +24,7 @@ export type ButtonProps<C extends ElementType = 'button'> = PolymorphicComponent
 
 type ButtonComponent = PolymorphicComponent<'button', ButtonOwnProps>;
 
-const ButtonComponentImpl = forwardRef(
+const ButtonComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'button'>(
     { as, className, css, style, ...rest }: ButtonProps<C>,
     ref?: PolymorphicRef<C>,

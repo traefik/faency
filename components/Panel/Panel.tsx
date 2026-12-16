@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -15,7 +16,7 @@ export type PanelProps<C extends ElementType = 'div'> = PolymorphicComponentProp
 
 type PanelComponent = PolymorphicComponent<'div', CSSProps>;
 
-const PanelComponentImpl = forwardRef(
+const PanelComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...props }: PanelProps<C>,
     ref?: PolymorphicRef<C>,

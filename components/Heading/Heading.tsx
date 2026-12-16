@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -39,7 +40,7 @@ function createHeadingComponent<C extends ElementType>(
 ) {
   type HeadingComponent = PolymorphicComponent<C, HeadingOwnProps>;
 
-  const HeadingImpl = forwardRef(
+  const HeadingImpl = forwardPolymorphicRef(
     <E extends ElementType = C>(
       { as, className, css, style, transform, ...props }: HeadingProps<E>,
       ref?: PolymorphicRef<E>,

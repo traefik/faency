@@ -3,6 +3,7 @@ import React, { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -27,7 +28,7 @@ interface GridOwnProps extends CSSProps {
 export type GridProps<C extends ElementType = 'div'> = PolymorphicComponentProps<C, GridOwnProps>;
 type GridComponent = PolymorphicComponent<'div', GridOwnProps>;
 
-export const GridComponent = React.forwardRef(
+export const GridComponent = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, columns, ...rest }: GridProps<C>,
     ref?: PolymorphicRef<C>,

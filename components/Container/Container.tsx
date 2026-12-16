@@ -2,6 +2,7 @@ import React, { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -20,7 +21,7 @@ export type ContainerProps<C extends ElementType = 'div'> = PolymorphicComponent
 >;
 type ContainerComponent = PolymorphicComponent<'div', ContainerOwnProps>;
 
-export const ContainerComponent = React.forwardRef(
+export const ContainerComponent = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...rest }: ContainerProps<C>,
     ref?: PolymorphicRef<C>,

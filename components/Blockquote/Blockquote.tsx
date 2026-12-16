@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -23,7 +24,7 @@ export type BlockquoteProps<C extends ElementType = 'blockquote'> = PolymorphicC
 
 type BlockquoteComponent = PolymorphicComponent<'blockquote', BlockquoteOwnProps>;
 
-const BlockquoteComponentImpl = forwardRef(
+const BlockquoteComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'blockquote'>(
     { as, className, css, style, ...rest }: BlockquoteProps<C>,
     ref?: PolymorphicRef<C>,

@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -20,7 +21,7 @@ export type TextProps<C extends ElementType = 'span'> = PolymorphicComponentProp
 
 type TextComponent = PolymorphicComponent<'span', TextOwnProps>;
 
-const TextComponentImpl = forwardRef(
+const TextComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'span'>(
     { as, className, css, style, ...rest }: TextProps<C>,
     ref?: PolymorphicRef<C>,

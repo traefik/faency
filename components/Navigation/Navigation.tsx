@@ -2,6 +2,7 @@ import React, { ElementType, forwardRef, ReactNode } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -26,7 +27,7 @@ export type NavigationContainerProps<C extends ElementType = 'div'> = Polymorphi
 
 type NavigationContainerComponent = PolymorphicComponent<'div', CSSProps>;
 
-const NavigationContainerImpl = forwardRef(
+const NavigationContainerImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...props }: NavigationContainerProps<C>,
     ref?: PolymorphicRef<C>,
@@ -60,7 +61,7 @@ export type NavigationDrawerProps<C extends ElementType = 'nav'> = PolymorphicCo
 
 type NavigationDrawerComponent = PolymorphicComponent<'nav', NavigationDrawerOwnProps>;
 
-const NavigationDrawerImpl = forwardRef(
+const NavigationDrawerImpl = forwardPolymorphicRef(
   <C extends ElementType = 'nav'>(
     { as, className, css, style, ...rest }: NavigationDrawerProps<C>,
     ref?: PolymorphicRef<C>,
@@ -97,7 +98,7 @@ export type NavigationItemProps<C extends ElementType = 'button'> = PolymorphicC
 
 type NavigationItemComponent = PolymorphicComponent<'button', NavigationItemOwnProps>;
 
-const NavigationItemImpl = forwardRef(
+const NavigationItemImpl = forwardPolymorphicRef(
   <C extends ElementType = 'button'>(
     {
       as,

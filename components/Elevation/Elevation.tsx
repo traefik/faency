@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -25,7 +26,7 @@ export type ElevationProps<C extends ElementType = 'div'> = PolymorphicComponent
 
 type ElevationComponent = PolymorphicComponent<'div', ElevationOwnProps>;
 
-const ElevationComponentImpl = forwardRef(
+const ElevationComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...rest }: ElevationProps<C>,
     ref?: PolymorphicRef<C>,

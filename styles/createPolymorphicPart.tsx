@@ -18,8 +18,11 @@ export function createPolymorphicPart<
   DefaultAs extends ElementType,
   OwnProps extends object = object,
 >(Primitive: ElementType, options: { displayName: string; className?: string }) {
-  const Part = forwardRef<unknown, PartImplProps>(
-    ({ as: Component, className, css, style, children, ...props }, ref) => (
+  const Part = forwardRef(
+    (
+      { as: Component, className, css, style, children, ...props }: PartImplProps,
+      ref: React.ForwardedRef<unknown>,
+    ) => (
       <Primitive
         ref={ref}
         asChild={Component !== undefined}

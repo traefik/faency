@@ -1,8 +1,9 @@
 import * as SwitchPrimitive from '@radix-ui/react-switch';
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -34,7 +35,7 @@ export type SwitchProps<C extends ElementType = 'button'> = PolymorphicComponent
 
 type SwitchComponent = PolymorphicComponent<'button', SwitchOwnProps>;
 
-const SwitchComponentImpl = forwardRef(
+const SwitchComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'button'>(
     {
       as,

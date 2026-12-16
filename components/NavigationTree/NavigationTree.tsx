@@ -4,7 +4,6 @@ import React, {
   Children,
   createContext,
   ElementType,
-  forwardRef,
   ReactNode,
   useContext,
   useId,
@@ -14,6 +13,7 @@ import React, {
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -94,7 +94,7 @@ type NavigationTreeContainerComponent = PolymorphicComponent<
   NavigationTreeContainerOwnProps
 >;
 
-const NavigationTreeContainerImpl = forwardRef(
+const NavigationTreeContainerImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     {
       defaultCollapseIcon,
@@ -127,7 +127,7 @@ export type NavigationTreeDrawerProps<C extends ElementType = 'nav'> = Navigatio
 
 type NavigationTreeDrawerComponent = PolymorphicComponent<'nav', NavigationDrawerOwnProps>;
 
-const NavigationTreeDrawerImpl = forwardRef(
+const NavigationTreeDrawerImpl = forwardPolymorphicRef(
   <C extends ElementType = 'nav'>(
     { fullWidth = false, ...props }: NavigationTreeDrawerProps<C>,
     ref?: PolymorphicRef<C>,
@@ -170,7 +170,7 @@ export type NavigationTreeItemProps<C extends ElementType = 'button'> = Polymorp
 
 type NavigationTreeItemComponent = PolymorphicComponent<'button', NavigationTreeItemOwnProps>;
 
-const NavigationTreeItemImpl = forwardRef(
+const NavigationTreeItemImpl = forwardPolymorphicRef(
   <C extends ElementType = 'button'>(
     {
       label,

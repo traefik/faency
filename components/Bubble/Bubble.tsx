@@ -1,7 +1,8 @@
-import { ElementType, forwardRef } from 'react';
+import { ElementType } from 'react';
 
 import { CSSProps } from '@/styles/cssProps';
 import { cx } from '@/styles/cx';
+import { forwardPolymorphicRef } from '@/styles/forwardPolymorphicRef';
 import {
   PolymorphicComponent,
   PolymorphicComponentProps,
@@ -23,7 +24,7 @@ export type BubbleProps<C extends ElementType = 'div'> = PolymorphicComponentPro
 
 type BubbleComponent = PolymorphicComponent<'div', BubbleOwnProps>;
 
-const BubbleComponentImpl = forwardRef(
+const BubbleComponentImpl = forwardPolymorphicRef(
   <C extends ElementType = 'div'>(
     { as, className, css, style, ...rest }: BubbleProps<C>,
     ref?: PolymorphicRef<C>,
