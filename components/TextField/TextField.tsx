@@ -51,8 +51,11 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
     React.useImperativeHandle(forwardedRef, () => inputRef.current as InputHandle);
 
     const outerField = useFieldContext();
-    const [innerType, setInnerType] = React.useState(type);
-    const isPasswordVisible = React.useMemo(() => innerType !== 'password', [innerType]);
+    const [isPasswordVisible, setIsPasswordVisible] = React.useState(false);
+    // Reset during render, so a field that becomes a password again never shows its value
+    if (isPasswordVisible && type !== 'password') {
+      setIsPasswordVisible(false);
+    }
 
     const invalid = state === 'invalid' || Boolean(error) || Boolean(outerField?.invalid);
 
@@ -68,10 +71,7 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
 
     const isPasswordType = React.useMemo(() => type === 'password', [type]);
 
-    const typeOrInnerType = React.useMemo(
-      () => (isPasswordType ? innerType : type),
-      [isPasswordType, type, innerType],
-    );
+    const inputType = isPasswordType && isPasswordVisible ? undefined : type;
 
     const hasInnerAdornment = React.useMemo(
       () => clearable || isPasswordType || invalid,
@@ -96,8 +96,8 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
     }, [inputRef]);
 
     const togglePasswordVisibility = React.useCallback(() => {
-      setInnerType((prevInnerType) => (prevInnerType === 'password' ? undefined : 'password'));
-    }, [setInnerType]);
+      setIsPasswordVisible((visible) => !visible);
+    }, []);
 
     const PasswordVisibilityToggleIcon = isPasswordVisible ? EyeClosedIcon : EyeOpenIcon;
 
@@ -145,7 +145,7 @@ export const TextField = React.forwardRef<React.ElementRef<typeof Input>, TextFi
           (hasAdornmentGroup ? <div className={adornmentGroup}>{adornments}</div> : adornments)
         }
         state={state}
-        type={typeOrInnerType}
+        type={inputType}
         disabled={disabled}
         readOnly={readOnly}
         {...props}
