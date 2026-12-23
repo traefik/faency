@@ -100,6 +100,38 @@ describe('TextField', () => {
     expect(input.type).toBe('password');
   });
 
+  it('should hide the value when type changes to password after mount', () => {
+    const { rerender } = renderWithTheme(<TextField label="Secret" type="text" />);
+    const input = screen.getByLabelText('Secret') as HTMLInputElement;
+    expect(input.type).toBe('text');
+
+    rerender(
+      <FaencyProvider>
+        <TextField label="Secret" type="password" />
+      </FaencyProvider>,
+    );
+
+    expect(input.type).toBe('password');
+    expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
+  });
+
+  it('should hide the value again when type leaves password and comes back', () => {
+    const { rerender } = renderWithTheme(<TextField label="Secret" type="password" />);
+    const input = screen.getByLabelText('Secret') as HTMLInputElement;
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(input.type).toBe('text');
+
+    ['text', 'password'].forEach((type) => {
+      rerender(
+        <FaencyProvider>
+          <TextField label="Secret" type={type} />
+        </FaencyProvider>,
+      );
+    });
+
+    expect(input.type).toBe('password');
+  });
+
   it('should show a hidden invalid icon when state is invalid', () => {
     const { container } = renderWithTheme(
       <TextField label="Test" id="test-input" state="invalid" />,
